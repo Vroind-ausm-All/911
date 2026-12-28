@@ -103,9 +103,11 @@ Quellen sind `index.html`, `js/`, `css/` und `fotos/`. `kunden/index.html`, `kun
 | `kunden/gemeinsam.php`, `anfrage.php`, `kaufen.php` | Mailversand, Verkauf und Auslieferung |
 | `fonts/` | Schriften unter SIL Open Font License, siehe `fonts/LIZENZEN.txt` |
 
-Die Platzhalterfotos stammen von Wikimedia Commons, dort jeweils mit CC0 gekennzeichnet (ohne
-Namensnennung nutzbar, auch gewerblich). Quelle und Urheber jedes Fotos stehen in `js/fotos.js`
-und in `bilder/NACHWEIS.txt` jedes ZIPs.
+Die Platzhalterfotos kommen aus zwei Quellen, beide mit CC0 gekennzeichnet (ohne Namensnennung
+nutzbar, auch gewerblich): das Paket `dsh-design-photos` auf npm mit KI-erzeugten Bildern und
+Aufnahmen von Wikimedia Commons. Einige davon lagen nur klein vor und sind per KI vergrößert.
+Quelle und Urheber jedes Fotos stehen in `js/fotos.js` und in `bilder/NACHWEIS.txt` jedes ZIPs.
+Für eine echte Kundenseite sollten eigene Fotos an ihre Stelle treten.
 
 ### Was der Schutz leistet
 Die Kundenfassung zeigt keinen Code und enthält weder Export noch Erklärungen. Der Export liegt auf

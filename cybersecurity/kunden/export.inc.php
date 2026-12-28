@@ -220,13 +220,68 @@ const VORLAGEN = {
   "Kontakt":    ["titel","kontakt","zeiten"]
 };
 
-/* Platzhalterfotos. b: Branchen, in denen das Foto erscheint; das erste je Branche ist das Kopfbild. Alle von Wikimedia Commons, dort als CC0 gekennzeichnet. */
+/* Platzhalterfotos, alle als CC0 gekennzeichnet. b: Branchen, in denen das Foto erscheint; das erste je Branche ist das Kopfbild. */
 const FOTOS = [
-  {"id": "wendeltreppe", "b": ["kreativ", "alle"], "d": "Helle Wendeltreppe von oben", "von": "Ludde Lorentz", "quelle": "https://commons.wikimedia.org/wiki/File:Infinite_spiral_stairs_%28Unsplash%29.jpg"},
+  {"id": "teller-pasta", "b": ["gastro"], "d": "Koch richtet Pasta auf einem Teller an", "von": "KI-erzeugt, dsh-design-photos von OrderG-X", "quelle": "https://www.npmjs.com/package/dsh-design-photos"},
+  {"id": "gastraum", "b": ["gastro"], "d": "Leerer Gastraum mit Holztischen und warmem Licht", "von": "KI-erzeugt, dsh-design-photos von OrderG-X", "quelle": "https://www.npmjs.com/package/dsh-design-photos"},
+  {"id": "milchschaum", "b": ["gastro"], "d": "Milchschaum wird in einen Cappuccino gegossen", "von": "KI-erzeugt, dsh-design-photos von OrderG-X", "quelle": "https://www.npmjs.com/package/dsh-design-photos"},
+  {"id": "torte", "b": ["gastro"], "d": "Stück Beerentorte auf einem Teller", "von": "KI-erzeugt, dsh-design-photos von OrderG-X", "quelle": "https://www.npmjs.com/package/dsh-design-photos"},
+  {"id": "tafel", "b": ["gastro"], "d": "Gedeckter Tisch mit vielen Gerichten", "von": "KI-erzeugt, dsh-design-photos von OrderG-X", "quelle": "https://www.npmjs.com/package/dsh-design-photos"},
+  {"id": "burger", "b": ["gastro"], "d": "Burger mit Pommes auf einem Holzbrett", "von": "KI-erzeugt, dsh-design-photos von OrderG-X", "quelle": "https://www.npmjs.com/package/dsh-design-photos"},
+  {"id": "cafe", "b": ["gastro"], "d": "Helles Café mit Theke und Barhockern", "von": "KI-erzeugt, dsh-design-photos von OrderG-X", "quelle": "https://www.npmjs.com/package/dsh-design-photos"},
+  {"id": "eistee", "b": ["gastro"], "d": "Eistee mit Zitrone und Eiswürfeln", "von": "KI-erzeugt, dsh-design-photos von OrderG-X", "quelle": "https://www.npmjs.com/package/dsh-design-photos"},
+  {"id": "sushi", "b": ["gastro"], "d": "Sushi auf einer Schieferplatte", "von": "KI-erzeugt, dsh-design-photos von OrderG-X", "quelle": "https://www.npmjs.com/package/dsh-design-photos"},
+  {"id": "nudelsuppe", "b": ["gastro"], "d": "Dampfende Nudelsuppe in einer Schale", "von": "KI-erzeugt, dsh-design-photos von OrderG-X", "quelle": "https://www.npmjs.com/package/dsh-design-photos"},
+  {"id": "fruehstueck", "b": ["gastro"], "d": "Frühstück auf einem Holztablett", "von": "KI-erzeugt, dsh-design-photos von OrderG-X", "quelle": "https://www.npmjs.com/package/dsh-design-photos"},
+  {"id": "kaffee", "b": ["gastro"], "d": "Kaffeekanne und Kaffeebohnen auf Holz", "von": "KI-erzeugt, dsh-design-photos von OrderG-X", "quelle": "https://www.npmjs.com/package/dsh-design-photos"},
+  {"id": "werkzeug", "b": ["handwerk"], "d": "Altes Werkzeug auf einem Holztisch", "von": "Todd Quackenbush", "quelle": "https://commons.wikimedia.org/wiki/File:Toolkit_and_tools_%28Unsplash%29.jpg"},
+  {"id": "bohlen", "b": ["handwerk"], "d": "Gestapelte Holzbohlen", "von": "Alex Jones", "quelle": "https://commons.wikimedia.org/wiki/File:Stacked_wood_planks_%28Unsplash%29.jpg"},
+  {"id": "funken", "b": ["handwerk"], "d": "Funken fliegen beim Schleifen", "von": "Jakub Skafiriak", "quelle": "https://commons.wikimedia.org/wiki/File:Sparks_%28Unsplash%29.jpg"},
+  {"id": "geruest", "b": ["handwerk"], "d": "Arbeiter auf einem Baugerüst", "von": "John Salvino", "quelle": "https://commons.wikimedia.org/wiki/File:Construction_Work_%28Unsplash%29.jpg"},
+  {"id": "salon", "b": ["handwerk", "praxis"], "d": "Friseursalon mit Ledersesseln und Spiegeln", "von": "KI-erzeugt, dsh-design-photos von OrderG-X", "quelle": "https://www.npmjs.com/package/dsh-design-photos"},
+  {"id": "friseurwerkzeug", "b": ["handwerk", "praxis"], "d": "Schere, Kamm und Sprühflasche", "von": "KI-erzeugt, dsh-design-photos von OrderG-X", "quelle": "https://www.npmjs.com/package/dsh-design-photos"},
+  {"id": "kursraum", "b": ["praxis", "verein"], "d": "Heller Kursraum mit Yogamatten", "von": "KI-erzeugt, dsh-design-photos von OrderG-X", "quelle": "https://www.npmjs.com/package/dsh-design-photos"},
+  {"id": "pflege", "b": ["praxis", "laden"], "d": "Pflegeprodukte auf einer Steinplatte", "von": "KI-erzeugt, dsh-design-photos von OrderG-X", "quelle": "https://www.npmjs.com/package/dsh-design-photos"},
+  {"id": "bad", "b": ["praxis"], "d": "Steinwanne in einem Bad mit Fenster", "von": "KI-erzeugt, dsh-design-photos von OrderG-X", "quelle": "https://www.npmjs.com/package/dsh-design-photos"},
+  {"id": "tropfen", "b": ["praxis"], "d": "Braune Glasflasche mit Pipette", "von": "KI-erzeugt, dsh-design-photos von OrderG-X", "quelle": "https://www.npmjs.com/package/dsh-design-photos"},
+  {"id": "wasserfall", "b": ["praxis"], "d": "Wasserfall zwischen grünen Felsen", "von": "KI-erzeugt, dsh-design-photos von OrderG-X", "quelle": "https://www.npmjs.com/package/dsh-design-photos"},
+  {"id": "creme", "b": ["praxis", "laden"], "d": "Offener Cremetiegel von oben", "von": "KI-erzeugt, dsh-design-photos von OrderG-X", "quelle": "https://www.npmjs.com/package/dsh-design-photos"},
+  {"id": "kugelhantel", "b": ["praxis", "verein"], "d": "Kugelhantel und Handtuch", "von": "KI-erzeugt, dsh-design-photos von OrderG-X", "quelle": "https://www.npmjs.com/package/dsh-design-photos"},
+  {"id": "gesund", "b": ["praxis"], "d": "Gericht mit Gemüse und Reis", "von": "KI-erzeugt, dsh-design-photos von OrderG-X", "quelle": "https://www.npmjs.com/package/dsh-design-photos"},
+  {"id": "boutique", "b": ["laden"], "d": "Boutique mit Kleiderstangen und Holztisch", "von": "KI-erzeugt, dsh-design-photos von OrderG-X", "quelle": "https://www.npmjs.com/package/dsh-design-photos"},
+  {"id": "pullover", "b": ["laden"], "d": "Gestapelte Strickpullover", "von": "KI-erzeugt, dsh-design-photos von OrderG-X", "quelle": "https://www.npmjs.com/package/dsh-design-photos"},
+  {"id": "tasche", "b": ["laden"], "d": "Ledertasche auf einem Holzstuhl", "von": "KI-erzeugt, dsh-design-photos von OrderG-X", "quelle": "https://www.npmjs.com/package/dsh-design-photos"},
+  {"id": "schuhe", "b": ["laden"], "d": "Weiße Schuhe auf einer Steinstufe", "von": "KI-erzeugt, dsh-design-photos von OrderG-X", "quelle": "https://www.npmjs.com/package/dsh-design-photos"},
+  {"id": "uhr", "b": ["laden"], "d": "Armbanduhr mit Lederband", "von": "KI-erzeugt, dsh-design-photos von OrderG-X", "quelle": "https://www.npmjs.com/package/dsh-design-photos"},
+  {"id": "nagellack", "b": ["laden"], "d": "Fläschchen mit Nagellack", "von": "KI-erzeugt, dsh-design-photos von OrderG-X", "quelle": "https://www.npmjs.com/package/dsh-design-photos"},
+  {"id": "jeans", "b": ["laden"], "d": "Naht auf blauem Jeansstoff", "von": "KI-erzeugt, dsh-design-photos von OrderG-X", "quelle": "https://www.npmjs.com/package/dsh-design-photos"},
+  {"id": "hochhaus", "b": ["beratung"], "d": "Hochhaus vor klarem Himmel", "von": "jesse orrico", "quelle": "https://commons.wikimedia.org/wiki/File:Tiled_skyscraper_facade_%28Unsplash%29.jpg"},
+  {"id": "schreiben", "b": ["beratung"], "d": "Hand schreibt mit einem Stift auf Papier", "von": "KI-erzeugt, dsh-design-photos von OrderG-X", "quelle": "https://www.npmjs.com/package/dsh-design-photos"},
+  {"id": "skyline", "b": ["beratung", "technik"], "d": "Skyline am Wasser in der Dämmerung", "von": "KI-erzeugt, dsh-design-photos von OrderG-X", "quelle": "https://www.npmjs.com/package/dsh-design-photos"},
+  {"id": "glasfassaden", "b": ["beratung", "technik", "handwerk"], "d": "Glasfassaden von unten gesehen", "von": "Guillaume Bolduc", "quelle": "https://commons.wikimedia.org/wiki/File:Reflective_skyscraper_facade_%28Unsplash%29.jpg"},
+  {"id": "besprechungstisch", "b": ["beratung"], "d": "Langer Besprechungstisch in einem hellen Raum", "von": "Breather", "quelle": "https://commons.wikimedia.org/wiki/File:Conference_room_table_%28Unsplash%29.jpg"},
+  {"id": "schreibtisch", "b": ["beratung", "technik", "alle"], "d": "Schreibtisch mit Laptop, Notizbuch und Kaffee", "von": "KI-erzeugt, dsh-design-photos von OrderG-X", "quelle": "https://www.npmjs.com/package/dsh-design-photos"},
+  {"id": "notizbuch", "b": ["beratung", "technik", "alle"], "d": "Notizbuch, Stift und Kaffee auf Holz", "von": "Freddy Castro", "quelle": "https://commons.wikimedia.org/wiki/File:Coffee%2C_notebooks_and_pen_%28Unsplash%29.jpg"},
+  {"id": "wendeltreppe", "b": ["kreativ", "beratung", "alle"], "d": "Helle Wendeltreppe von oben", "von": "Ludde Lorentz", "quelle": "https://commons.wikimedia.org/wiki/File:Infinite_spiral_stairs_%28Unsplash%29.jpg"},
   {"id": "aquarell", "b": ["kreativ"], "d": "Hand malt mit Wasserfarbe", "von": "Nik MacMillan", "quelle": "https://commons.wikimedia.org/wiki/File:Artist_painting_watercolor_%28Unsplash%29.jpg"},
-  {"id": "farbspuren", "b": ["kreativ"], "d": "Farbspritzer auf einer Holzwand", "von": "Patrick Tomasso", "quelle": "https://commons.wikimedia.org/wiki/File:Splattered_paint_on_wall_%28Unsplash%29.jpg"},
+  {"id": "farbspuren", "b": ["kreativ", "handwerk"], "d": "Farbspritzer auf einer Holzwand", "von": "Patrick Tomasso", "quelle": "https://commons.wikimedia.org/wiki/File:Splattered_paint_on_wall_%28Unsplash%29.jpg"},
   {"id": "objektiv", "b": ["kreativ"], "d": "Objektiv vor einem Bergsee", "von": "Paul Skorupskas", "quelle": "https://commons.wikimedia.org/wiki/File:Mountain_lake_in_camera_lens_%28Unsplash%29.jpg"},
-  {"id": "glasfassaden", "b": ["beratung", "alle"], "d": "Glasfassaden von unten gesehen", "von": "Guillaume Bolduc", "quelle": "https://commons.wikimedia.org/wiki/File:Reflective_skyscraper_facade_%28Unsplash%29.jpg"}
+  {"id": "buntstifte", "b": ["kreativ"], "d": "Bunte Zeichnung mit Buntstiften", "von": "KI-erzeugt, dsh-design-photos von OrderG-X", "quelle": "https://www.npmjs.com/package/dsh-design-photos"},
+  {"id": "duenen", "b": ["kreativ", "alle"], "d": "Sanddünen im Abendlicht", "von": "KI-erzeugt, dsh-design-photos von OrderG-X", "quelle": "https://www.npmjs.com/package/dsh-design-photos"},
+  {"id": "pinsel", "b": ["kreativ", "praxis"], "d": "Pinsel auf hellem Stoff", "von": "KI-erzeugt, dsh-design-photos von OrderG-X", "quelle": "https://www.npmjs.com/package/dsh-design-photos"},
+  {"id": "mode", "b": ["laden"], "d": "Outfit mit Sakko und weiter Hose", "von": "KI-erzeugt, dsh-design-photos von OrderG-X", "quelle": "https://www.npmjs.com/package/dsh-design-photos"},
+  {"id": "quelltext", "b": ["technik"], "d": "Bunter Quelltext auf einem Bildschirm", "von": "Ilya Pavlov", "quelle": "https://commons.wikimedia.org/wiki/File:Colorful_lines_of_code_%28Unsplash%29.jpg"},
+  {"id": "laptop", "b": ["technik"], "d": "Aufgeklappter Laptop mit Quelltext", "von": "Artem Sapegin", "quelle": "https://commons.wikimedia.org/wiki/File:Lines_of_code_%28Unsplash%29.jpg"},
+  {"id": "labor", "b": ["technik"], "d": "Bechergläser mit farbigen Flüssigkeiten", "von": "KI-erzeugt, dsh-design-photos von OrderG-X", "quelle": "https://www.npmjs.com/package/dsh-design-photos"},
+  {"id": "nebel", "b": ["alle"], "d": "Nebel über bewaldeten Hügeln", "von": "KI-erzeugt, dsh-design-photos von OrderG-X", "quelle": "https://www.npmjs.com/package/dsh-design-photos"},
+  {"id": "boot", "b": ["alle", "verein"], "d": "Ruderboot auf einem stillen See", "von": "KI-erzeugt, dsh-design-photos von OrderG-X", "quelle": "https://www.npmjs.com/package/dsh-design-photos"},
+  {"id": "waldweg", "b": ["alle", "verein"], "d": "Weg durch einen herbstlichen Wald", "von": "KI-erzeugt, dsh-design-photos von OrderG-X", "quelle": "https://www.npmjs.com/package/dsh-design-photos"},
+  {"id": "kueste", "b": ["alle"], "d": "Küste mit türkisem Wasser von oben", "von": "KI-erzeugt, dsh-design-photos von OrderG-X", "quelle": "https://www.npmjs.com/package/dsh-design-photos"},
+  {"id": "laeufer", "b": ["verein", "alle"], "d": "Läufer auf einem Berggrat bei Sonnenaufgang", "von": "KI-erzeugt, dsh-design-photos von OrderG-X", "quelle": "https://www.npmjs.com/package/dsh-design-photos"},
+  {"id": "bibliothek", "b": ["verein"], "d": "Zwei Menschen in einer Bibliothek", "von": "KI-erzeugt, dsh-design-photos von OrderG-X", "quelle": "https://www.npmjs.com/package/dsh-design-photos"},
+  {"id": "klassenraum", "b": ["verein"], "d": "Heller Klassenraum", "von": "KI-erzeugt, dsh-design-photos von OrderG-X", "quelle": "https://www.npmjs.com/package/dsh-design-photos"},
+  {"id": "buecher", "b": ["verein", "alle"], "d": "Gestapelte Bücher am Fenster", "von": "KI-erzeugt, dsh-design-photos von OrderG-X", "quelle": "https://www.npmjs.com/package/dsh-design-photos"},
+  {"id": "studio", "b": ["verein"], "d": "Trainingsraum mit Gewichten", "von": "KI-erzeugt, dsh-design-photos von OrderG-X", "quelle": "https://www.npmjs.com/package/dsh-design-photos"}
 ];
 
 /* ============================================================
@@ -359,7 +414,7 @@ const HERO = {
 const FOTOCSS = {
   natur: "", grafik: "",
   sw: "\n.foto img{filter:grayscale(1) contrast(1.08)}",
-  duo: "\n.bild.foto{background:var(--akzent)}\n.foto img{filter:grayscale(1) contrast(1.15);mix-blend-mode:${hell}}"
+  duo: "\n.seite .bild.foto{isolation:isolate;background:var(--akzent)}\n.foto img{filter:grayscale(1) contrast(1.15);mix-blend-mode:${hell}}"
 };
 /* Untergründe: jeder Abschnitt kann die Farben tauschen, der Kontrast wird dabei nachgerechnet */
 function gruende(z) {
@@ -744,15 +799,27 @@ function dateien(web) {
 }
 
 /* ---------- Fotos ---------- */
-const fotosFuer = branche => { const l = FOTOS.filter(f => f.b.includes(branche)); return l.length ? l : FOTOS.filter(f => f.b.includes("alle")); };
-function fotoVon(z, m, teil, k, art) {
+/* Erst die Fotos, die vor allem zu dieser Branche gehören, dann die, die auch passen, zuletzt die allgemeinen */
+const fotosFuer = branche => { const rang = f => f.b[0] === branche ? 0 : f.b.includes(branche) ? 1 : f.b.includes("alle") ? 2 : 3; return [0, 1, 2].flatMap(r => FOTOS.filter(f => rang(f) === r)); };
+/* Jeder Abschnitt bekommt eigene Fotos, in der Reihenfolge, in der er entstanden ist. So wiederholt sich auf einer Seite nichts, und beim Verschieben bleibt jedes Foto bei seinem Abschnitt. */
+const VIELE = ["karten", "galerie", "produkte"], EINZELN = {titel: 2, aufruf: 2, zeiten: 1};
+function ersterPlatz(seite, teil) {
+  const reihe = [...seite.teile].sort((a, b) => a.k - b.k), alle = [...VIELE, "textbild"];
+  const liste = [...reihe.filter(t => alle.includes(t.t)), ...reihe.filter(t => t.v === EINZELN[t.t])]; let n = 0;
+  let platz = 0;
+  for (const t of liste) { if (t.k === teil.k) platz = n; n += VIELE.includes(t.t) ? t.n || finde(TEILE, t.t).n[1] : 1; }
+  return [platz, n];
+}
+function fotoVon(z, m, teil, k, art, seite) {
   const eigen = teil.b[k];
   if (eigen && (!eigen.startsWith("eigen-") || EIGENE.has(eigen))) return eigen;
   if (art === "person") return "motiv-6";
   const slot = +(k.match(/\d+/)?.[0] || 0);
   if (z.fo === "grafik") return "motiv-" + (teil.k + slot) % 6;
-  /* Der Kopfbereich bekommt das stärkste Foto, die anderen Abschnitte beginnen versetzt. */
-  const l = fotosFuer(m.branche); return l.length ? l[(teil.t === "kopfbild" ? 0 : teil.k * 4 + slot) % l.length].id : "motiv-" + (teil.k + slot) % 6;
+  /* Der Kopfbereich bekommt das stärkste Foto. */
+  const alle = fotosFuer(m.branche), eigene = alle.filter(f => f.b.includes(m.branche)), [platz, bedarf] = ersterPlatz(seite, teil);
+  /* Unterseiten beginnen versetzt, solange die Fotos der Branche reichen. */
+  const reicht = eigene.length > bedarf, l = reicht ? eigene : alle; return l.length ? l[teil.t === "kopfbild" || l.length < 2 ? 0 : 1 + ((reicht ? seite.k * 5 : 0) + platz + slot) % (l.length - 1)].id : "motiv-" + (teil.k + slot) % 6;
 }
 const motiv = n => `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${[...MOTIVE, PERSON][n]}</svg>`;
 
@@ -781,7 +848,7 @@ function baueSeite(z, m = INHALT, {web = WEB, nr = 0, edit = false, kurz = false
       knopf: (k, vor, ziel, cls = "") => { const auf = web.seiten.find(x => x.k === s.l[k]) || (ziel === "kontakt" ? kontaktseite : zweite); return s.x[k] === "" && !edit ? "" : `<a class="knopf${cls}" href="${adresse(auf.k)}"${an(k, "t")}>${html(s.x[k] ?? vor)}</a>`; },
       link: (k, vor) => s.x[k] === "" && !edit ? "" : `<a class="verweis" href="${adresse((web.seiten.find(x => x.k === s.l[k]) || zweite).k)}"${an(k, "t")}>${html(s.x[k] ?? vor)}</a>`,
       foto: (k, artF) => {
-        const id = fotoVon(z, m, s, k, artF), mo = id.match(/^motiv-(\d)$/), f = finde(FOTOS, id);
+        const id = fotoVon(z, m, s, k, artF, seite), mo = id.match(/^motiv-(\d)$/), f = finde(FOTOS, id);
         return `<div class="bild${mo ? "" : " foto"}"${an(k, "b")}>${mo ? motiv(mo[1]) : `<img src="${FOTOWEG(id)}" alt="${esc(s.x["a" + k] ?? f?.d ?? "")}"${i || kurz ? ' loading="lazy"' : ""}>`}</div>`;
       }};
     return "  " + art.bau(c);
@@ -949,10 +1016,10 @@ async function packe({z, web, m, hole}) {
     if (eigen) return aus.push({name: `bilder/${id}.jpg`, daten: new Uint8Array(await eigen.blob.arrayBuffer())});
     const d = await hole(`fotos/gross/${id}.webp`) || await hole(`fotos/klein/${id}.webp`);
     if (d) aus.push({name: `bilder/${id}.webp`, daten: d}); else fehlt.push(id);
-    const f = finde(FOTOS, id); nachweis.push(`${id}.webp: ${f.d}. Foto: ${f.von || "unbekannt"}. ${f.quelle}`);
+    const f = finde(FOTOS, id); nachweis.push(`${id}.webp: ${f.d}. Herkunft: ${f.von || "unbekannt"}. ${f.quelle}`);
   }));
   if (m.logo) aus.push({name: "bilder/logo.png", daten: Uint8Array.from(atob(m.logo.url.split(",")[1]), c => c.charCodeAt(0))});
-  if (nachweis.length) text("bilder/NACHWEIS.txt", "Platzhalterfotos, freigegeben mit CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/deed.de)\nEine Nennung ist nicht nötig. Für abgebildete Marken, Bauwerke und Personen können eigene Rechte gelten.\n\n" + nachweis.sort().join("\n") + "\n");
+  if (nachweis.length) text("bilder/NACHWEIS.txt", "Platzhalterfotos, freigegeben mit CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/deed.de)\nEine Nennung ist nicht nötig. Manche Bilder sind mit KI erzeugt oder vergrößert. Für abgebildete Marken, Bauwerke und Personen können eigene Rechte gelten.\n\n" + nachweis.sort().join("\n") + "\n");
   const schriften = [...benutzt(z).flatMap(s => [s.datei, ...(s.kursiv ? [s.datei + "-kursiv"] : [])].map(d => `fonts/${d}.woff2`)), "fonts/LIZENZEN.txt"];
   await Promise.all(schriften.map(async p => { const d = await hole(p); d ? aus.push({name: p, daten: d}) : fehlt.push(p); }));
   aus.sort((a, b) => a.name.includes("/") - b.name.includes("/") || a.name.localeCompare(b.name));

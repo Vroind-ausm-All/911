@@ -128,7 +128,7 @@ const HERO = {
 const FOTOCSS = {
   natur: "", grafik: "",
   sw: "\n.foto img{filter:grayscale(1) contrast(1.08)}",
-  duo: "\n.bild.foto{background:var(--akzent)}\n.foto img{filter:grayscale(1) contrast(1.15);mix-blend-mode:${hell}}"
+  duo: "\n.seite .bild.foto{isolation:isolate;background:var(--akzent)}\n.foto img{filter:grayscale(1) contrast(1.15);mix-blend-mode:${hell}}"
 };
 /* Untergründe: jeder Abschnitt kann die Farben tauschen, der Kontrast wird dabei nachgerechnet */
 function gruende(z) {

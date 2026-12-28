@@ -262,15 +262,27 @@ function dateien(web) {
 }
 
 /* ---------- Fotos ---------- */
-const fotosFuer = branche => { const l = FOTOS.filter(f => f.b.includes(branche)); return l.length ? l : FOTOS.filter(f => f.b.includes("alle")); };
-function fotoVon(z, m, teil, k, art) {
+/* Erst die Fotos, die vor allem zu dieser Branche gehören, dann die, die auch passen, zuletzt die allgemeinen */
+const fotosFuer = branche => { const rang = f => f.b[0] === branche ? 0 : f.b.includes(branche) ? 1 : f.b.includes("alle") ? 2 : 3; return [0, 1, 2].flatMap(r => FOTOS.filter(f => rang(f) === r)); };
+/* Jeder Abschnitt bekommt eigene Fotos, in der Reihenfolge, in der er entstanden ist. So wiederholt sich auf einer Seite nichts, und beim Verschieben bleibt jedes Foto bei seinem Abschnitt. */
+const VIELE = ["karten", "galerie", "produkte"], EINZELN = {titel: 2, aufruf: 2, zeiten: 1};
+function ersterPlatz(seite, teil) {
+  const reihe = [...seite.teile].sort((a, b) => a.k - b.k), alle = [...VIELE, "textbild"];
+  const liste = [...reihe.filter(t => alle.includes(t.t)), ...reihe.filter(t => t.v === EINZELN[t.t])]; let n = 0;
+  let platz = 0;
+  for (const t of liste) { if (t.k === teil.k) platz = n; n += VIELE.includes(t.t) ? t.n || finde(TEILE, t.t).n[1] : 1; }
+  return [platz, n];
+}
+function fotoVon(z, m, teil, k, art, seite) {
   const eigen = teil.b[k];
   if (eigen && (!eigen.startsWith("eigen-") || EIGENE.has(eigen))) return eigen;
   if (art === "person") return "motiv-6";
   const slot = +(k.match(/\d+/)?.[0] || 0);
   if (z.fo === "grafik") return "motiv-" + (teil.k + slot) % 6;
-  /* Der Kopfbereich bekommt das stärkste Foto, die anderen Abschnitte beginnen versetzt. */
-  const l = fotosFuer(m.branche); return l.length ? l[(teil.t === "kopfbild" ? 0 : teil.k * 4 + slot) % l.length].id : "motiv-" + (teil.k + slot) % 6;
+  /* Der Kopfbereich bekommt das stärkste Foto. */
+  const alle = fotosFuer(m.branche), eigene = alle.filter(f => f.b.includes(m.branche)), [platz, bedarf] = ersterPlatz(seite, teil);
+  /* Unterseiten beginnen versetzt, solange die Fotos der Branche reichen. */
+  const reicht = eigene.length > bedarf, l = reicht ? eigene : alle; return l.length ? l[teil.t === "kopfbild" || l.length < 2 ? 0 : 1 + ((reicht ? seite.k * 5 : 0) + platz + slot) % (l.length - 1)].id : "motiv-" + (teil.k + slot) % 6;
 }
 const motiv = n => `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${[...MOTIVE, PERSON][n]}</svg>`;
 
@@ -299,7 +311,7 @@ function baueSeite(z, m = INHALT, {web = WEB, nr = 0, edit = false, kurz = false
       knopf: (k, vor, ziel, cls = "") => { const auf = web.seiten.find(x => x.k === s.l[k]) || (ziel === "kontakt" ? kontaktseite : zweite); return s.x[k] === "" && !edit ? "" : `<a class="knopf${cls}" href="${adresse(auf.k)}"${an(k, "t")}>${html(s.x[k] ?? vor)}</a>`; },
       link: (k, vor) => s.x[k] === "" && !edit ? "" : `<a class="verweis" href="${adresse((web.seiten.find(x => x.k === s.l[k]) || zweite).k)}"${an(k, "t")}>${html(s.x[k] ?? vor)}</a>`,
       foto: (k, artF) => {
-        const id = fotoVon(z, m, s, k, artF), mo = id.match(/^motiv-(\d)$/), f = finde(FOTOS, id);
+        const id = fotoVon(z, m, s, k, artF, seite), mo = id.match(/^motiv-(\d)$/), f = finde(FOTOS, id);
         return `<div class="bild${mo ? "" : " foto"}"${an(k, "b")}>${mo ? motiv(mo[1]) : `<img src="${FOTOWEG(id)}" alt="${esc(s.x["a" + k] ?? f?.d ?? "")}"${i || kurz ? ' loading="lazy"' : ""}>`}</div>`;
       }};
     return "  " + art.bau(c);

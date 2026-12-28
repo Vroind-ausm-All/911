@@ -121,10 +121,10 @@ async function packe({z, web, m, hole}) {
     if (eigen) return aus.push({name: `bilder/${id}.jpg`, daten: new Uint8Array(await eigen.blob.arrayBuffer())});
     const d = await hole(`fotos/gross/${id}.webp`) || await hole(`fotos/klein/${id}.webp`);
     if (d) aus.push({name: `bilder/${id}.webp`, daten: d}); else fehlt.push(id);
-    const f = finde(FOTOS, id); nachweis.push(`${id}.webp: ${f.d}. Foto: ${f.von || "unbekannt"}. ${f.quelle}`);
+    const f = finde(FOTOS, id); nachweis.push(`${id}.webp: ${f.d}. Herkunft: ${f.von || "unbekannt"}. ${f.quelle}`);
   }));
   if (m.logo) aus.push({name: "bilder/logo.png", daten: Uint8Array.from(atob(m.logo.url.split(",")[1]), c => c.charCodeAt(0))});
-  if (nachweis.length) text("bilder/NACHWEIS.txt", "Platzhalterfotos, freigegeben mit CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/deed.de)\nEine Nennung ist nicht nötig. Für abgebildete Marken, Bauwerke und Personen können eigene Rechte gelten.\n\n" + nachweis.sort().join("\n") + "\n");
+  if (nachweis.length) text("bilder/NACHWEIS.txt", "Platzhalterfotos, freigegeben mit CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/deed.de)\nEine Nennung ist nicht nötig. Manche Bilder sind mit KI erzeugt oder vergrößert. Für abgebildete Marken, Bauwerke und Personen können eigene Rechte gelten.\n\n" + nachweis.sort().join("\n") + "\n");
   const schriften = [...benutzt(z).flatMap(s => [s.datei, ...(s.kursiv ? [s.datei + "-kursiv"] : [])].map(d => `fonts/${d}.woff2`)), "fonts/LIZENZEN.txt"];
   await Promise.all(schriften.map(async p => { const d = await hole(p); d ? aus.push({name: p, daten: d}) : fehlt.push(p); }));
   aus.sort((a, b) => a.name.includes("/") - b.name.includes("/") || a.name.localeCompare(b.name));
