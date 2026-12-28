@@ -1,0 +1,51 @@
+/* Erzeugt aus der Werkstatt (index.html) die Fassung für Kundinnen und Kunden.
+
+   node bauen.mjs                      schreibt kunden/index.html (kunden/config.js bleibt unberührt)
+   node bauen.mjs --eine-datei x.html  Kundenfassung samt config.js in einer Datei, zum Verschicken
+   node bauen.mjs --werkstatt x.html   deine Werkstatt mit allem Code in einer Datei, nur für dich
+
+   Marken in den Quellen:
+   #werkstatt … #ende   fällt in der Kundenfassung weg
+   #kunde … #ende       steht nur in der Kundenfassung */
+import {readFileSync, writeFileSync, readdirSync} from "node:fs";
+import vm from "node:vm";
+const ort = p => new URL(p, import.meta.url);
+const text = p => readFileSync(ort(p), "utf8");
+const [art, ziel] = process.argv.slice(2);
+if (art && (!["--eine-datei", "--werkstatt"].includes(art) || !ziel)) { console.error("Aufruf: node bauen.mjs [--eine-datei ziel.html | --werkstatt ziel.html]"); process.exit(1); }
+const kunde = art !== "--werkstatt";
+
+const schriften = Object.fromEntries(readdirSync(ort("fonts/")).filter(n => !kunde || n.endsWith(".woff2")).map(n => ["fonts/" + n,
+  `data:${n.endsWith(".woff2") ? "font/woff2" : "text/plain;charset=utf-8"};base64,` + readFileSync(ort("fonts/" + n)).toString("base64")]));
+
+const ohneWerkstatt = t => t.replace(/\/\*#werkstatt\*\/[\s\S]*?\/\*#ende\*\//g, "").replace(/<!--#werkstatt-->[\s\S]*?<!--#ende-->/g, "");
+const knapp = t => t.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^[ \t]+/gm, "").trim();
+function quelltext(p) {
+  if (!kunde) return text(p);
+  if (p === "js/sicherheit.js") {
+    const liste = vm.runInNewContext(text(p) + ";HANDBUCH");
+    return "const HANDBUCH=" + JSON.stringify(liste.map(({id, anchor, zone, sev, title, risk}) => ({id, anchor, zone, sev, title, risk}))) + ";";
+  }
+  let t = ohneWerkstatt(text(p));
+  if (p === "js/daten.js") t = t.replace(/\b(?:text|tipp|nicht):"[^"]*",?/g, "");
+  return knapp(t);
+}
+
+let html = text("index.html");
+if (kunde) html = ohneWerkstatt(html).replace(/<!--#kunde([\s\S]*?)#ende-->/g, "$1").replace(/<!--[\s\S]*?-->\n?/g, "").replace('<html lang="de">', '<html lang="de" class="kunde">');
+html = html
+  .replace(/<link rel="preload"[^>]*>\n/, "")
+  .replace(/<link rel="stylesheet" href="([^"]+)">/, (_, p) => `<style>\n${quelltext(p)}\n</style>`)
+  .replace(/<script src="([^"]+)"><\/script>/g, (ganz, p) => {
+    if (p === "kunden/config.js") return (!art ? '<script src="config.js"></script>' : `<script>\n${text(p)}</script>`) + `\n<script>window.DATEIEN=${JSON.stringify(schriften)}</script>`;
+    return `<script>\n${quelltext(p).replace(/<\/script/g, "<\\/script")}\n</script>`;
+  });
+
+/* Sicherung: Diese Stücke dürfen in der Kundenfassung nie auftauchen. */
+if (kunde) {
+  const verboten = ["#werkstatt", "baueHTML", "baueTokens", "bauePrompt", "effektJS", "baueZip", "PROMPTS", "PRUEFLISTE", "tipp:", "symptom", "data-code", "rastercode"].filter(w => html.includes(w));
+  if (verboten.length) { console.error("Abgebrochen, die Kundenfassung enthält noch: " + verboten.join(", ")); process.exit(1); }
+}
+const datei = ziel || ort("kunden/index.html");
+writeFileSync(datei, html);
+console.log(`${ziel || "kunden/index.html"}: ${(html.length / 1024).toFixed(0)} KB`);

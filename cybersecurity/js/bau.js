@@ -42,8 +42,12 @@ const ausStil = id => pruefe({st: id});
 
 /* Rezept: kurzer Code aus Buchstaben, Ziffern und Bindestrichen, passt in jeden Link. */
 const rezept = z => "rezept-" + FELDER.map(([k]) => k === "fx" ? (z.fx.join("_") || "0") : k === "q" ? Math.round(z.q * 100) : z[k]).join("-");
+/* Kundenlinks tragen dasselbe Rezept in kodierter Form. Das macht es unleserlich, nicht geheim. */
+const kundencode = z => "entwurf-" + btoa(rezept(z).slice(7)).replace(/\+/g, ".").replace(/\//g, "_").replace(/=+$/, "");
 function ausRezept(code) {
-  const t = String(code).trim().replace(/^.*#/, "").replace(/^rezept-/, "").split("-");
+  let roher = String(code).trim().replace(/^[^]*#/, "").replace(/^rezept-/, "");
+  if (roher.startsWith("entwurf-")) try { roher = atob(roher.slice(8).replace(/\./g, "+").replace(/_/g, "/")); } catch { return null; }
+  const t = roher.split("-");
   if (t.length !== FELDER.length || !finde(STILE, t[0])) return null;
   const roh = {};
   FELDER.forEach(([k], n) => roh[k] = k === "fx" ? t[n].split("_") : k === "q" ? t[n] / 100 : t[n]);
@@ -178,7 +182,7 @@ ${HERO[z.he]}
 
 /* Raster: ${finde(RASTER, z.gr).name} */
 ${rasterCSS(z.gr, z)}
-${z.fx.map(id => { const e = finde(EFFEKTE, id); return `\n/* Effekt: ${e.name} */\n${e.css}\n`; }).join("")}
+${z.fx.map(id => { const e = finde(EFFEKTE, id); return `\n/* Effekt: ${e.name} */\n${e.css}\n`; }).join("")}${["heben", "invert", "kippen"].filter(id => z.fx.includes(id)).length > 1 ? "\n/* Mehrere Karteneffekte zusammen */\n.karte{transition:translate .35s ease,box-shadow .35s ease,background-color .2s,color .2s,transform .25s ease-out}\n" : ""}
 @media (prefers-reduced-motion:reduce){.seite *,.seite ::before{animation:none!important;transition:none!important}}
 `;
 }
@@ -236,6 +240,7 @@ ${KARTEN.map(karte).join("\n")}
   </main>
   <footer class="fuss"><span>Lorem ipsum</span><span>Impressum, Datenschutz</span></footer>
 </div>`;
+/*#werkstatt*/
 const baueHTML = z => `<!DOCTYPE html>
 <html lang="de">
 <head>
@@ -267,7 +272,9 @@ function baueTokens(z) {
     form: {radius: t("dimension", z.r + "px"), abstand: t("dimension", z.d + "px"), rahmen: t("dimension", z.bw + "px")}
   }, null, 2);
 }
+/*#ende*/
 const risiken = funktionen => [...new Set([...funktionen.flatMap(id => finde(FUNKTIONEN, id)?.f || []), ...IMMER])].sort().map(a => HANDBUCH.find(e => e.anchor === a));
+/*#werkstatt*/
 function bauePrompt(z, funktionen = []) {
   const st = finde(STILE, z.st), hf = finde(SCHRIFTEN, z.hf), tf = finde(SCHRIFTEN, z.tf), gr = finde(RASTER, z.gr);
   return `Baue eine Website nach dieser Vorgabe. Weiche nicht davon ab und frage nach, wenn etwas fehlt.
@@ -288,3 +295,4 @@ Schriften lokal einbinden, nicht von fremden Servern laden. Kontrast mindestens 
 SICHERHEIT
 ${risiken(funktionen).map(e => "- " + e.prompt).join("\n")}`;
 }
+/*#ende*/
