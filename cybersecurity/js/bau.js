@@ -23,7 +23,7 @@ const FELDER = [
   ["st", STILE], ["hf", SCHRIFTEN], ["tf", SCHRIFTEN], ["gr", RASTER], ["he", KOPFBEREICHE],
   ["fx", "fx"], ["p", "farbe"], ["i", "farbe"], ["a", "farbe"], ["f", "farbe"],
   ["r", [0, 48]], ["d", [8, 44]], ["b", [14, 21]], ["q", [1.15, 1.6]], ["w", [100, 900]],
-  ["up", [0, 1]], ["bw", [0, 6]], ["sh", Object.keys(SCHATTEN).map(id => ({id}))], ["sp", [2, 4]]
+  ["up", [0, 1]], ["bw", [0, 6]], ["sh", Object.keys(SCHATTEN).map(id => ({id}))], ["sp", [2, 4]], ["fo", "fo"]
 ];
 function pruefe(roh) {
   const basis = finde(STILE, roh.st) || STILE[0];
@@ -31,6 +31,7 @@ function pruefe(roh) {
   for (const [k, regel] of FELDER.slice(1)) {
     const w = roh[k], vor = basis.z[k];
     if (regel === "fx") z[k] = EFFEKTE.filter(e => (Array.isArray(w) ? w : vor).includes(e.id)).map(e => e.id);
+    else if (regel === "fo") z[k] = finde(FOTOSTILE, w) ? w : vor;
     else if (regel === "farbe") z[k] = /^[0-9a-f]{6}$/i.test(w || "") ? w.toLowerCase() : vor;
     else if (typeof regel[0] === "number") z[k] = w !== "" && w != null && Number.isFinite(+w) ? Math.min(regel[1], Math.max(regel[0], +w)) : vor;
     else z[k] = finde(regel, w) ? w : vor;
@@ -45,10 +46,11 @@ const rezept = z => "rezept-" + FELDER.map(([k]) => k === "fx" ? (z.fx.join("_")
 /* Kundenlinks tragen dasselbe Rezept in kodierter Form. Das macht es unleserlich, nicht geheim. */
 const kundencode = z => "entwurf-" + btoa(rezept(z).slice(7)).replace(/\+/g, ".").replace(/\//g, "_").replace(/=+$/, "");
 function ausRezept(code) {
-  let roher = String(code).trim().replace(/^[^]*#/, "").replace(/^rezept-/, "");
+  let roher = String(code).trim().replace(/^[^]*#/, "").split("~")[0].replace(/^rezept-/, "");
   if (roher.startsWith("entwurf-")) try { roher = atob(roher.slice(8).replace(/\./g, "+").replace(/_/g, "/")); } catch { return null; }
   const t = roher.split("-");
-  if (t.length !== FELDER.length || !finde(STILE, t[0])) return null;
+  /* Ältere Entwürfe kennen das letzte Feld (Fotostil) noch nicht. */
+  if (![0, 1].includes(FELDER.length - t.length) || !finde(STILE, t[0])) return null;
   const roh = {};
   FELDER.forEach(([k], n) => roh[k] = k === "fx" ? t[n].split("_") : k === "q" ? t[n] / 100 : t[n]);
   return pruefe(roh);
@@ -118,11 +120,32 @@ const HERO = {
 @container (max-width:540px){.hero{min-height:36rem}}`,
   plakat:`.hero{padding-block:calc(var(--raum)*2.5)}
 .hero h1{font-size:calc(clamp(calc(var(--h1)*.62),17.5cqi,calc(var(--h1)*2.1))*var(--mass,1));max-width:none}
-.hero-text{display:grid;gap:var(--raum)}
+.hero-text{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--raum)}
 .hero .bild{display:none}`
 };
 
-function baueCSS(z, {fonts = false} = {}) {
+/* Fotos im Ton des Stils */
+const FOTOCSS = {
+  natur: "", grafik: "",
+  sw: "\n.foto img{filter:grayscale(1) contrast(1.08)}",
+  duo: "\n.bild.foto{background:var(--akzent)}\n.foto img{filter:grayscale(1) contrast(1.15);mix-blend-mode:${hell}}"
+};
+/* Untergründe: jeder Abschnitt kann die Farben tauschen, der Kontrast wird dabei nachgerechnet */
+function gruende(z) {
+  const satz = (n, p, i, a, f) => { const x = {...z, p, i, f}; return `.g${n}{--papier:#${p};--tinte:#${i};--akzent:#${a};--auf-akzent:#${aufFarbe(a)};--flaeche:#${f};--leise:#${nebenton(x)};background:var(--papier);color:var(--tinte)}`; };
+  const auf = aufFarbe(z.a), tief = mische(z.i, z.p, .12);
+  return [
+    satz(1, z.f, bisLesbar(z.i, [z.f, z.p], 4.5), kontrast(z.a, z.f) >= 3 ? z.a : bisLesbar(z.a, [z.f], 3), z.p),
+    satz(2, z.i, bisLesbar(z.p, [z.i, tief], 4.5), kontrast(z.a, z.i) >= 3 ? z.a : bisLesbar(z.a, [z.i], 3), tief),
+    satz(3, z.a, auf, auf, mische(z.a, auf === "ffffff" ? "000000" : "ffffff", .16))
+  ].join("\n");
+}
+/* Nur die Abschnitte, die eine Webseite wirklich nutzt. Ohne Angabe alle, für die Vorschau. */
+function teileCSS(web) {
+  const da = web && new Set(web.seiten.flatMap(s => s.teile.map(t => t.t))), schon = new Set();
+  return TEILE.filter(t => t.css && (!da || da.has(t.id))).map(t => `/* Abschnitt: ${t.name} */\n${t.css.split("\n").filter(z => !schon.has(z) && schon.add(z)).join("\n")}\n`).join("");
+}
+function baueCSS(z, {fonts = false, web = null} = {}) {
   const hf = finde(SCHRIFTEN, z.hf), tf = finde(SCHRIFTEN, z.tf);
   const rem = n => +(n / 16).toFixed(3) + "rem";
   const breit = {unbounded:.62, syne:.78, jetbrains:.74, bigshoulders:1.28, anton:1.12}[hf.id] || 1;
@@ -142,7 +165,7 @@ function baueCSS(z, {fonts = false} = {}) {
 
 /* Grundlage */
 .seite,.seite *,.seite ::before{box-sizing:border-box}
-.seite{position:relative;container-type:inline-size;overflow-x:clip;background:var(--papier);color:var(--tinte);font:400 var(--basis)/1.6 var(--text)}
+.seite{position:relative;container-type:inline-size;overflow-x:clip;background:var(--papier);color:var(--tinte);font:400 var(--basis)/1.6 var(--text);overflow-wrap:break-word}
 h1,h2,h3{font-family:var(--kopf);font-weight:var(--staerke);letter-spacing:${eng}em;line-height:1.04;margin:0;text-wrap:balance${z.up ? ";text-transform:uppercase" : ""}}
 h1{font-size:calc(clamp(calc(var(--h1)*.42),${(h1 / 11.4).toFixed(2)}cqi,var(--h1))*var(--mass,1));overflow-wrap:break-word;line-height:.98;max-width:12em}
 h2{font-size:clamp(calc(var(--h2)*.66),${(z.b * z.q ** 3 * breit / 10).toFixed(2)}cqi,var(--h2))}
@@ -154,35 +177,47 @@ a{color:inherit}
 /* Bausteine */
 .kopf{display:flex;align-items:center;gap:var(--raum);padding:calc(var(--raum)*.75) calc(var(--raum)*2)${z.bw ? ";border-bottom:var(--rahmen) solid var(--tinte)" : ""}}
 .kopf .marke{font-family:var(--kopf);font-weight:var(--staerke);font-size:var(--h3);line-height:1.1;text-decoration:none;margin-right:auto;min-width:0;overflow-wrap:break-word}
-.kopf nav{display:flex;gap:var(--raum)}
+.kopf nav{display:flex;flex-wrap:wrap;gap:0 var(--raum)}
+.kopf{position:relative;z-index:5}
+.kopf [aria-current]{color:var(--akzent)}
+.mobil{display:none}
+.mobil summary{padding:.6em 0;font-weight:600;cursor:pointer;list-style:none}
+.mobil summary::-webkit-details-marker{display:none}
+.mobil div{position:absolute;inset:100% 0 auto;display:grid;padding:.4em max(1.1rem,calc(var(--raum)*.9)) 1em;background:var(--papier);border-bottom:max(1px,var(--rahmen)) solid var(--tinte)}
+.mobil div a{padding:.7em 0;font:var(--staerke) var(--h3)/1.2 var(--kopf);text-decoration:none}
 .logo{display:block;height:calc(var(--h3)*1.8);width:auto;max-width:min(15rem,60cqi);object-fit:contain}
 .logo.platte{padding:.35rem .6rem;background:#fff;border-radius:min(var(--radius),.5rem)}
 .logo.platte.dunkel{background:#111}
 .kopf nav a{text-decoration:none;padding:.3em 0}
 .knopf{display:inline-block;padding:.8em 1.4em;background:var(--akzent);color:var(--auf-akzent);font-weight:600;text-decoration:none;border:max(var(--rahmen),1px) solid ${z.bw ? "var(--tinte)" : "var(--akzent)"};border-radius:min(var(--radius),2em)}
 .knopf.still{background:transparent;color:inherit;border-color:currentColor}
-.hero,.inhalt,.zitat{padding:calc(var(--raum)*3) calc(var(--raum)*2)}
+.teil{position:relative;padding:calc(var(--raum)*3) calc(var(--raum)*2)}
+${gruende(z)}
 .vorspann{font-size:calc(var(--basis)*1.18);max-width:34em;color:var(--leise);margin-top:var(--raum)}
 .knoepfe{display:flex;flex-wrap:wrap;gap:calc(var(--raum)*.6);margin-top:calc(var(--raum)*1.2)}
 .bild{overflow:hidden;background:var(--flaeche)}
-.bild svg{display:block;width:100%;height:100%}
+.bild :is(svg,img){display:block;width:100%;height:100%;object-fit:cover}${FOTOCSS[z.fo].replace("${hell}", hell(z.p) > .3 ? "multiply" : "luminosity")}
+.inhalt h2,.paar h2,.ort h2,.kontakt h2{margin-bottom:var(--raum)}
 .inhalt h2{margin-bottom:calc(var(--raum)*1.5)}
+h2,h3{hyphens:auto;hyphenate-limit-chars:14 5 5}
+${[3, 4, 5, 6, 7, 8, 9].map(n => `.m${n}{--mass:.${n}}`).join("")}
 .karte{display:flex;flex-direction:column;overflow:hidden;background:var(--flaeche);border-radius:var(--radius);border:var(--rahmen) solid var(--tinte);box-shadow:var(--schatten)}
 .karte .bild{aspect-ratio:3/2;background:color-mix(in srgb,var(--akzent) 14%,var(--flaeche))}
-.karte-text{display:grid;gap:.6em;justify-items:start;padding:var(--raum)}
+.karte-text{display:grid;grid-template-columns:minmax(0,1fr);gap:.6em;justify-items:start;padding:var(--raum)}
+.karte-text>*{max-width:100%}
 .karte p{color:var(--leise)}
 .verweis{font-weight:600}
-.zitat blockquote{margin:0;max-width:22em;font:var(--staerke) var(--h2)/1.12 var(--kopf);letter-spacing:${eng}em;text-wrap:balance}
-.zitat p{margin-top:var(--raum);color:var(--leise)}
 .fuss{display:flex;flex-wrap:wrap;gap:var(--raum);justify-content:space-between;padding:calc(var(--raum)*2);background:var(--tinte);color:var(--papier)}
+.fuss a{margin-left:var(--raum)}
 @container (max-width:540px){
-.kopf,.hero,.inhalt,.zitat,.fuss{padding-inline:max(1.1rem,calc(var(--raum)*.9))}
-.kopf nav{display:none}
+.kopf,.teil,.fuss{padding-inline:max(1.1rem,calc(var(--raum)*.9))}
 }
+@container (max-width:760px){.kopf nav{display:none}.mobil{display:block}}
 
 /* Kopfbereich: ${finde(KOPFBEREICHE, z.he).name} */
 ${HERO[z.he]}
 
+${teileCSS(web)}
 /* Raster: ${finde(RASTER, z.gr).name} */
 ${rasterCSS(z.gr, z)}
 ${z.fx.map(id => { const e = finde(EFFEKTE, id); return `\n/* Effekt: ${e.name} */\n${e.css}\n`; }).join("")}${["heben", "invert", "kippen"].filter(id => z.fx.includes(id)).length > 1 ? "\n/* Mehrere Karteneffekte zusammen */\n.karte{transition:translate .35s ease,box-shadow .35s ease,background-color .2s,color .2s,transform .25s ease-out}\n" : ""}
@@ -211,103 +246,5 @@ const KARTEN = [
   ["Vero eos", "Et accusam et justo duo dolores, stet clita kasd gubergren."],
   ["Takimata", "Sanctus est lorem ipsum dolor sit amet, sed diam erat."]
 ];
-const karte = (k, n) => `      <article class="karte">
-        ${bild(n + 1)}
-        <div class="karte-text"><h3>${k[0]}</h3><p>${k[1]}</p><a class="verweis" href="#">Mehr lesen</a></div>
-      </article>`;
 const BAND = `<div class="band"><div>${`<span>Lorem ipsum</span><span>Dolor sit amet</span><span>Consetetur</span><span>Sadipscing elitr</span>`.repeat(6)}</div></div>`;
-/* Eigene Inhalte: {name, slogan, branche, logo}. Alles Fehlende bleibt Lorem ipsum.
-   Name und Slogan sind freie Eingaben und laufen immer durch esc(). */
-var INHALT = {};
-function baueSeite(z, m = INHALT) {
-  const b = finde(BRANCHEN, m.branche), titel = esc(m.slogan || b?.slogan || "Lorem ipsum dolor sit"), roh = m.slogan || b?.slogan || "";
-  const menue = b?.menue || ["Ipsum", "Dolor", "Sit amet"], knopf = b?.knopf || ["Lorem ipsum", "Dolor sit"];
-  /* Lange Wörter und lange Sätze bekommen eine kleinere Schrift, damit nichts übersteht. */
-  const wort = Math.max(1, ...roh.split(/[\s-]+/).map(w => w.length)), platz = (z.he === "plakat" ? 8 : 11) * (z.up ? .9 : 1);
-  const mass = roh ? Math.min(1, platz / wort) * (roh.length > 44 ? .72 : roh.length > 26 ? .86 : 1) : 1;
-  const matt = m.logo && kontrast(m.logo.ton, z.p) < 2.2 ? " platte" + (hell(m.logo.ton) > .4 ? " dunkel" : "") : "";
-  const marke = m.logo ? `<img class="logo${matt}" src="${m.logo.url}" alt="${esc(m.name || "Logo")}">` : esc(m.name || "Lorem");
-  return `<div class="seite"${mass < 1 ? ` style="--mass:${mass.toFixed(2)}"` : ""}>
-  <header class="kopf">
-    <a class="marke" href="#">${marke}</a>
-    <nav aria-label="Hauptmenü">${menue.map(t => `<a href="#">${t}</a>`).join("")}</nav>
-  </header>
-  <main>
-  <section class="hero">
-    <div class="hero-text">
-      <h1 data-text="${titel}"><span>${titel}</span></h1>
-      <p class="vorspann">Consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat.</p>
-      <p class="knoepfe"><a class="knopf" href="#">${knopf[0]}</a><a class="knopf still" href="#">${knopf[1]}</a></p>
-    </div>
-    ${bild(0)}
-  </section>
-${z.fx.includes("laufband") ? "  " + BAND.replace('class="band"', 'class="band" aria-hidden="true"') + "\n" : ""}  <section class="inhalt">
-    <h2><span>${b?.h2 || "Sed diam nonumy"}</span></h2>
-    <div class="raster">
-${KARTEN.map((k, n) => karte([b?.karten[n] || k[0], k[1]], n)).join("\n")}
-    </div>
-  </section>
-  <section class="zitat">
-    <blockquote>At vero eos et accusam et justo duo dolores et ea rebum.</blockquote>
-    <p>Stet Clita, Kasd Gubergren</p>
-  </section>
-  </main>
-  <footer class="fuss"><span>${esc(m.name || "Lorem ipsum")}</span><span>Impressum, Datenschutz</span></footer>
-</div>`;
-}
-/*#werkstatt*/
-const baueHTML = z => `<!DOCTYPE html>
-<html lang="de">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(INHALT.name || "Lorem ipsum")}</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-${baueSeite(z)}
-${z.fx.some(id => finde(EFFEKTE, id).js) ? '<script src="script.js"></script>\n' : ""}</body>
-</html>
-`;
-
-/* ---------- JavaScript ---------- */
-const einruecken = t => t.replace(/\n {5}/g, "\n  ").replace(/\n {3}\}$/, "\n}");
-const effektJS = e => `(${einruecken(e.js.toString())})(document);`;
-const baueJS = z => z.fx.map(id => finde(EFFEKTE, id)).filter(e => e.js).map(e => `/* ${e.name} */\n${effektJS(e)}`).join("\n\n") || "/* Dieses Rezept braucht kein JavaScript. */";
-const startCSS = z => baueCSS(z, {fonts: true}) + "\nbody{margin:0}\n";
-
-/* ---------- Tokens und KI-Prompt ---------- */
-function baueTokens(z) {
-  const t = (type, value) => ({$type: type, $value: value});
-  return JSON.stringify({
-    farbe: {papier: t("color", "#" + z.p), tinte: t("color", "#" + z.i), akzent: t("color", "#" + z.a), flaeche: t("color", "#" + z.f), aufAkzent: t("color", "#" + aufFarbe(z.a)), leise: t("color", "#" + nebenton(z))},
-    schrift: {ueberschrift: t("fontFamily", finde(SCHRIFTEN, z.hf).name), text: t("fontFamily", finde(SCHRIFTEN, z.tf).name), staerke: t("fontWeight", staerke(finde(SCHRIFTEN, z.hf), z.w))},
-    groesse: {basis: t("dimension", z.b + "px"), stufe: t("number", z.q)},
-    form: {radius: t("dimension", z.r + "px"), abstand: t("dimension", z.d + "px"), rahmen: t("dimension", z.bw + "px")}
-  }, null, 2);
-}
-/*#ende*/
 const risiken = funktionen => [...new Set([...funktionen.flatMap(id => finde(FUNKTIONEN, id)?.f || []), ...IMMER])].sort().map(a => HANDBUCH.find(e => e.anchor === a));
-/*#werkstatt*/
-function bauePrompt(z, funktionen = []) {
-  const st = finde(STILE, z.st), hf = finde(SCHRIFTEN, z.hf), tf = finde(SCHRIFTEN, z.tf), gr = finde(RASTER, z.gr);
-  return `Baue eine Website nach dieser Vorgabe. Weiche nicht davon ab und frage nach, wenn etwas fehlt.
-
-GESTALTUNG
-Stil: ${st.name}. ${st.text}
-Farben: Grund #${z.p}, Text #${z.i}, Akzent #${z.a}, Flächen #${z.f}, Schrift auf Akzent #${aufFarbe(z.a)}. Keine weiteren Farben.
-Überschriften: ${hf.name}, Stärke ${staerke(hf, z.w)}${z.up ? ", Großbuchstaben" : ""}. Fließtext: ${tf.name}, ${z.b} px, Zeilenhöhe 1,6.
-Größenstufen: jede Stufe mal ${String(z.q).replace(".", ",")}.
-Raster: ${gr.name}. ${gr.text}
-Kopfbereich: ${finde(KOPFBEREICHE, z.he).name}.
-Form: Eckenradius ${z.r} px, Grundabstand ${z.d} px, Rahmen ${z.bw} px, Schatten: ${SCHATTEN[z.sh].name.toLowerCase()}.
-Effekte: ${z.fx.map(id => finde(EFFEKTE, id).name).join(", ") || "keine"}. Bei prefers-reduced-motion alle Bewegungen abschalten.
-
-TECHNIK
-Schriften lokal einbinden, nicht von fremden Servern laden. Kontrast mindestens 4,5:1 für Text. Bedienbar per Tastatur. Ab 360 px Breite ohne seitliches Scrollen.
-
-SICHERHEIT
-${risiken(funktionen).map(e => "- " + e.prompt).join("\n")}`;
-}
-/*#ende*/

@@ -53,7 +53,7 @@ const EFFEKTE = [
   {id:"heben", name:"Karte heben", gruppe:"Hover", demo:"karte", text:"Die Karte steigt leicht an und wirft Schatten. Zeigt, dass sie anklickbar ist.", tipp:"Nur auf Elemente setzen, die wirklich ein Ziel haben.",
    css:`.karte{transition:translate .35s ease,box-shadow .35s ease}\n.karte:hover{translate:0 -8px;box-shadow:0 22px 40px -20px color-mix(in srgb,var(--tinte) 60%,transparent)}`},
   {id:"zoom", name:"Bild-Zoom", gruppe:"Hover", demo:"karte", text:"Das Bild wächst im festen Rahmen. Der Text daneben bleibt ruhig stehen.", tipp:"Unter 10 Prozent bleiben, sonst wirkt es hektisch.",
-   css:`.karte .bild svg{transition:scale .6s cubic-bezier(.2,.7,.2,1)}\n.karte:hover .bild svg{scale:1.09}`},
+   css:`.karte .bild :is(svg,img){transition:scale .6s cubic-bezier(.2,.7,.2,1)}\n.karte:hover .bild :is(svg,img){scale:1.09}`},
   {id:"invert", name:"Farbumkehr", gruppe:"Hover", demo:"karte", text:"Text- und Grundfarbe tauschen die Plätze. Stark, einfach und ohne Schatten.", tipp:"Passt zu flachen Stilen. Der Kontrast bleibt dabei automatisch erhalten.",
    css:`.karte{transition:background-color .2s,color .2s}\n.karte:hover{background:var(--tinte);color:var(--papier)}\n.karte:hover p{color:inherit}`},
   {id:"kippen", name:"3D-Neigung", gruppe:"Hover", demo:"karte", text:"Die Karte neigt sich zum Mauszeiger hin. Wirkt wie ein Gegenstand in der Hand.", tipp:"Sparsam einsetzen. Auf Touchgeräten passiert nichts, das ist gewollt.",
@@ -102,7 +102,7 @@ const EFFEKTE = [
      const io = new IntersectionObserver(liste => liste.forEach(e => {
        if (e.isIntersecting) { e.target.classList.replace("wartet", "kommt"); io.unobserve(e.target); }
      }), {threshold: .12});
-     for (const k of root.querySelectorAll(".karte, .zitat blockquote")) { k.classList.add("wartet"); io.observe(k); }
+     for (const k of root.querySelectorAll(".karte, .zitat blockquote, .galerie>*, .schritte>*")) { k.classList.add("wartet"); io.observe(k); }
      if (stop) stop.addEventListener("abort", () => io.disconnect());
    }},
   {id:"echo", name:"Kontur-Echo", gruppe:"Schrift", demo:"titel", text:"Hinter der Überschrift liegt eine versetzte Kontur in der Akzentfarbe.", tipp:"Braucht große, fette Schrift. Vorlesegeräte lesen den Text nur einmal.",
@@ -131,25 +131,25 @@ const EFFEKTE = [
 /* z = kompletter Zustand des Studios. Bedeutung der Felder steht in bau.js (FELDER). */
 const STILE = [
   {id:"swiss", name:"Swiss", text:"Strenges Raster, eine Schrift, eine Signalfarbe. Ordnung ist hier die Gestaltung.", gut:"Agentur, Architektur, Behörde", nicht:"Verspielte Marken",
-   z:{hf:"intertight",tf:"intertight",gr:"spalten",he:"geteilt",fx:["linie","parallax"],p:"ffffff",i:"111114",a:"e2001a",f:"f0f0ed",r:0,d:24,b:17,q:1.4,w:700,up:0,bw:0,sh:"keine",sp:3}},
+   z:{hf:"intertight",tf:"intertight",gr:"spalten",he:"geteilt",fx:["linie","parallax"],p:"ffffff",i:"111114",a:"e2001a",f:"f0f0ed",r:0,d:24,b:17,q:1.4,w:700,up:0,bw:0,sh:"keine",sp:3,fo:"sw"}},
   {id:"editorial", name:"Editorial", text:"Lebt von Typografie und Weißraum, wie ein gutes Magazin. Texte stehen im Mittelpunkt.", gut:"Blog, Verlag, Kanzlei", nicht:"Shops mit vielen Produkten",
-   z:{hf:"playfair",tf:"sourceserif",gr:"magazin",he:"zentriert",fx:["zoom","linie"],p:"ffffff",i:"1b1b1d",a:"1f3d8a",f:"eceff6",r:0,d:28,b:18,q:1.38,w:500,up:0,bw:0,sh:"keine",sp:3}},
+   z:{hf:"playfair",tf:"sourceserif",gr:"magazin",he:"zentriert",fx:["zoom","linie"],p:"ffffff",i:"1b1b1d",a:"1f3d8a",f:"eceff6",r:0,d:28,b:18,q:1.38,w:500,up:0,bw:0,sh:"keine",sp:3,fo:"natur"}},
   {id:"brutal", name:"Brutalismus", text:"Dicke Rahmen, harte Schatten, rohe Farben. Will auffallen und nicht gefallen.", gut:"Kunst, Festival, Portfolio", nicht:"Praxis, Bank, Versicherung",
-   z:{hf:"spacegrotesk",tf:"jetbrains",gr:"versatz",he:"plakat",fx:["invert","laufband"],p:"ffe500",i:"000000",a:"1a3cff",f:"ffffff",r:0,d:24,b:15,q:1.42,w:700,up:1,bw:3,sh:"hart",sp:3}},
+   z:{hf:"spacegrotesk",tf:"jetbrains",gr:"versatz",he:"plakat",fx:["invert","laufband"],p:"ffe500",i:"000000",a:"1a3cff",f:"ffffff",r:0,d:24,b:15,q:1.42,w:700,up:1,bw:3,sh:"hart",sp:3,fo:"duo"}},
   {id:"bento", name:"Bento", text:"Runde Kacheln in verschiedenen Größen auf hellgrauem Grund. Übersichtlich und produktnah.", gut:"Software, App, Produktseite", nicht:"Lange Lesetexte",
-   z:{hf:"manrope",tf:"manrope",gr:"bento",he:"zentriert",fx:["zoom","heben"],p:"eeeef1",i:"17171a",a:"0a5cff",f:"ffffff",r:28,d:18,b:16,q:1.34,w:700,up:0,bw:0,sh:"keine",sp:3}},
+   z:{hf:"manrope",tf:"manrope",gr:"bento",he:"zentriert",fx:["zoom","heben"],p:"eeeef1",i:"17171a",a:"0a5cff",f:"ffffff",r:28,d:18,b:16,q:1.34,w:700,up:0,bw:0,sh:"keine",sp:3,fo:"natur"}},
   {id:"glas", name:"Glas", text:"Durchscheinende Ebenen über weichen Farbverläufen. Leicht, technisch, freundlich.", gut:"Start-up, Finanz-App, Wellness", nicht:"Textlastige Seiten",
-   z:{hf:"hanken",tf:"hanken",gr:"auto",he:"geteilt",fx:["glas","heben"],p:"e6ecff",i:"101a3a",a:"3d5bff",f:"ffffff",r:22,d:24,b:17,q:1.36,w:600,up:0,bw:0,sh:"weich",sp:3}},
+   z:{hf:"hanken",tf:"hanken",gr:"auto",he:"geteilt",fx:["glas","heben"],p:"e6ecff",i:"101a3a",a:"3d5bff",f:"ffffff",r:22,d:24,b:17,q:1.36,w:600,up:0,bw:0,sh:"weich",sp:3,fo:"natur"}},
   {id:"terminal", name:"Terminal", text:"Dunkler Grund, Mono-Schrift, eine Leuchtfarbe. Spricht die Sprache von Entwicklern.", gut:"IT, Sicherheit, Open Source", nicht:"Zielgruppen ohne Technikbezug",
-   z:{hf:"jetbrains",tf:"jetbrains",gr:"modul",he:"geteilt",fx:["licht","linie"],p:"0a0f0c",i:"d3f5dc",a:"4dff7c",f:"121b15",r:0,d:20,b:15,q:1.28,w:600,up:0,bw:1,sh:"keine",sp:3}},
+   z:{hf:"jetbrains",tf:"jetbrains",gr:"modul",he:"geteilt",fx:["licht","linie"],p:"0a0f0c",i:"d3f5dc",a:"4dff7c",f:"121b15",r:0,d:20,b:15,q:1.28,w:600,up:0,bw:1,sh:"keine",sp:3,fo:"duo"}},
   {id:"kino", name:"Kino", text:"Fast schwarz, große schmale Lettern, warmes Licht. Bilder bekommen die Bühne.", gut:"Film, Gastronomie, Event", nicht:"Formulare und Datenseiten",
-   z:{hf:"bigshoulders",tf:"intertight",gr:"reihe",he:"voll",fx:["korn","parallax","zoom"],p:"100e0e",i:"f6efe8",a:"ff6a2b",f:"1e1a19",r:4,d:26,b:17,q:1.48,w:800,up:1,bw:0,sh:"keine",sp:3}},
+   z:{hf:"bigshoulders",tf:"intertight",gr:"reihe",he:"voll",fx:["korn","parallax","zoom"],p:"100e0e",i:"f6efe8",a:"ff6a2b",f:"1e1a19",r:4,d:26,b:17,q:1.48,w:800,up:1,bw:0,sh:"keine",sp:3,fo:"natur"}},
   {id:"organisch", name:"Organisch", text:"Große Rundungen, Naturtöne, weiche Serifen. Wirkt nahbar und ruhig.", gut:"Bio, Praxis, Yoga, Hofladen", nicht:"Technik mit Präzisionsanspruch",
-   z:{hf:"fraunces",tf:"hanken",gr:"mauer",he:"geteilt",fx:["einblenden","heben"],p:"f2f5ea",i:"22301d",a:"3f7030",f:"dde8ca",r:36,d:24,b:17,q:1.36,w:400,up:0,bw:0,sh:"keine",sp:3}},
+   z:{hf:"fraunces",tf:"hanken",gr:"mauer",he:"geteilt",fx:["einblenden","heben"],p:"f2f5ea",i:"22301d",a:"3f7030",f:"dde8ca",r:36,d:24,b:17,q:1.36,w:400,up:0,bw:0,sh:"keine",sp:3,fo:"natur"}},
   {id:"pop", name:"Pop", text:"Knallige Flächen, breite Schrift, Comic-Schatten. Laut, jung und gut gelaunt.", gut:"Spiele, Kinder, Mode, Food", nicht:"Seriöse Beratung",
-   z:{hf:"unbounded",tf:"manrope",gr:"asym",he:"geteilt",fx:["kippen","laufband"],p:"ffd1e8",i:"1b1038",a:"d4124a",f:"fff27a",r:20,d:24,b:16,q:1.32,w:800,up:0,bw:3,sh:"hart",sp:3}},
+   z:{hf:"unbounded",tf:"manrope",gr:"asym",he:"geteilt",fx:["kippen","laufband"],p:"ffd1e8",i:"1b1038",a:"d4124a",f:"fff27a",r:20,d:24,b:16,q:1.32,w:800,up:0,bw:3,sh:"hart",sp:3,fo:"natur"}},
   {id:"plakat", name:"Plakat", text:"Eine Farbe füllt den ganzen Schirm, darauf eine riesige Schrift. Eine Aussage, sonst nichts.", gut:"Kampagne, Aktion, Konzert", nicht:"Umfangreiche Inhalte",
-   z:{hf:"anton",tf:"newsreader",gr:"split",he:"plakat",fx:["echo","fluten"],p:"ff4b33",i:"1a0705",a:"ffffff",f:"ffd9d2",r:0,d:26,b:18,q:1.5,w:400,up:1,bw:0,sh:"keine",sp:2}}
+   z:{hf:"anton",tf:"newsreader",gr:"split",he:"plakat",fx:["echo","fluten"],p:"ff4b33",i:"1a0705",a:"ffffff",f:"ffd9d2",r:0,d:26,b:18,q:1.5,w:400,up:1,bw:0,sh:"keine",sp:2,fo:"duo"}}
 ];
 
 /* Welche Funktion zieht welche Fehlerklassen aus dem Sicherheitsteil nach sich? */
@@ -167,16 +167,25 @@ const FUNKTIONEN = [
 const IMMER = ["f-10","f-11","f-12","f-13"]; /* gilt für jede Seite */
 
 /* ---------- Schnellstart ----------
-   stile: passende Stile, der beste zuerst. Die Beispieltexte ersetzen Lorem ipsum nur in Titeln und Menüs. */
+   stile: passende Stile, der beste zuerst. seiten: [Name im Menü, Vorlage]. start: Abschnitte der Startseite.
+   Die Beispieltexte ersetzen Lorem ipsum nur in Titeln, Menüs und Knöpfen. */
 const BRANCHEN = [
-  {id:"gastro",   name:"Gastronomie",        stile:["kino","organisch","plakat","editorial"], slogan:"Gutes Essen, guter Abend", menue:["Speisekarte","Reservieren","Anfahrt"], knopf:["Tisch reservieren","Speisekarte"], h2:"Aus unserer Küche", karten:["Mittagstisch","Abendkarte","Getränke","Feiern","Team","Gutscheine"]},
-  {id:"handwerk", name:"Handwerk",           stile:["swiss","plakat","brutal","bento"], slogan:"Saubere Arbeit, fester Termin", menue:["Leistungen","Projekte","Kontakt"], knopf:["Termin anfragen","Leistungen"], h2:"Das machen wir", karten:["Neubau","Sanierung","Reparatur","Beratung","Notdienst","Ausbildung"]},
-  {id:"praxis",   name:"Praxis, Gesundheit", stile:["organisch","glas","swiss","bento"], slogan:"Zeit für deine Gesundheit", menue:["Behandlungen","Team","Termin"], knopf:["Termin buchen","Behandlungen"], h2:"Behandlungen", karten:["Erstgespräch","Vorsorge","Therapie","Kurse","Team","Anfahrt"]},
-  {id:"laden",    name:"Laden, Handel",      stile:["pop","bento","organisch","editorial"], slogan:"Dinge, die lange bleiben", menue:["Sortiment","Neu","Besuch"], knopf:["Zum Sortiment","Öffnungszeiten"], h2:"Neu im Laden", karten:["Neuheiten","Klassiker","Geschenke","Werkstatt","Marken","Angebote"]},
-  {id:"beratung", name:"Beratung, Kanzlei",  stile:["editorial","swiss","glas","bento"], slogan:"Klare Antworten auf schwierige Fragen", menue:["Themen","Ablauf","Kontakt"], knopf:["Gespräch vereinbaren","Themen"], h2:"Womit wir helfen", karten:["Gründung","Verträge","Steuern","Nachfolge","Streitfall","Ablauf"]},
-  {id:"kreativ",  name:"Kunst, Kreatives",   stile:["brutal","editorial","kino","pop"], slogan:"Arbeiten, die man wiedererkennt", menue:["Arbeiten","Über mich","Kontakt"], knopf:["Arbeiten ansehen","Kontakt"], h2:"Ausgewählte Arbeiten", karten:["Fotografie","Grafik","Raum","Film","Buch","Ausstellung"]},
-  {id:"technik",  name:"Software, Technik",  stile:["bento","terminal","glas","swiss"], slogan:"Weniger klicken, mehr schaffen", menue:["Funktionen","Preise","Hilfe"], knopf:["Kostenlos testen","Funktionen"], h2:"Funktionen", karten:["Übersicht","Automatik","Berichte","Schnittstellen","Sicherheit","Hilfe"]},
-  {id:"verein",   name:"Verein, Bildung",    stile:["pop","swiss","organisch","bento"], slogan:"Gemeinsam geht mehr", menue:["Programm","Mitmachen","Kontakt"], knopf:["Mitmachen","Programm"], h2:"Programm", karten:["Kurse","Termine","Gruppen","Räume","Spenden","Mitglied werden"]}
+  {id:"gastro",   name:"Gastronomie",        stile:["kino","organisch","plakat","editorial"], slogan:"Gutes Essen, guter Abend", knopf:["Tisch reservieren","Speisekarte"], h2:"Aus unserer Küche", karten:["Mittagstisch","Abendkarte","Getränke","Feiern","Team","Gutscheine"],
+   seiten:[["Speisekarte","Preise"],["Über uns","Über uns"],["Kontakt","Kontakt"]], start:["kopfbild","textbild","preise","galerie","zeiten"], ueber:"Wir kochen jeden Tag frisch", ruf:"Heute Abend schon etwas vor?"},
+  {id:"handwerk", name:"Handwerk",           stile:["swiss","plakat","brutal","bento"], slogan:"Saubere Arbeit, fester Termin", knopf:["Termin anfragen","Leistungen"], h2:"Das machen wir", karten:["Neubau","Sanierung","Reparatur","Beratung","Notdienst","Ausbildung"],
+   seiten:[["Leistungen","Leistungen"],["Projekte","Referenzen"],["Kontakt","Kontakt"]], start:["kopfbild","karten","ablauf","galerie","aufruf"], ueber:"Vom ersten Maß bis zur Übergabe", ruf:"Was steht bei dir an?"},
+  {id:"praxis",   name:"Praxis, Gesundheit", stile:["organisch","glas","swiss","bento"], slogan:"Zeit für deine Gesundheit", knopf:["Termin buchen","Behandlungen"], h2:"Behandlungen", karten:["Erstgespräch","Vorsorge","Therapie","Kurse","Team","Anfahrt"],
+   seiten:[["Behandlungen","Leistungen"],["Team","Über uns"],["Kontakt","Kontakt"]], start:["kopfbild","karten","textbild","zeiten","fragen"], ueber:"In Ruhe ankommen", ruf:"Wir nehmen uns Zeit"},
+  {id:"laden",    name:"Laden, Handel",      stile:["pop","bento","organisch","editorial"], slogan:"Dinge, die lange bleiben", knopf:["Zum Sortiment","Öffnungszeiten"], h2:"Neu im Laden", karten:["Neuheiten","Klassiker","Geschenke","Werkstatt","Marken","Angebote"],
+   seiten:[["Sortiment","Sortiment"],["Über uns","Über uns"],["Kontakt","Kontakt"]], start:["kopfbild","produkte","textbild","zeiten"], ueber:"Ein Laden zum Stöbern", ruf:"Schau vorbei"},
+  {id:"beratung", name:"Beratung, Kanzlei",  stile:["editorial","swiss","glas","bento"], slogan:"Klare Antworten auf schwierige Fragen", knopf:["Gespräch vereinbaren","Themen"], h2:"Womit wir helfen", karten:["Gründung","Verträge","Steuern","Nachfolge","Streitfall","Ablauf"],
+   seiten:[["Themen","Leistungen"],["Über uns","Über uns"],["Kontakt","Kontakt"]], start:["kopfbild","karten","ablauf","zitat","fragen","aufruf"], ueber:"Verständlich statt kompliziert", ruf:"Sprich mit uns"},
+  {id:"kreativ",  name:"Kunst, Kreatives",   stile:["brutal","editorial","kino","pop"], slogan:"Arbeiten, die man wiedererkennt", knopf:["Kontakt aufnehmen","Arbeiten ansehen"], h2:"Ausgewählte Arbeiten", karten:["Fotografie","Grafik","Raum","Film","Buch","Ausstellung"],
+   seiten:[["Arbeiten","Referenzen"],["Über mich","Über uns"],["Kontakt","Kontakt"]], start:["kopfbild","galerie","textbild","zitat","aufruf"], ueber:"So arbeite ich", ruf:"Lust auf ein gemeinsames Projekt?"},
+  {id:"technik",  name:"Software, Technik",  stile:["bento","terminal","glas","swiss"], slogan:"Weniger klicken, mehr schaffen", knopf:["Kostenlos testen","Funktionen"], h2:"Funktionen", karten:["Übersicht","Automatik","Berichte","Schnittstellen","Sicherheit","Hilfe"],
+   seiten:[["Funktionen","Leistungen"],["Preise","Preise"],["Kontakt","Kontakt"]], start:["kopfbild","karten","textbild","preise","fragen","aufruf"], ueber:"Alles an einem Ort", ruf:"Probier es aus"},
+  {id:"verein",   name:"Verein, Bildung",    stile:["pop","swiss","organisch","bento"], slogan:"Gemeinsam geht mehr", knopf:["Mitmachen","Programm"], h2:"Programm", karten:["Kurse","Termine","Gruppen","Räume","Spenden","Mitglied werden"],
+   seiten:[["Programm","Leistungen"],["Über uns","Über uns"],["Kontakt","Kontakt"]], start:["kopfbild","karten","textbild","galerie","aufruf"], ueber:"Wer wir sind", ruf:"Mach mit"}
 ];
 const WIRKUNGEN = [
   {id:"klar",      name:"Klar und sachlich",    stile:["swiss","bento","editorial"]},
@@ -185,10 +194,24 @@ const WIRKUNGEN = [
   {id:"mutig",     name:"Mutig und laut",       stile:["plakat","brutal","pop"]},
   {id:"modern",    name:"Modern und technisch", stile:["glas","terminal","bento"]}
 ];
-/* raster: je Entwurf ein passendes Raster, leer heißt: das des Stils */
+/* raster: je Entwurf ein passendes Raster, leer heißt: das des Stils. teil: gehört auf die Startseite.
+   seiten: weitere Seiten, falls die Branche sie nicht schon mitbringt. */
 const ZIELE = [
-  {id:"anfragen",  name:"Anfragen bekommen",  raster:[], funktionen:["kontakt"], seiten:["Leistungen"]},
-  {id:"termine",   name:"Termine annehmen",   raster:[], funktionen:["buchung"], seiten:["Leistungen"]},
-  {id:"verkaufen", name:"Online verkaufen",   raster:["auto","spalten","bento"], funktionen:["shop"], seiten:["Preise"]},
-  {id:"zeigen",    name:"Meine Arbeit zeigen", raster:["mauer","asym","magazin"], funktionen:[], seiten:["Referenzen"]}
+  {id:"anfragen",  name:"Anfragen bekommen",  raster:[], funktionen:["kontakt"], teil:"kontakt", seiten:[]},
+  {id:"termine",   name:"Termine annehmen",   raster:[], funktionen:["buchung"], teil:"ablauf", seiten:[]},
+  {id:"verkaufen", name:"Online verkaufen",   raster:["auto","spalten","bento"], funktionen:["shop"], teil:"produkte", seiten:[["Sortiment","Sortiment"]]},
+  {id:"zeigen",    name:"Meine Arbeit zeigen", raster:["mauer","asym","magazin"], funktionen:[], teil:"galerie", seiten:[["Referenzen","Referenzen"]]}
 ];
+
+/* ---------- Seitenvorlagen: welche Abschnitte eine neue Seite mitbringt ---------- */
+const VORLAGEN = {
+  "Startseite": ["kopfbild","karten","textbild","galerie","zitat","aufruf"],
+  "Leistungen": ["titel","karten","ablauf","aufruf"],
+  "Über uns":   ["titel","textbild","team","zitat"],
+  "Referenzen": ["titel","galerie","zitat","aufruf"],
+  "Sortiment":  ["titel","produkte","fragen"],
+  "Preise":     ["titel","preise","fragen","aufruf"],
+  "Blog":       ["titel","karten","text"],
+  "Karriere":   ["titel","textbild","ablauf","kontakt"],
+  "Kontakt":    ["titel","kontakt","zeiten"]
+};

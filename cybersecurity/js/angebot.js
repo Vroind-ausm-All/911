@@ -16,15 +16,16 @@ const vorschau = W.schatten($("#a-vorschau")); $("#a-vorschau").inert = true;
 function lies(text) {
   const zeilen = text.replace(/\r/g, "").split("\n").map(z => z.replace(/^[>\s]+/, "").trimEnd()), teile = {}; let k = "";
   for (const z of zeilen) {
-    if (/^(Kontakt|Ziel|Wunschtermin|Auftritt|Seiten|Funktionen|Baukasten|Entwurf|Vorgang)$/.test(z) && !(z in teile)) teile[k = z] = [];
-    else if (z.startsWith("Anfrage: ") && !teile.projekt) teile.projekt = z.slice(9);
+    if (/^(Kontakt|Wunsch|Ziel|Wunschtermin|Auftritt|Seiten|Funktionen|Baukasten|Entwurf|Vorgang)$/.test(z) && !(z in teile)) teile[k = z] = [];
+    else if (/^(Anfrage|Bestellung): /.test(z) && !teile.projekt) { teile.projekt = z.slice(z.indexOf(": ") + 2); teile.art = z.startsWith("Bestellung") ? "kauf" : "angebot"; }
     else if (k) teile[k].push(z);
   }
   const punkte = n => (teile[n] || []).filter(z => z.startsWith("• ")).map(z => z.slice(2));
   const block = n => { const t = (teile[n] || []).join("\n").trim(); return t === "noch offen" ? "" : t; };
   const paare = n => Object.fromEntries(punkte(n).map(z => { const i = z.indexOf(": "); return [z.slice(0, i), z.slice(i + 2)]; })), kontakt = paare("Kontakt"), auf = paare("Auftritt");
-  return {code: text.match(/(?:entwurf|rezept)-[\w.-]+/)?.[0], projekt: teile.projekt === "Projekt ohne Namen" ? "" : teile.projekt || "", kunde: kontakt.Name || "", mail: kontakt["E-Mail"] || "",
-    slogan: auf.Slogan || "", branche: auf.Branche || "", vorgang: block("Vorgang").split("\n")[0], ziel: block("Ziel"), termin: block("Wunschtermin"), seiten: "Seiten" in teile ? punkte("Seiten") : null, funktionen: "Funktionen" in teile ? punkte("Funktionen") : null};
+  const code = text.match(/(?:entwurf|rezept)-[\w.~-]+/)?.[0];
+  return {code, web: code && ausWebCode(code), art: teile.art || "angebot", projekt: teile.projekt === "Projekt ohne Namen" ? "" : teile.projekt || "", kunde: kontakt.Name || "", mail: kontakt["E-Mail"] || "",
+    slogan: auf.Slogan || "", branche: auf.Branche || "", vorgang: block("Vorgang").split("\n")[0], ziel: block("Ziel"), termin: block("Wunschtermin"), seiten: "Seiten" in teile ? punkte("Seiten").map(s => s.split(": ")[0]) : null, funktionen: "Funktionen" in teile ? punkte("Funktionen") : null};
 }
 $("#a-lesen").addEventListener("click", () => {
   const q = lies($("#a-quelle").value), r = q.code && ausRezept(q.code);
@@ -32,6 +33,10 @@ $("#a-lesen").addEventListener("click", () => {
   W.oeffne(r, q);
   a = {...a, posten: W.posten(), kunde: q.kunde, mail: q.mail, projekt: q.projekt, datum: heute(), bis: plus(14), nummer: (q.vorgang || "").replace(/^A-/, "AN-") || neueNummer()};
   $("#a-quelle").value = ""; fuelle(); zeichne(); W.melde("Anfrage übernommen, der Entwurf ist im Studio geöffnet");
+});
+$("#a-bilder").addEventListener("change", async e => {
+  const da = []; for (const d of e.target.files) if (await W.bild(d)) da.push(d.name);
+  W.melde(da.length ? `${da.length} von ${e.target.files.length} Bildern eingesetzt` : "Diese Dateien gehören zu keinem Entwurf"); e.target.value = ""; zeichne();
 });
 const neueNummer = () => "AN-" + heute().slice(2).replace(/-/g, "") + "-" + Math.floor(Math.random() * 46656).toString(36).toUpperCase().padStart(3, "0");
 $("#a-studio").addEventListener("click", () => { a.posten = W.posten(); a.nummer ||= neueNummer(); a.projekt ||= W.brief().name; fuelle(); zeichne(); });
@@ -62,7 +67,7 @@ function zeichne() {
   const r = rechne(), z = W.z(), abs = [ANBIETER.name, ...(ANBIETER.adresse || "").split("\n"), ANBIETER.webseite, ANBIETER.mail].filter(Boolean);
   $("#a-kopf").innerHTML = `<div>${abs.map(esc).join("<br>") || "Deine Angaben aus kunden/config.js"}</div><h3>Angebot${a.projekt ? "<br>" + esc(a.projekt) : ""}</h3><dl><dt>Für</dt><dd>${esc(a.kunde) || "noch offen"}</dd><dt>Nummer</dt><dd>${esc(a.nummer) || "noch offen"}</dd><dt>Datum</dt><dd>${datum(a.datum)}</dd><dt>Gültig bis</dt><dd>${datum(a.bis)}</dd></dl>`;
   $("#a-rumpf").innerHTML = `<p>Hallo${a.kunde ? " " + esc(a.kunde) : ""},<br>${esc(a.text)}</p><table><thead><tr><th>Leistung</th><th>Menge</th><th>Preis</th></tr></thead><tbody>${a.posten.map(p => `<tr><td>${esc(p.name)}</td><td>${p.menge}</td><td>${wert(p)}</td></tr>`).join("")}</tbody><tfoot>${r.satz ? `<tr><td>Zwischensumme</td><td></td><td>${geld(r.netto)}</td></tr><tr><td>MwSt. ${esc(a.steuer)} %</td><td></td><td>${geld(r.steuer)}</td></tr>` : ""}<tr class="summe"><td>Gesamt</td><td></td><td>${geld(r.summe)}</td></tr></tfoot></table>${a.schluss ? `<p class="mehrzeilig">${esc(a.schluss)}</p>` : ""}`;
-  vorschau.css.textContent = baueCSS(z); vorschau.inhalt.innerHTML = baueSeite(z);
+  vorschau.css.textContent = baueCSS(z); vorschau.inhalt.innerHTML = W.kurz();
   $("#a-vorschau").style.transform = `scale(${$("#a-bild").clientWidth / 1200})`;
   const fehlt = [!a.posten.length && "Positionen", r.offen && `Preis oder Name bei ${r.offen} ${r.offen === 1 ? "Position" : "Positionen"}`, !a.kunde && "Name", !ANBIETER.name && "dein Name in kunden/config.js"].filter(Boolean);
   $("#a-fehlt").textContent = fehlt.length ? "Es fehlt noch: " + fehlt.join(", ") + "." : "Das Angebot ist vollständig.";
