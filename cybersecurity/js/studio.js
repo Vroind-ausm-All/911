@@ -1,0 +1,385 @@
+/* ============================================================
+   OBERFLÄCHE: Studio, Kapitel, Sicherheitsteil, Briefing
+   ============================================================ */
+{
+const $ = (s, c = document) => c.querySelector(s), $$ = (s, c = document) => [...c.querySelectorAll(s)];
+const RUHIG = matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* In der Einzeldatei-Fassung liegen die Dateien als data:-Adressen in window.DATEIEN. */
+const quelle = pfad => window.DATEIEN?.[pfad] || pfad;
+const merke = (k, w) => { try { localStorage.setItem(k, typeof w === "string" ? w : JSON.stringify(w)); } catch {} };
+const hole = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const holeJSON = k => { try { return JSON.parse(hole(k)); } catch { return null; } };
+
+const stil = document.createElement("style");
+stil.textContent = schriftCSS(SCHRIFTEN).replace(/url\("([^"]+)"\)/g, (_, p) => `url("${quelle(p)}")`);
+document.head.append(stil);
+
+let meldungsuhr;
+function melde(text) {
+  const m = $("#meldung"); m.textContent = text; m.classList.add("da");
+  clearTimeout(meldungsuhr); meldungsuhr = setTimeout(() => m.classList.remove("da"), 2200);
+}
+async function kopiere(text, was = "Kopiert") {
+  try { await navigator.clipboard.writeText(text); }
+  catch {
+    const t = document.createElement("textarea"); t.value = text; t.style.cssText = "position:fixed;opacity:0";
+    ($("dialog[open]") || document.body).append(t); t.select();
+    const ok = document.execCommand("copy"); t.remove();
+    if (!ok) return melde("Kopieren wurde vom Browser blockiert");
+  }
+  melde(was);
+}
+function lade(blob, name) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+const ladeText = (text, name) => lade(new Blob([text], {type: "text/plain;charset=utf-8"}), name);
+document.addEventListener("click", e => { const b = e.target.closest("[data-kopiere]"); if (b) kopiere($(b.dataset.kopiere).textContent); });
+
+/* ---------- Vorschau in einem Shadow Root: eigenes CSS, keine Vermischung ---------- */
+function schatten(host) {
+  const root = host.attachShadow({mode: "open"}), css = document.createElement("style"), inhalt = document.createElement("div");
+  root.append(css, inhalt);
+  root.addEventListener("click", e => { if (e.target.closest("a")) e.preventDefault(); });
+  let stop;
+  return {
+    root, css, inhalt,
+    effekte(ids) {
+      stop?.abort(); stop = new AbortController();
+      for (const id of ids) finde(EFFEKTE, id).js?.(root, stop.signal);
+    }
+  };
+}
+
+/* ============================================================ STUDIO */
+let z = ausRezept(location.hash) || pruefe(holeJSON("handbuch-entwurf") || {});
+let breite = innerWidth < 640 ? 390 : 1200, form = "HTML", markup = "";
+const verlauf = [z]; let stelle = 0;
+const buehne = schatten($("#vorschau"));
+const LINIEN = `.linien{position:absolute;inset:0;z-index:20;pointer-events:none;display:grid;grid-template-columns:repeat(12,1fr);gap:var(--raum);padding-inline:calc(var(--raum)*2)}.linien i{background:rgb(226 0 26/.13);box-shadow:-1px 0 rgb(226 0 26/.5),1px 0 rgb(226 0 26/.5)}`;
+
+const optionen = liste => liste.map(e => `<option value="${e.id}">${e.name}</option>`).join("");
+const nachArt = [...new Set(SCHRIFTEN.map(s => s.art))].map(a => `<optgroup label="${a}">${optionen(SCHRIFTEN.filter(s => s.art === a))}</optgroup>`).join("");
+$("#w-hf").innerHTML = $("#w-tf").innerHTML = nachArt;
+$("#w-he").innerHTML = optionen(KOPFBEREICHE);
+$("#w-gr").innerHTML = optionen(RASTER);
+$("#w-sh").innerHTML = Object.entries(SCHATTEN).map(([id, s]) => `<option value="${id}">${s.name}</option>`).join("");
+$("#w-stil").innerHTML = STILE.map(s => `<button type="button" data-stil="${s.id}" aria-label="${s.name}" title="${s.name}" style="background:#${s.z.p};color:#${s.z.i};font-family:'${finde(SCHRIFTEN, s.z.hf).name}';font-weight:${staerke(finde(SCHRIFTEN, s.z.hf), s.z.w)}">Aa<i style="background:#${s.z.a}"></i></button>`).join("") + `<p class="stilname" id="stilname"></p>`;
+$("#w-farben").innerHTML = [["p", "Grund"], ["i", "Text"], ["a", "Akzent"], ["f", "Karten"]].map(([k, n]) => `<div><span>${n}</span><input type="color" id="w-${k}" aria-label="${n} wählen"><input type="text" id="h-${k}" maxlength="7" spellcheck="false" aria-label="${n} als Hexwert"></div>`).join("");
+$("#w-fx").innerHTML = EFFEKTE.map(e => `<button type="button" data-fx="${e.id}">${e.name}</button>`).join("");
+
+const FORMATE = {HTML: ["index.html", baueHTML], CSS: ["style.css", startCSS], JavaScript: ["script.js", baueJS], "KI-Prompt": ["prompt.txt", z => bauePrompt(z, brief.funktionen)], Tokens: ["tokens.json", baueTokens]};
+$("#reiter").innerHTML = Object.keys(FORMATE).map(f => `<button type="button" role="tab" data-form="${f}">${f}</button>`).join("");
+
+const EINHEIT = {w: v => v, b: v => v + " px", q: v => "× " + v.toFixed(2).replace(".", ","), d: v => v + " px", r: v => v + " px", bw: v => v + " px", sp: v => v};
+function zeichne() {
+  const hf = finde(SCHRIFTEN, z.hf), s = finde(STILE, z.st);
+  for (const k of ["hf", "tf", "he", "gr", "sh"]) $("#w-" + k).value = z[k];
+  $("#w-w").min = hf.min; $("#w-w").max = hf.max; $("#w-w").disabled = hf.min === hf.max;
+  for (const k in EINHEIT) { $("#w-" + k).value = k === "w" ? staerke(hf, z.w) : z[k]; $("#o-" + k).textContent = EINHEIT[k](k === "w" ? staerke(hf, z.w) : z[k]); }
+  $("#w-up").checked = !!z.up;
+  for (const k of "piaf") { $("#w-" + k).value = "#" + z[k]; if (document.activeElement !== $("#h-" + k)) $("#h-" + k).value = "#" + z[k]; }
+  $("#l-sp").hidden = finde(RASTER, z.gr).fest;
+  $$("[data-stil]").forEach(b => b.setAttribute("aria-pressed", b.dataset.stil === z.st));
+  $$("[data-fx]").forEach(b => b.setAttribute("aria-pressed", z.fx.includes(b.dataset.fx)));
+  const eigen = rezept(z) !== rezept(ausStil(z.st));
+  $("#stilname").innerHTML = `<b>${s.name}</b>${eigen ? ", angepasst" : ""}. ${s.text}`;
+  $("#reset").disabled = !eigen;
+  const p = pruefungen(z);
+  $("#kontraste").innerHTML = p.map(k => { const ok = k.wert >= k.ziel; return `<li><span>${k.name}</span><b>${(Math.floor(k.wert * 10) / 10).toFixed(1).replace(".", ",")}</b><span class="${ok ? "ja" : "nein"}">${ok ? "lesbar" : "zu schwach"}</span></li>`; }).join("");
+  $("#reparieren").hidden = p.every(k => k.wert >= k.ziel);
+
+  buehne.css.textContent = baueCSS(z) + LINIEN;
+  const neu = baueSeite(z) + z.fx.join();
+  if (neu !== markup) {
+    markup = neu; buehne.inhalt.innerHTML = baueSeite(z);
+    const l = document.createElement("div"); l.className = "linien"; l.innerHTML = "<i></i>".repeat(12);
+    l.hidden = $("#linien").getAttribute("aria-pressed") !== "true"; l.style.display = l.hidden ? "none" : "";
+    $(".seite", buehne.inhalt).append(l);
+    buehne.effekte(z.fx);
+  }
+  $("#zurueck").disabled = stelle === 0; $("#vor").disabled = stelle === verlauf.length - 1;
+  zeichneCode(); zeichneBriefing();
+  merke("handbuch-entwurf", z);
+}
+let ruhe;
+function setze(teil, {sofort = true} = {}) {
+  z = pruefe({...z, ...teil});
+  clearTimeout(ruhe);
+  const sichern = () => { if (rezept(verlauf[stelle]) !== rezept(z)) { verlauf.splice(stelle + 1); verlauf.push(z); if (verlauf.length > 80) verlauf.shift(); stelle = verlauf.length - 1; $("#zurueck").disabled = stelle === 0; $("#vor").disabled = true; } };
+  if (sofort) sichern(); else ruhe = setTimeout(sichern, 350); /* Schieberegler: eine Bewegung ist ein Schritt */
+  zeichne();
+}
+const ladeStil = id => setze(ausStil(id));
+function springe(n) { clearTimeout(ruhe); if (!verlauf[stelle + n]) return; stelle += n; z = verlauf[stelle]; zeichne(); }
+
+function passeAn() {
+  const r = $("#rahmen"), v = $("#vorschau"), m = Math.min(1, r.clientWidth / breite);
+  v.style.width = breite + "px"; v.style.height = r.clientHeight / m + "px";
+  v.style.transform = `translateX(${Math.max(0, (r.clientWidth - breite * m) / 2)}px) scale(${m})`;
+}
+const rahmenWache = new ResizeObserver(passeAn); rahmenWache.observe($("#rahmen"));
+
+for (const k of ["hf", "tf", "he", "gr", "sh"]) $("#w-" + k).addEventListener("change", e => setze({[k]: e.target.value}));
+for (const k in EINHEIT) $("#w-" + k).addEventListener("input", e => setze({[k]: +e.target.value}, {sofort: false}));
+for (const k of "piaf") {
+  $("#w-" + k).addEventListener("input", e => setze({[k]: e.target.value.slice(1)}, {sofort: false}));
+  $("#h-" + k).addEventListener("input", e => { const h = e.target.value.trim().replace("#", ""); if (/^[0-9a-f]{6}$/i.test(h)) setze({[k]: h}, {sofort: false}); });
+  $("#h-" + k).addEventListener("blur", () => $("#h-" + k).value = "#" + z[k]);
+}
+$("#w-up").addEventListener("change", e => setze({up: +e.target.checked}));
+$("#regler").addEventListener("submit", e => e.preventDefault());
+$("#reparieren").addEventListener("click", () => setze(repariere(z)));
+$("#zurueck").addEventListener("click", () => springe(-1));
+$("#vor").addEventListener("click", () => springe(1));
+$("#reset").addEventListener("click", () => ladeStil(z.st));
+$("#zufall").addEventListener("click", () => {
+  const w = l => l[Math.floor(Math.random() * l.length)], s = w(STILE), farben = w(STILE).z, kopf = w(SCHRIFTEN.filter(x => x.art !== "Handschrift"));
+  const text = finde(SCHRIFTEN, kopf.paar), ruhigText = text.art === "Display" ? finde(SCHRIFTEN, "hanken") : text;
+  setze(repariere(pruefe({...s.z, st: s.id, p: farben.p, i: farben.i, a: farben.a, f: farben.f, hf: kopf.id, tf: ruhigText.id, w: w([400, 600, 700, 800]), gr: w(RASTER).id, he: w(KOPFBEREICHE).id, r: w([0, 0, 8, 20, 32]), fx: [w(EFFEKTE).id, w(EFFEKTE).id]})));
+});
+$("#breiten").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; breite = +b.dataset.b; $$("#breiten button").forEach(x => x.setAttribute("aria-pressed", x === b)); passeAn(); });
+$("#linien").addEventListener("click", e => { const an = e.currentTarget.getAttribute("aria-pressed") !== "true"; e.currentTarget.setAttribute("aria-pressed", an); $(".linien", buehne.inhalt).style.display = an ? "" : "none"; });
+document.addEventListener("click", e => {
+  const s = e.target.closest("[data-stil]"), f = e.target.closest("[data-fx]");
+  if (s) { ladeStil(s.dataset.stil); if (!s.closest("#regler")) zumStudio(`Stil „${finde(STILE, s.dataset.stil).name}“ geladen`); }
+  if (f) { const id = f.dataset.fx; setze({fx: z.fx.includes(id) ? z.fx.filter(x => x !== id) : [...z.fx, id]}); if (!f.closest("#regler")) melde(`${finde(EFFEKTE, id).name} im Studio ${z.fx.includes(id) ? "eingeschaltet" : "ausgeschaltet"}`); }
+});
+function zumStudio(text) { $("#studio").scrollIntoView(); $("#vorschau").scrollTop = 0; melde(text); }
+addEventListener("keydown", e => {
+  if (/input|textarea|select/i.test(e.target.tagName) && e.target.type !== "range") return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); springe(e.shiftKey ? 1 : -1); }
+});
+
+/* ---------- Export ---------- */
+function zeichneCode() {
+  $$("[data-form]").forEach(b => { const an = b.dataset.form === form; b.setAttribute("aria-selected", an); b.tabIndex = an ? 0 : -1; });
+  $("#code").textContent = FORMATE[form][1](z);
+}
+$("#reiter").addEventListener("click", e => { const b = e.target.closest("[data-form]"); if (b) { form = b.dataset.form; zeichneCode(); $("#code").scrollTop = 0; } });
+$("#reiter").addEventListener("keydown", e => {
+  const n = {ArrowRight: 1, ArrowLeft: -1}[e.key]; if (!n) return;
+  const k = Object.keys(FORMATE); form = k[(k.indexOf(form) + n + k.length) % k.length]; zeichneCode(); $(`[data-form="${form}"]`).focus();
+});
+$("#code-kopieren").addEventListener("click", () => kopiere($("#code").textContent, `${form} kopiert`));
+$("#code-laden").addEventListener("click", () => ladeText($("#code").textContent, FORMATE[form][0]));
+const linkZum = () => location.href.split("#")[0] + "#" + rezept(z);
+$("#link").addEventListener("click", () => kopiere(linkZum(), "Link kopiert"));
+$("#paket").addEventListener("click", async () => {
+  const b = $("#paket"); b.disabled = true;
+  const enc = new TextEncoder(), dateien = Object.values(FORMATE).map(([name, f]) => ({name, daten: enc.encode(f(z))}));
+  dateien.push({name: "briefing.txt", daten: enc.encode($("#btext").textContent)});
+  const pfade = [...benutzt(z).flatMap(s => [s.datei, ...(s.kursiv ? [s.datei + "-kursiv"] : [])].map(d => `fonts/${d}.woff2`)), "fonts/LIZENZEN.txt"];
+  let fehlt = false;
+  for (const p of pfade) {
+    try { const r = await fetch(quelle(p)); if (!r.ok) throw 0; dateien.push({name: p, daten: new Uint8Array(await r.arrayBuffer())}); }
+    catch { fehlt = true; }
+  }
+  lade(baueZip(dateien), "starter-paket.zip");
+  $("#paket-info").textContent = fehlt ? "Das Paket ist geladen, aber ohne Schriften: Der Browser gibt sie nicht frei, wenn die Seite direkt von der Festplatte geöffnet ist. Kopiere dafür den Ordner fonts von Hand dazu." : `Das Paket enthält ${dateien.length} Dateien, die Schriften inklusive. Entpacken und index.html öffnen.`;
+  b.disabled = false;
+});
+
+/* ============================================================ KAPITEL */
+/* Stile */
+$("#stilliste").innerHTML = STILE.map(s => `<article class="stil"><button type="button" class="probe" data-stil="${s.id}" aria-label="${s.name} im Studio öffnen"><div></div></button><h3>${s.name}</h3><p>${s.text}</p><dl><dt>Passt zu</dt><dd>${s.gut}</dd><dt>Eher nicht für</dt><dd>${s.nicht}</dd><dt>Schriften</dt><dd>${[...new Set([s.z.hf, s.z.tf])].map(i => finde(SCHRIFTEN, i).name).join(" und ")}</dd></dl></article>`).join("");
+const probenmass = new ResizeObserver(l => l.forEach(({target: t}) => { const d = t.firstElementChild, m = t.clientWidth / 1200; d.style.transform = `scale(${m})`; t.style.setProperty("--fahrt", Math.max(0, d.offsetHeight * m - t.clientHeight)); }));
+const probenwache = new IntersectionObserver(l => l.forEach(e => {
+  if (!e.isIntersecting) return; probenwache.unobserve(e.target);
+  const s = ausStil(e.target.dataset.stil), v = schatten(e.target.firstElementChild);
+  e.target.firstElementChild.inert = true;
+  v.css.textContent = baueCSS(s); v.inhalt.innerHTML = baueSeite(s);
+  probenmass.observe(e.target); document.fonts.ready.then(() => { probenmass.unobserve(e.target); probenmass.observe(e.target); });
+}), {rootMargin: "900px"});
+$$(".probe").forEach(p => probenwache.observe(p));
+
+/* Schriften */
+let art = "Alle";
+$("#schriftart").innerHTML = ["Alle", ...new Set(SCHRIFTEN.map(s => s.art))].map(a => `<button type="button">${a}</button>`).join("");
+$("#schriftliste").innerHTML = SCHRIFTEN.map(s => `<article class="schrift" data-art="${s.art}"><p class="muster" style="font-family:'${s.name}',${s.ersatz.replace(/"/g, "'")}"></p><div><h3>${s.name}</h3><p>${s.text}</p><p><span style="color:var(--leise-h)">Passt zu:</span> ${s.gut}</p><div class="marken"><button type="button" data-als="hf" data-s="${s.id}">Als Überschrift</button><button type="button" data-als="tf" data-s="${s.id}">Als Fließtext</button><button type="button" data-als="paar" data-s="${s.id}">Paar mit ${finde(SCHRIFTEN, s.paar).name}</button></div></div></article>`).join("");
+function zeichneSchriften() {
+  const g = $("#pg").value, w = +$("#ps").value, t = $("#probe").value || "Lorem ipsum";
+  $("#o-pg").textContent = g + " px"; $("#o-ps").textContent = w;
+  $$(".schrift").forEach((a, n) => { const m = $(".muster", a), s = SCHRIFTEN[n]; m.textContent = t; m.style.setProperty("--gr", g + "px"); m.style.fontSize = g + "px"; m.style.fontWeight = staerke(s, w); a.hidden = art !== "Alle" && s.art !== art; });
+  $$("#schriftart button").forEach(b => b.setAttribute("aria-pressed", b.textContent === art));
+}
+for (const i of ["probe", "pg", "ps"]) $("#" + i).addEventListener("input", zeichneSchriften);
+$("#schriftart").addEventListener("click", e => { if (e.target.matches("button")) { art = e.target.textContent; zeichneSchriften(); } });
+$("#schriftliste").addEventListener("click", e => {
+  const b = e.target.closest("[data-als]"); if (!b) return; const s = finde(SCHRIFTEN, b.dataset.s);
+  /* Beim Paar übernimmt die auffälligere Schrift die Überschrift. */
+  const rang = x => ["Mono", "Grotesk", "Serife", "Handschrift", "Display"].indexOf(x.art), p = finde(SCHRIFTEN, s.paar);
+  const [k, t] = rang(s) >= rang(p) ? [s, p] : [p, s];
+  setze(b.dataset.als === "paar" ? {hf: k.id, tf: t.id} : {[b.dataset.als]: s.id});
+  melde(b.dataset.als === "paar" ? `${k.name} und ${t.name} im Studio gesetzt` : `${s.name} im Studio gesetzt`);
+});
+
+/* Raster */
+let rasterId = "bento";
+const BLOCK = `.seite{container-type:inline-size;--radius:0}.raster>*{display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:var(--zelle,112px);padding:14px;background:var(--tinte-h);color:var(--grund);font:400 15px/1.35 "Inter Tight",Arial,sans-serif}.raster>*:first-child{background:#e2001a;color:#fff}.raster b{font-size:26px;line-height:1;letter-spacing:-.03em}.raster p{margin:0}`;
+const rasterRegler = () => ({sp: +$("#rs").value});
+function rasterBau(v, id, opt, raum, klein) {
+  v.css.textContent = BLOCK + `.seite{--raum:${raum}px;--zelle:${klein ? 190 : 112}px}` + rasterCSS(id, opt).replace("minmax(15rem,auto)", klein ? "190px" : "minmax(9.5rem,auto)").replace("gap:3px", klein ? "gap:20px" : "gap:3px").replace("gap:0", klein ? "gap:0 14px" : "gap:0") + (id === "mauer" ? ".raster>:nth-child(3n+1){min-height:210px}.raster>:nth-child(3n){min-height:150px}" : "") + (id === "asym" || id === "split" || id === "spalten" || id === "auto" || id === "versatz" ? `.raster>*{min-height:${klein ? 250 : 180}px}` : "");
+}
+const zellen = klein => `<div class="seite"><div class="raster">${KARTEN.map((k, n) => klein ? "<div></div>" : `<div><b>${n + 1}</b><p>${k[1]}</p></div>`).join("")}</div></div>`;
+const demo = schatten($("#rasterdemo")); demo.inhalt.innerHTML = zellen(false);
+$("#rasterwahl").innerHTML = RASTER.map(r => `<button type="button" data-raster="${r.id}"><span aria-hidden="true"><div></div></span>${r.name}</button>`).join("");
+$$("[data-raster]").forEach(b => { const v = schatten($("div", b)); v.inhalt.innerHTML = zellen(true); rasterBau(v, b.dataset.raster, {sp: 3}, 28, true); });
+function zeichneRaster() {
+  const r = finde(RASTER, rasterId), o = rasterRegler(), raum = +$("#ra").value;
+  $("#l-rs").hidden = r.fest;
+  $("#o-rb").textContent = $("#rb").value + " %"; $("#o-ra").textContent = raum + " px"; $("#o-rs").textContent = o.sp;
+  $("#rasterdemo").style.width = $("#rb").value + "%";
+  rasterBau(demo, rasterId, o, raum);
+  $("#rastertext").innerHTML = `<h3>${r.name}</h3><p>${r.text}</p><dl><dt>Gut für</dt><dd>${r.gut}</dd><dt>Nicht für</dt><dd>${r.nicht}</dd></dl>`;
+  $("#rastercode").textContent = `/* Das umgebende Element braucht: container-type:inline-size */\n:root{--raum:${raum}px}\n${rasterCSS(rasterId, o)}`;
+  $$("[data-raster]").forEach(b => b.setAttribute("aria-pressed", b.dataset.raster === rasterId));
+}
+$("#rasterwahl").addEventListener("click", e => { const b = e.target.closest("[data-raster]"); if (b) { rasterId = b.dataset.raster; zeichneRaster(); } });
+for (const i of ["rb", "ra", "rs"]) $("#" + i).addEventListener("input", zeichneRaster);
+$("#raster-nutzen").addEventListener("click", () => { setze({gr: rasterId, sp: rasterRegler().sp, d: +$("#ra").value}); zumStudio(`Raster „${finde(RASTER, rasterId).name}“ übernommen`); });
+
+/* Effekte: jedes Beispiel nutzt die Farben eines Stils, der diesen Effekt mitbringt */
+const DEMOS = {
+  karte: () => `<div class="mitte"><article class="karte">${bild(1)}<div class="karte-text"><h3>Lorem ipsum</h3><a class="verweis" href="#">Dolor sit</a></div></article></div>`,
+  links: () => `<div class="mitte"><header class="kopf"><nav style="display:flex"><a href="#">Lorem</a><a href="#">Ipsum</a><a href="#">Dolor</a></nav></header></div>`,
+  knopf: () => `<div class="mitte"><a class="knopf" href="#">Lorem ipsum</a></div>`,
+  titel: () => `<div class="mitte"><h1 data-text="Lorem ipsum"><span>Lorem ipsum</span></h1></div>`,
+  flaeche: () => `<section class="hero mitte"><h1 data-text="Lorem ipsum"><span>Lorem ipsum</span></h1></section>`,
+  scroll: e => e.id === "parallax" ? `<section class="hero mitte">${bild(2)}<h1><span>Lorem ipsum</span></h1></section>` : `<div class="mitte drei">${[0, 1, 2].map(n => `<article class="karte">${bild(n)}<div class="karte-text"><b>Lorem</b></div></article>`).join("")}</div>`,
+  band: () => `<div class="mitte">${BAND}</div>`
+};
+const DEMOCSS = `.seite{height:290px;overflow:hidden}.mitte.mitte{height:290px;display:grid;place-content:center;justify-items:center;padding:20px;min-height:0}.mitte h1{font-size:3.4rem;text-align:center}.mitte .karte{width:230px}.mitte .bild{aspect-ratio:3/2}.mitte .kopf{background:none;border:0}.mitte .knopf{font-size:1.25rem}.mitte nav a{font:700 1.5rem var(--text)}.mitte .band{width:100cqi;font-size:2rem}.mitte.drei{grid-template-columns:repeat(3,96px);gap:12px;align-items:center}.drei .karte{width:auto}.drei .karte-text{padding:10px}.hero.mitte>.bild{position:absolute;width:190px;aspect-ratio:1;left:50%;top:50%;margin:-95px;border-radius:50%}.hero.mitte h1{position:relative}`;
+$("#effektliste").innerHTML = EFFEKTE.map(e => `<article class="effekt"><div class="feld" data-demo="${e.id}"></div><h3>${e.name}</h3><p>${e.text}</p><p class="tipp">${e.tipp}</p><div class="marken"><button type="button" data-fx="${e.id}">Im Studio</button><button type="button" data-code="${e.id}">Code ansehen</button></div></article>`).join("");
+$$("[data-demo]").forEach(d => {
+  const e = finde(EFFEKTE, d.dataset.demo), s = finde(STILE, {korn: "plakat", linie: "pop", marker: "bento"}[e.id]) || STILE.find(s => s.z.fx.includes(e.id)), v = schatten(d);
+  const zs = pruefe({...s.z, st: s.id, he: "plakat", fx: [e.id], d: 20});
+  v.css.textContent = baueCSS(zs) + (e.id === "parallax" ? ".hero .bild{display:block}.hero .bild path,.hero .bild circle{fill:var(--akzent)}" : "") + DEMOCSS;
+  v.inhalt.innerHTML = `<div class="seite">${DEMOS[e.demo](e)}</div>`;
+  $$("a", v.root).forEach(a => a.tabIndex = -1);
+  v.effekte([e.id]);
+  if (e.id === "einblenden") d.addEventListener("pointerenter", () => { $$(".karte", v.root).forEach(k => k.classList.remove("kommt")); v.effekte([e.id]); });
+});
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-code]"); if (!b) return; const e = finde(EFFEKTE, b.dataset.code);
+  $("#cd-titel").textContent = e.name; $("#cd-text").textContent = e.tipp;
+  $("#cd-code").textContent = `/* CSS. --akzent, --tinte, --papier, --flaeche sind die Farben deiner Seite. */\n${e.css}` + (e.js ? `\n\n/* JavaScript, am Ende der Seite einbinden */\n${effektJS(e)}` : "");
+  $("#codedialog").showModal();
+});
+$("#cd-zu").addEventListener("click", () => $("#codedialog").close());
+$("#codedialog").addEventListener("click", e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+
+/* ============================================================ SICHERHEIT */
+const code = (art, c) => `<section class="halb ${art}"><h4>${esc(c.label)}</h4><pre tabindex="0">${esc(c.code)}</pre></section>`;
+$("#hblist").innerHTML = HANDBUCH.map(e => `<details class="hb" id="${e.anchor}"><summary><span>${esc(e.id.replace("—", " "))}</span><b>${esc(e.title)}</b><span>${e.zone}</span><span class="${e.sev}">${e.sev}</span></summary><div>
+<section><h4>So erkennst du es</h4><p>${esc(e.symptom)}</p></section><section><h4>Warum die KI das tut</h4><p>${esc(e.why)}</p></section><section><h4>Was passieren kann</h4><p>${esc(e.risk)}</p></section>
+${code("falsch", e.bad)}${code("richtig", e.good)}
+<section class="halb check"><h4>Schnelltest</h4><p>${esc(e.check)}</p></section><section class="halb"><h4>Satz für deinen Prompt</h4><p id="satz-${e.anchor}">${esc(e.prompt)}</p><div class="marken" style="margin-top:10px"><button type="button" data-kopiere="#satz-${e.anchor}">Kopieren</button></div></section></div></details>`).join("");
+const volltext = HANDBUCH.map(e => [e.id, e.title, e.tag, e.zone, e.symptom, e.risk, e.bad.code, e.good.code].join(" ").toLowerCase());
+const gewaehlt = new Set();
+$("#funktionsfilter").innerHTML = FUNKTIONEN.map(f => `<button type="button" data-f="${f.id}" aria-pressed="false">${f.name}</button>`).join("");
+function filtere() {
+  const t = $("#hbsuche").value.trim().toLowerCase(), zone = $("#hbzone").value, krit = $("#hbkritisch").checked;
+  const nur = gewaehlt.size ? new Set(risiken([...gewaehlt]).map(e => e.anchor)) : null; let n = 0;
+  HANDBUCH.forEach((e, i) => { const ok = (!nur || nur.has(e.anchor)) && (!zone || e.zone === zone) && (!krit || e.sev === "kritisch") && (!t || volltext[i].includes(t)); document.getElementById(e.anchor).hidden = !ok; n += ok; });
+  $("#hbzahl").textContent = `${n} von ${HANDBUCH.length}`; $("#hbleer").hidden = n > 0;
+}
+$("#funktionsfilter").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (!b) return; const id = b.dataset.f; gewaehlt.has(id) ? gewaehlt.delete(id) : gewaehlt.add(id); b.setAttribute("aria-pressed", gewaehlt.has(id)); filtere(); });
+for (const i of ["hbsuche", "hbzone", "hbkritisch"]) $("#" + i).addEventListener("input", filtere);
+filtere();
+
+let haken = holeJSON("ki-sec-check-v1") || {};
+$("#ckliste").innerHTML = PRUEFLISTE.map(p => `<label class="ck"><input type="checkbox" data-n="${p.n}"><span>${p.t}</span><a href="#${p.f}">Erklärung</a></label>`).join("");
+function zaehle() { const n = $$("[data-n]").filter(b => b.checked).length; $("#ckn").textContent = n; $("#ckbar").style.cssText = `width:${n / 12 * 100}%;background:var(${n === 12 ? "--gut" : "--rot"})`; }
+$$("[data-n]").forEach(b => { b.checked = !!haken[b.dataset.n]; b.addEventListener("change", () => { haken[b.dataset.n] = b.checked; merke("ki-sec-check-v1", haken); zaehle(); }); });
+$("#ckreset").addEventListener("click", () => { haken = {}; merke("ki-sec-check-v1", haken); $$("[data-n]").forEach(b => b.checked = false); zaehle(); });
+zaehle();
+$("#promptliste").innerHTML = PROMPTS.map((p, n) => `<article><h3>${esc(p.t)}</h3><p id="pr-${n}">${esc(p.z)}</p><div class="marken"><button type="button" data-kopiere="#pr-${n}">Kopieren</button></div></article>`).join("");
+
+/* ============================================================ BRIEFING */
+const SEITEN = ["Startseite", "Leistungen", "Über uns", "Referenzen", "Preise", "Blog", "Karriere", "Kontakt"];
+const leer = () => ({name: "", ziel: "", termin: "", seiten: ["Startseite", "Kontakt"], funktionen: ["kontakt"]});
+const text = w => typeof w === "string" ? w : "";
+function pruefeBrief(b) { const l = leer(); return b ? {name: text(b.name), ziel: text(b.ziel), termin: text(b.termin), seiten: SEITEN.filter(s => (b.seiten || l.seiten).includes(s)), funktionen: FUNKTIONEN.map(f => f.id).filter(f => (b.funktionen || l.funktionen).includes(f))} : l; }
+var brief = pruefeBrief(holeJSON("handbuch-briefing"));
+$("#b-seiten").innerHTML = SEITEN.map(s => `<button type="button" data-seite="${s}">${s}</button>`).join("");
+$("#b-funktionen").innerHTML = FUNKTIONEN.map(f => `<button type="button" data-funktion="${f.id}">${f.name}</button>`).join("");
+const punkte = l => l.map(t => "• " + t).join("\n") || "• noch offen";
+function briefText() {
+  const s = finde(STILE, z.st), eigen = rezept(z) !== rezept(ausStil(z.st));
+  return `Briefing: ${brief.name || "Projekt ohne Namen"}
+
+Ziel
+${brief.ziel || "noch offen"}
+
+Wunschtermin
+${brief.termin || "noch offen"}
+
+Seiten
+${punkte(brief.seiten)}
+
+Funktionen
+${punkte(brief.funktionen.map(f => finde(FUNKTIONEN, f).name))}
+
+Gestaltung
+• Stil: ${s.name}${eigen ? ", angepasst" : ""}
+• Schriften: ${z.hf === z.tf ? finde(SCHRIFTEN, z.hf).name + " für alles" : `${finde(SCHRIFTEN, z.hf).name} für Überschriften, ${finde(SCHRIFTEN, z.tf).name} für Text`}
+• Farben: Grund #${z.p}, Text #${z.i}, Akzent #${z.a}, Karten #${z.f}
+• Aufbau: Kopfbereich ${finde(KOPFBEREICHE, z.he).name}, Raster ${finde(RASTER, z.gr).name}
+• Effekte: ${z.fx.map(f => finde(EFFEKTE, f).name).join(", ") || "keine"}
+• Entwurf öffnen: ${linkZum()}
+
+Vor dem Livegang prüfen
+${punkte(risiken(brief.funktionen).map(e => `${e.title} (${e.id.replace("—", " ")})`))}`;
+}
+function zeichneBriefing() {
+  const t = briefText(); $("#btext").textContent = t;
+  $$("[data-seite]").forEach(b => b.setAttribute("aria-pressed", brief.seiten.includes(b.dataset.seite)));
+  $$("[data-funktion]").forEach(b => b.setAttribute("aria-pressed", brief.funktionen.includes(b.dataset.funktion)));
+  if (ANBIETER.mail) { $("#b-mail").hidden = false; $("#b-mail").href = `mailto:${ANBIETER.mail}?subject=${encodeURIComponent("Briefing: " + (brief.name || "neue Webseite"))}&body=${encodeURIComponent(t)}`; }
+}
+function aendereBrief(teil) { brief = pruefeBrief({...brief, ...teil}); merke("handbuch-briefing", brief); zeichneBriefing(); if (form === "KI-Prompt") zeichneCode(); }
+const fuelle = () => { for (const k of ["name", "ziel", "termin"]) $("#b-" + k).value = brief[k]; };
+for (const k of ["name", "ziel", "termin"]) $("#b-" + k).addEventListener("input", e => aendereBrief({[k]: e.target.value}));
+const wechsle = (l, w) => l.includes(w) ? l.filter(x => x !== w) : [...l, w];
+$("#bform").addEventListener("click", e => {
+  const s = e.target.closest("[data-seite]"), f = e.target.closest("[data-funktion]");
+  if (s) aendereBrief({seiten: wechsle(brief.seiten, s.dataset.seite)});
+  if (f) aendereBrief({funktionen: wechsle(brief.funktionen, f.dataset.funktion)});
+});
+$("#bform").addEventListener("submit", e => e.preventDefault());
+$("#b-leeren").addEventListener("click", () => { aendereBrief(leer()); fuelle(); });
+$("#b-laden").addEventListener("click", () => ladeText($("#btext").textContent, "briefing.txt"));
+fuelle();
+
+/* ============================================================ RAHMEN DER SEITE */
+if (ANBIETER.name) { $("#markenname").textContent = ANBIETER.name; const a = $("#anbieter"); a.textContent = "Ein Angebot von "; const l = document.createElement(ANBIETER.webseite ? "a" : "span"); if (ANBIETER.webseite) l.href = ANBIETER.webseite; l.textContent = ANBIETER.name; a.append(l); }
+if (window.DATEIEN) $('a[href="fonts/LIZENZEN.txt"]').href = "https://openfontlicense.org";
+if (new URLSearchParams(location.search).get("nur") === "studio") document.documentElement.classList.add("nur-studio");
+
+const gemerkt = hole("ki-sec-theme"); if (/^(dark|light)$/.test(gemerkt)) document.documentElement.dataset.theme = gemerkt;
+$("#thema").addEventListener("click", () => {
+  const d = document.documentElement, dunkel = d.dataset.theme ? d.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  d.dataset.theme = dunkel ? "light" : "dark"; merke("ki-sec-theme", d.dataset.theme);
+});
+
+/* Parallax der Kapitelüberschriften, dazu eine leichte Reaktion auf die Maus */
+if (!RUHIG) {
+  const tief = $$(".tief"); let wartet = false;
+  const los = () => { wartet = false; for (const t of tief) { const r = t.getBoundingClientRect(); if (r.bottom < -200 || r.top > innerHeight + 200) continue; const p = t.closest(".auftakt") ? Math.min(1, scrollY / innerHeight) * -1 : (r.top + r.height / 2) / innerHeight - .5; t.style.setProperty("--t", (Math.max(-1, Math.min(1, p)) * Math.min(26, innerWidth / 55)).toFixed(1)); } };
+  addEventListener("scroll", () => { if (!wartet) { wartet = true; requestAnimationFrame(los); } }, {passive: true}); los();
+  addEventListener("pointermove", e => { if (e.pointerType === "mouse") { const x = ((e.clientX / innerWidth - .5) * 18 * Math.min(1, innerWidth / 1200)).toFixed(1); for (const t of tief) t.style.setProperty("--mx", x); } }, {passive: true});
+}
+const kapitelwache = new IntersectionObserver(l => l.forEach(e => { if (e.isIntersecting) $$(".leiste nav a").forEach(a => { if (a.getAttribute("href") !== "#" + e.target.id) return a.removeAttribute("aria-current"); a.setAttribute("aria-current", "true"); a.parentElement.scrollLeft = a.offsetLeft - a.parentElement.offsetLeft - 60; }); }), {rootMargin: "-40% 0px -55% 0px"});
+$$("main>section[id]").forEach(s => kapitelwache.observe(s));
+
+function oeffneAnker() {
+  const h = location.hash.slice(1), r = ausRezept(h);
+  if (h.startsWith("rezept-")) { if (r) { setze(r); zumStudio("Entwurf aus dem Link geladen"); } else melde("Dieser Link enthält keinen gültigen Entwurf"); return; }
+  const d = /^f-\d\d$/.test(h) && document.getElementById(h);
+  if (d) { if (d.hidden) { gewaehlt.clear(); $$("[data-f]").forEach(b => b.setAttribute("aria-pressed", "false")); $("#hbsuche").value = $("#hbzone").value = ""; $("#hbkritisch").checked = false; filtere(); } d.open = true; d.scrollIntoView(); }
+}
+addEventListener("hashchange", oeffneAnker);
+$$("#breiten button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.b === breite));
+zeichneSchriften(); zeichneRaster(); zeichne(); passeAn(); oeffneAnker();
+}
