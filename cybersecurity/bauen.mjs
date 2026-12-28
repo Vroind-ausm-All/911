@@ -7,7 +7,7 @@
    Marken in den Quellen:
    #werkstatt … #ende   fällt in der Kundenfassung weg
    #kunde … #ende       steht nur in der Kundenfassung */
-import {readFileSync, writeFileSync, readdirSync} from "node:fs";
+import {readFileSync, writeFileSync, readdirSync, existsSync, copyFileSync} from "node:fs";
 import vm from "node:vm";
 const ort = p => new URL(p, import.meta.url);
 const text = p => readFileSync(ort(p), "utf8");
@@ -43,9 +43,11 @@ html = html
 
 /* Sicherung: Diese Stücke dürfen in der Kundenfassung nie auftauchen. */
 if (kunde) {
-  const verboten = ["#werkstatt", "baueHTML", "baueTokens", "bauePrompt", "effektJS", "baueZip", "PROMPTS", "PRUEFLISTE", "tipp:", "symptom", "data-code", "rastercode"].filter(w => html.includes(w));
+  const verboten = ["#werkstatt", "baueHTML", "baueTokens", "bauePrompt", "effektJS", "baueZip", "PROMPTS", "PRUEFLISTE", "tipp:", "symptom", "data-code", "rastercode", "WERKSTATT", "a-posten"].filter(w => html.includes(w));
   if (verboten.length) { console.error("Abgebrochen, die Kundenfassung enthält noch: " + verboten.join(", ")); process.exit(1); }
 }
+/* Vorlage für die Empfängeradresse anlegen, eine ausgefüllte Datei bleibt unberührt. */
+if (!art && !existsSync(ort("kunden/empfaenger.php"))) copyFileSync(ort("kunden/empfaenger.beispiel.php"), ort("kunden/empfaenger.php"));
 const datei = ziel || ort("kunden/index.html");
 writeFileSync(datei, html);
 console.log(`${ziel || "kunden/index.html"}: ${(html.length / 1024).toFixed(0)} KB`);

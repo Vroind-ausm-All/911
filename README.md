@@ -29,19 +29,31 @@ Echte Notfälle: 112 (EU) / 911 (US).
 | Effekte anklicken und im Baukasten sammeln | ja | ja |
 | Code, ZIP, KI-Prompt, Tokens | ja | nicht enthalten |
 | Erklärungen, Tipps, Prüfliste, Gegenmittel | ja | nicht enthalten |
-| Ergebnis | fertiger Code | Anfrage mit Richtpreis und Entwurfslink |
+| Ergebnis | fertiger Code und Angebot als PDF | Anfrage per Mail mit Richtpreis und Entwurfslink |
 
 ### Einrichten
-1. In `kunden/config.js` Name, Mail-Adresse, Webseite und Preise eintragen.
-   Ohne Mail-Adresse kann man die Anfrage nur kopieren, ohne Grundpreis erscheint kein Preis.
-2. **Nur den Ordner `kunden/` hochladen.** Er braucht keine weiteren Dateien.
-3. Zum Einbetten in eine bestehende Seite, nur Studio und Anfrage:
+1. `node cybersecurity/bauen.mjs` ausführen. Das legt `kunden/empfaenger.php` an, falls sie fehlt.
+2. In `kunden/empfaenger.php` deine Adresse und eine Absenderadresse deiner Domain eintragen.
+   Die Datei steht in `.gitignore`, damit die Adresse nicht im Repository landet.
+3. In `kunden/config.js` Name, Anschrift, Datenschutz-Link und Preise eintragen.
+4. **Nur den Ordner `kunden/` hochladen**, auf Webspace mit PHP 8.1 oder neuer.
+5. `https://deine-domain/kunden/anfrage.php` im Browser öffnen. Steht dort `"bereit":true`,
+   eine Testanfrage schicken und prüfen, ob die Mail ankommt (auch im Spamordner).
+6. Zum Einbetten in eine bestehende Seite, nur Studio und Anfrage:
    `<iframe src="/kunden/index.html?nur=studio" title="Web-Baukasten" style="width:100%;height:1000px;border:0" allow="clipboard-write"></iframe>`
 
-### Ablauf
-Kundinnen und Kunden klicken ihren Baukasten zusammen und schicken die Anfrage.
-Den Link daraus in der Werkstatt unter „Entwurf aus einer Kundenanfrage“ einfügen,
-dann steht der Entwurf samt Code und Starter-Paket bereit.
+Ohne PHP: in `kunden/config.js` `versand: ""` setzen und `mail` ausfüllen. Die Anfrage öffnet sich
+dann im Mailprogramm. Dieser Weg springt auch ein, wenn der direkte Versand einmal ausfällt.
+
+### Von der Anfrage zum Angebot
+1. Kundinnen und Kunden stellen ihren Baukasten zusammen und klicken auf „Angebot anfordern“.
+2. Du bekommst eine Mail mit Kontakt, Wünschen und Entwurfslink. „Antworten“ geht direkt an sie.
+3. Die ganze Mail in der Werkstatt unter **Angebot** einfügen. Der Entwurf öffnet sich im Studio,
+   Positionen und Preise stehen im Angebot. Offene Preise ergänzen.
+4. Als PDF speichern oder als Text in die Antwortmail übernehmen.
+
+`anfrage.php` speichert keine Anfragen, nimmt sie nur von der eigenen Seite an und begrenzt sie
+auf fünf je Stunde und Anschluss.
 
 ### Ändern
 Quellen sind `index.html`, `js/` und `css/`. `kunden/index.html` ist erzeugt und wird nach
@@ -57,6 +69,7 @@ jeder Änderung neu gebaut (Node, keine Dependencies):
 | `js/bau.js` | Erzeugt CSS, HTML und Prompt, für Vorschau und Export gemeinsam |
 | `js/sicherheit.js` | 18 Fehlerklassen, Prüfliste, Prompt-Bausteine |
 | `js/studio.js`, `css/handbuch.css` | Oberfläche |
+| `js/angebot.js` | Angebot aus einer Anfrage, nur Werkstatt |
 | `fonts/` | Schriften unter SIL Open Font License, siehe `fonts/LIZENZEN.txt` |
 
 ### Was der Schutz leistet

@@ -41,7 +41,7 @@ code{font:.88em "JetBrains Mono",Menlo,Consolas,monospace;overflow-wrap:anywhere
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 label,legend{font-size:15px;font-weight:600}
-select,input[type=text],input[type=search],textarea{display:block;width:100%;margin-top:6px;padding:0 12px;height:46px;font-size:16px;font-weight:400;background:var(--grund);border:1px solid var(--leise-h);border-radius:0;color:var(--tinte-h)}
+select,input:is([type=text],[type=search],[type=email],[type=tel],[type=date]),textarea{display:block;width:100%;margin-top:6px;padding:0 12px;height:46px;font-size:16px;font-weight:400;background:var(--grund);border:1px solid var(--leise-h);border-radius:0;color:var(--tinte-h)}
 textarea{resize:vertical;height:auto!important;padding-block:10px!important}
 ::placeholder{color:var(--leise-h);opacity:1}
 legend{padding:0}
@@ -218,6 +218,62 @@ dialog p{margin:10px 0 0}
 #meldung.da{translate:-50% 0;visibility:visible}
 
 
+.kontakt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;padding-top:22px;border-top:1px solid var(--linie-h)}
+.falle{position:absolute;left:-9999px}
+[aria-invalid=true]{border:2px solid #ff6b78!important}
+#b-fehler{margin:0;color:#ff6b78;font-weight:600}
+.knopf.gross{min-height:58px;padding:0 30px;font-size:19px}
+#bform .klein,#bform .knoepfe{margin-top:0}
+.ersatz{padding:18px 20px;border:2px solid var(--rot)}
+.ersatz p{margin:0}.ersatz .knoepfe{margin-top:14px!important}
+.danke{padding:clamp(22px,3vw,40px);border:2px solid var(--rot);outline:0}
+.danke h3{font-size:clamp(1.6rem,2.6vw,2.4rem);margin-bottom:16px}
+.blatt h3{margin-bottom:12px}
+
+
+.angebot{padding-bottom:clamp(56px,7vw,110px)}
+.angebot-netz{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,64px);align-items:start}
+.angebot-form{display:grid;gap:22px}
+.angebot-form .knoepfe{margin:0}
+.angebot-form legend{margin-bottom:8px}
+.zwei{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.posten{display:grid;grid-template-columns:minmax(0,1fr) 54px 92px 44px;gap:6px;margin-bottom:6px}
+.posten input{margin:0!important}
+.posten input:not(:first-child){text-align:right}
+#a-mehr{margin-top:8px}
+.angebot-blatt>.knoepfe{margin:0}
+#a-fehlt{margin-bottom:16px}
+#blatt{background:#fff;color:#111114;padding:clamp(20px,4vw,56px);border:1px solid var(--linie-h);font-size:16px}
+#blatt h3{font-size:clamp(2rem,4vw,3.4rem);line-height:1;letter-spacing:-.04em;margin:clamp(28px,4vw,56px) 0 24px;overflow-wrap:anywhere}
+#blatt h3::before{content:"";display:block;width:34px;height:34px;background:var(--rot);margin-bottom:18px}
+#blatt dl{display:grid;grid-template-columns:auto 1fr;gap:4px 24px;margin:0 0 26px}
+#blatt dt{color:#5d5d63}
+#a-bild{position:relative;aspect-ratio:16/8;overflow:hidden;border:1px solid #d4d4d0;margin-bottom:26px}
+#a-vorschau{position:absolute;top:0;left:0;width:1200px;transform-origin:0 0;pointer-events:none}
+#blatt table{width:100%;border-collapse:collapse;margin:20px 0}
+#blatt :is(th,td){padding:10px 0;text-align:left;vertical-align:top;border-bottom:1px solid #d4d4d0}
+#blatt :is(th,td)+:is(th,td){text-align:right;padding-left:16px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#blatt tfoot td{border:0;padding-block:6px}
+#blatt tfoot tr:first-child td{padding-top:14px}
+#blatt .summe td{font-size:1.5rem;font-weight:700;letter-spacing:-.02em}
+.mehrzeilig{white-space:pre-line}
+@media print{
+@page{margin:16mm}
+.druckt :is(.sprung,.leiste,.bau,.schluss,#meldung,main>:not(#angebot),.angebot>header,.angebot-form,.angebot-blatt>:not(#blatt)){display:none!important}
+.druckt body{padding:0;background:#fff}
+.druckt :is(.angebot,.angebot-netz){display:block;padding:0;max-width:none}
+.druckt #blatt{border:0;padding:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.druckt #a-bild{width:178mm;aspect-ratio:auto;height:56mm;contain:strict;margin-bottom:6mm;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.druckt #a-vorschau{height:128mm;overflow:hidden;contain:strict;transform:scale(.5606)!important}
+.druckt #blatt{font-size:14px}
+.druckt #blatt h3{font-size:40px;margin:6mm 0 5mm}
+.druckt #blatt dl{grid-template-columns:auto 1fr auto 1fr;margin-bottom:6mm}
+.druckt #blatt :is(th,td){padding-block:7px}
+.druckt #blatt tfoot{display:table-row-group;break-inside:avoid}
+.druckt #blatt :is(tr,p){break-inside:avoid}
+}
+
+
 body{padding-bottom:70px}
 html{scroll-padding-bottom:80px}
 .bau{position:fixed;inset:auto 0 0;z-index:60;background:var(--grund);border-top:3px solid var(--rot)}
@@ -247,7 +303,6 @@ html{scroll-padding-bottom:80px}
 .effekt .feld:hover::after{translate:0 0}
 .effekt.drin .feld{outline:4px solid var(--rot);outline-offset:-1px}
 .effekt.drin .feld::after{content:"Im Baukasten";background:var(--rot);translate:0 0}
-.oeffnen{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end;margin-top:26px}
 .hb section.ganz{grid-column:1/5}
 .kunde .regler output{display:none}
 .kunde .rasterinfo{align-items:end}
@@ -275,7 +330,7 @@ html{scroll-padding-bottom:80px}
 .buehne{top:88px}
 html{scroll-padding-top:92px}
 .kapitel>header{display:block}.kapitel>header p{margin-top:18px}
-.export,.stilliste,.pruefung,.promptliste,.briefing-netz,.rasterinfo,.schrift,.werkbank{grid-template-columns:minmax(0,1fr)}
+.export,.stilliste,.pruefung,.promptliste,.briefing-netz,.angebot-netz,.rasterinfo,.schrift,.werkbank{grid-template-columns:minmax(0,1fr)}
 .schrift .muster{font-size:min(var(--gr),13vw)!important}
 .rasterwahl{display:flex;overflow-x:auto;gap:8px}
 .rasterwahl button{flex:none;grid-template-columns:64px;gap:4px;font-size:14px;border:0}
@@ -294,6 +349,7 @@ html{scroll-padding-top:92px}
 #bau-preis{font-size:1.05rem;margin:0}
 .bau-netz{grid-template-columns:minmax(0,1fr)}
 .bau-bild{display:none}
+.kontakt,.zwei{grid-template-columns:minmax(0,1fr)}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,::before,::after{transition:none!important;animation:none!important}}
 </style>
@@ -426,8 +482,8 @@ html{scroll-padding-top:92px}
 
 <section id="briefing" class="briefing">
   <div class="innen">
-    <h2 class="tief" data-t="Anfrage"><span>Anfrage</span></h2>
-    <p class="schmal">Fünf Angaben genügen, dein Baukasten kommt automatisch dazu.</p>
+    <h2 class="tief" data-t="Angebot anfordern"><span>Angebot anfordern</span></h2>
+    <p class="schmal">Schick mir deinen Entwurf, du bekommst dafür ein passendes Angebot. Dein Baukasten kommt automatisch dazu.</p>
     <div class="briefing-netz">
       <form id="bform" autocomplete="off">
         <label>Name des Projekts<input type="text" id="b-name" maxlength="80" placeholder="Bäckerei Lorem"></label>
@@ -435,14 +491,25 @@ html{scroll-padding-top:92px}
         <fieldset><legend>Welche Seiten brauchst du?</legend><div class="marken" id="b-seiten"></div></fieldset>
         <fieldset><legend>Was soll die Seite können?</legend><div class="marken" id="b-funktionen"></div></fieldset>
         <label>Wunschtermin<input type="text" id="b-termin" maxlength="60" placeholder="Im Frühjahr"></label>
+        <div class="kontakt"><label>Dein Name<input type="text" id="b-wer" maxlength="80" autocomplete="name" aria-describedby="b-fehler"></label>
+        <label>E-Mail<input type="email" id="b-mail2" maxlength="120" autocomplete="email" aria-describedby="b-fehler"></label>
+        <label>Telefon, wenn du magst<input type="tel" id="b-tel" maxlength="40" autocomplete="tel"></label>
+        <label class="falle" aria-hidden="true">Firma 2<input type="text" id="b-firma2" tabindex="-1" autocomplete="off"></label></div>
+        <p id="b-fehler" role="alert" hidden></p>
+        <div class="knoepfe"><button type="button" class="knopf gross" id="b-senden">Angebot anfordern</button></div>
+        <p class="klein" id="b-hinweis">Unverbindlich und kostenlos.</p>
+        <div id="b-ersatz" class="ersatz" hidden></div>
         <button type="button" class="knopf leer" id="b-leeren">Angaben leeren</button>
       </form>
-      <div class="blatt"><pre id="btext" tabindex="0"></pre>
-        <div class="knoepfe"><a class="knopf" id="b-mail" hidden>Anfrage senden</a><button type="button" class="knopf" data-kopiere="#btext">Anfrage kopieren</button><button type="button" class="knopf leer" id="b-laden">Als Datei laden</button></div>
-        <p class="klein">Es wird nichts übertragen. Deine Angaben bleiben in diesem Browser, bis du sie selbst verschickst.</p></div>
+      <div id="b-danke" class="danke" tabindex="-1" hidden></div>
+      <div class="blatt"><h3>Das geht an mich</h3><pre id="btext" tabindex="0"></pre>
+        <div class="knoepfe"><button type="button" class="knopf leer" data-kopiere="#btext">Anfrage kopieren</button><button type="button" class="knopf leer" id="b-laden">Als Datei laden</button></div>
+        <p class="klein">Deine Angaben bleiben in diesem Browser, bis du sie selbst verschickst.</p></div>
     </div>
   </div>
 </section>
+
+
 </main>
 
 <footer class="innen schluss"><p id="anbieter"></p><p>Schriften unter der <a href="fonts/LIZENZEN.txt">SIL Open Font License</a>. Kein Tracking, keine Cookies, keine fremden Server.</p></footer>
@@ -1034,7 +1101,9 @@ if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(
 
 
 
-const linkZum = () => location.href.split("#")[0] + "#" + (KUNDE ? kundencode(z) : rezept(z));
+
+const EINGEBETTET = !/^(https?|file):$/.test(location.protocol);
+const linkZum = () => (/^http/.test(location.protocol) ? location.href.split("#")[0] + "#" : "") + (KUNDE ? kundencode(z) : rezept(z));
 
 
 
@@ -1136,21 +1205,25 @@ filtere();
 
 
 const SEITEN = ["Startseite", "Leistungen", "Über uns", "Referenzen", "Preise", "Blog", "Karriere", "Kontakt"];
-const leer = () => ({name: "", ziel: "", termin: "", seiten: ["Startseite", "Kontakt"], funktionen: ["kontakt"]});
+const leer = () => ({name: "", ziel: "", termin: "", wer: "", mail: "", tel: "", seiten: ["Startseite", "Kontakt"], funktionen: ["kontakt"]});
 const text = w => typeof w === "string" ? w : "";
-function pruefeBrief(b) { const l = leer(); return b ? {name: text(b.name), ziel: text(b.ziel), termin: text(b.termin), seiten: SEITEN.filter(s => (b.seiten || l.seiten).includes(s)), funktionen: FUNKTIONEN.map(f => f.id).filter(f => (b.funktionen || l.funktionen).includes(f))} : l; }
+function pruefeBrief(b) { const l = leer(); return b ? {name: text(b.name), ziel: text(b.ziel), termin: text(b.termin), wer: text(b.wer), mail: text(b.mail), tel: text(b.tel), seiten: SEITEN.filter(s => (b.seiten || l.seiten).includes(s)), funktionen: FUNKTIONEN.map(f => f.id).filter(f => (b.funktionen || l.funktionen).includes(f))} : l; }
 var brief = pruefeBrief(holeJSON("handbuch-briefing"));
 $("#b-seiten").innerHTML = SEITEN.map(s => `<button type="button" data-seite="${s}">${s}</button>`).join("");
 $("#b-funktionen").innerHTML = FUNKTIONEN.map(f => `<button type="button" data-funktion="${f.id}">${f.name}</button>`).join("");
 
 
+function posten() {
+const p = ANBIETER.preise || {}, w = x => Number.isFinite(x) ? x : null;
+return [{name: `Webseite im Stil ${finde(STILE, z.st).name}`, menge: 1, einzel: w(p.grund)}, {name: "Seiten: " + brief.seiten.join(", "), menge: brief.seiten.length, einzel: w(p.seite)}, {name: "Effekte: " + z.fx.map(f => finde(EFFEKTE, f).name).join(", "), menge: z.fx.length, einzel: w(p.effekt)},
+...brief.funktionen.map(f => ({name: finde(FUNKTIONEN, f).name, menge: 1, einzel: w(p.funktion?.[f])}))].filter(x => x.menge);
+}
 function preis() {
 const p = ANBIETER.preise; if (!Number.isFinite(p?.grund)) return null;
-const posten = [["Webseite", p.grund], ["Seiten: " + brief.seiten.length, brief.seiten.length ? p.seite : 0, brief.seiten.length], ["Effekte: " + z.fx.length, z.fx.length ? p.effekt : 0, z.fx.length], ...brief.funktionen.map(f => [finde(FUNKTIONEN, f).name, p.funktion?.[f]])]
-.map(([name, w, mal = 1]) => ({name, wert: Number.isFinite(w) ? w * mal : null}));
+const liste = posten().map(x => ({name: /^(Seiten|Effekte):/.test(x.name) ? x.name.split(":")[0] + ": " + x.menge : x.name, wert: x.einzel === null ? null : x.einzel * x.menge}));
 const geld = n => n.toLocaleString("de-DE", {style: "currency", currency: p.waehrung || "EUR", minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2});
-const offen = posten.some(x => x.wert === null), summe = posten.reduce((s, x) => s + (x.wert || 0), 0);
-return {kurz: (offen ? "ab " : "") + geld(summe), text: (offen ? "ab " : "") + geld(summe) + (p.hinweis ? " " + p.hinweis : "") + ", unverbindlich", posten: posten.map(x => [x.name, x.wert === null ? "auf Anfrage" : x.wert === 0 ? "enthalten" : geld(x.wert)])};
+const offen = liste.some(x => x.wert === null), summe = liste.reduce((s, x) => s + (x.wert || 0), 0);
+return {kurz: (offen ? "ab " : "") + geld(summe), text: (offen ? "ab " : "") + geld(summe) + (p.hinweis ? " " + p.hinweis : "") + ", unverbindlich", posten: liste.map(x => [x.name, x.wert === null ? "auf Anfrage" : x.wert === 0 ? "enthalten" : geld(x.wert)])};
 }
 const klein = schatten($("#bau-vorschau")); $("#bau-vorschau").inert = true;
 function zeichneBau() {
@@ -1177,6 +1250,10 @@ const punkte = l => l.map(t => "• " + t).join("\n") || "• noch offen";
 function briefText() {
 const s = finde(STILE, z.st), eigen = rezept(z) !== rezept(ausStil(z.st));
 if (KUNDE) return `Anfrage: ${brief.name || "Projekt ohne Namen"}
+
+Kontakt
+• Name: ${brief.wer || "noch offen"}
+• E-Mail: ${brief.mail || "noch offen"}${brief.tel ? `\n• Telefon: ${brief.tel}` : ""}
 
 Ziel
 ${brief.ziel || "noch offen"}
@@ -1225,11 +1302,11 @@ function zeichneBriefing() {
 const t = briefText(); $("#btext").textContent = t; zeichneBau();
 $$("[data-seite]").forEach(b => b.setAttribute("aria-pressed", brief.seiten.includes(b.dataset.seite)));
 $$("[data-funktion]").forEach(b => b.setAttribute("aria-pressed", brief.funktionen.includes(b.dataset.funktion)));
-if (ANBIETER.mail) { $("#b-mail").hidden = false; $("#b-mail").href = `mailto:${ANBIETER.mail}?subject=${encodeURIComponent((KUNDE ? "Anfrage: " : "Briefing: ") + (brief.name || "neue Webseite"))}&body=${encodeURIComponent(t)}`; }
 }
 function aendereBrief(teil) { brief = pruefeBrief({...brief, ...teil}); merke("handbuch-briefing", brief); zeichneBriefing();  }
-const fuelle = () => { for (const k of ["name", "ziel", "termin"]) $("#b-" + k).value = brief[k]; };
-for (const k of ["name", "ziel", "termin"]) $("#b-" + k).addEventListener("input", e => aendereBrief({[k]: e.target.value}));
+const EINGABEN = {name: "#b-name", ziel: "#b-ziel", termin: "#b-termin", ...(KUNDE && {wer: "#b-wer", mail: "#b-mail2", tel: "#b-tel"})};
+const fuelle = () => { for (const k in EINGABEN) $(EINGABEN[k]).value = brief[k]; };
+for (const k in EINGABEN) $(EINGABEN[k]).addEventListener("input", e => { e.target.removeAttribute("aria-invalid"); aendereBrief({[k]: e.target.value}); });
 $("#bform").addEventListener("click", e => {
 const s = e.target.closest("[data-seite]"), f = e.target.closest("[data-funktion]");
 if (s) aendereBrief({seiten: wechsle(brief.seiten, s.dataset.seite)});
@@ -1239,6 +1316,42 @@ $("#bform").addEventListener("submit", e => e.preventDefault());
 $("#b-leeren").addEventListener("click", () => { aendereBrief(leer()); fuelle(); });
 $("#b-laden").addEventListener("click", () => ladeText($("#btext").textContent, "briefing.txt"));
 fuelle();
+
+
+if (KUNDE) {
+const fehler = (text, feld) => { const f = $("#b-fehler"); f.textContent = text; f.hidden = !text; if (feld) { $(EINGABEN[feld]).setAttribute("aria-invalid", "true"); $(EINGABEN[feld]).focus(); } };
+if (ANBIETER.datenschutz) { const l = document.createElement("a"); l.href = ANBIETER.datenschutz; l.target = "_blank"; l.rel = "noopener"; l.textContent = "Datenschutzerklärung"; $("#b-hinweis").append(" Wie deine Angaben verarbeitet werden, steht in der ", l, "."); }
+const mailto = () => `mailto:${ANBIETER.mail}?subject=${encodeURIComponent("Anfrage: " + (brief.name || "neue Webseite"))}&body=${encodeURIComponent(briefText())}`;
+
+function ersatz(grund) {
+const e = $("#b-ersatz"); e.hidden = false;
+e.innerHTML = `<p><b>${esc(grund)}</b> Deine Angaben sind noch da. ${ANBIETER.mail ? "Du kannst sie über dein Mailprogramm schicken." : "Du kannst sie kopieren oder als Datei sichern."}</p><div class="knoepfe">${ANBIETER.mail ? `<a class="knopf" id="b-mail" target="_blank" rel="noopener">Im Mailprogramm öffnen</a>` : ""}<button type="button" class="knopf leer" data-kopiere="#btext">Anfrage kopieren</button><button type="button" class="knopf leer" id="b-sichern">Als Datei sichern</button></div>`;
+if (ANBIETER.mail) $("#b-mail").href = mailto();
+$("#b-sichern").addEventListener("click", () => ladeText(briefText(), "anfrage.txt"));
+e.scrollIntoView({block: "nearest"});
+}
+function danke(nummer) {
+const d = $("#b-danke"); $("#bform").hidden = true; d.hidden = false;
+d.innerHTML = `<h3>Danke, ${esc(brief.wer)}. Deine Anfrage ist verschickt.</h3><p>Das Angebot bekommst du an <b>${esc(brief.mail)}</b>. Deine Vorgangsnummer ist <b>${esc(nummer)}</b>.</p><p>Dein Entwurf bleibt in diesem Browser gespeichert.</p><button type="button" class="knopf leer">Weitere Anfrage stellen</button>`;
+$("button", d).addEventListener("click", () => { d.hidden = true; $("#bform").hidden = false; $("#b-name").focus(); });
+d.focus({preventScroll: true}); d.scrollIntoView({block: "center"});
+}
+$("#b-senden").addEventListener("click", async () => {
+fehler(""); $("#b-ersatz").hidden = true;
+if (!brief.wer.trim()) return fehler("Bitte trage deinen Namen ein.", "wer");
+if (!brief.mail.trim() || !$("#b-mail2").checkValidity()) return fehler("Bitte prüfe deine E-Mail-Adresse, dorthin kommt das Angebot.", "mail");
+if (!ANBIETER.versand || !/^http/.test(location.protocol)) return ersatz("Aus dieser Vorschau kann nichts direkt gesendet werden.");
+const b = $("#b-senden"); b.disabled = true; b.textContent = "Wird gesendet";
+try {
+const r = await fetch(ANBIETER.versand, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({wer: brief.wer, mail: brief.mail, projekt: brief.name || "neue Webseite", text: briefText(), firma2: $("#b-firma2").value}), signal: AbortSignal.timeout?.(20000)});
+const j = await r.json().catch(() => ({}));
+if (r.ok && j.ok) danke(j.nummer);
+else if (r.status === 422) fehler(j.fehler, j.feld);
+else ersatz(j.fehler || "Der direkte Versand ist gerade nicht erreichbar.");
+} catch { ersatz("Der direkte Versand ist gerade nicht erreichbar."); }
+b.disabled = false; b.textContent = "Angebot anfordern";
+});
+}
 
 
 $("#anbieter").textContent = KUNDE ? "Web-Baukasten" : "Werkstatt, nur für dich";
@@ -1263,6 +1376,11 @@ addEventListener("pointermove", e => { if (e.pointerType === "mouse") { const x 
 const kapitelwache = new IntersectionObserver(l => l.forEach(e => { if (e.isIntersecting) $$(".leiste nav a").forEach(a => { if (a.getAttribute("href") !== "#" + e.target.id) return a.removeAttribute("aria-current"); a.setAttribute("aria-current", "true"); a.parentElement.scrollLeft = a.offsetLeft - a.parentElement.offsetLeft - 60; }); }), {rootMargin: "-40% 0px -55% 0px"});
 $$("main>section[id]").forEach(s => kapitelwache.observe(s));
 
+if (EINGEBETTET) document.addEventListener("click", e => {
+
+const l = e.target.closest('a[href^="#"]'); if (!l) return;
+e.preventDefault(); document.getElementById(l.getAttribute("href").slice(1))?.scrollIntoView();
+});
 function oeffneAnker() {
 const h = location.hash.slice(1), r = ausRezept(h);
 if (/^(rezept|entwurf)-/.test(h)) { if (r) { setze(r); merkeWahl(); zumStudio("Entwurf aus dem Link geladen"); } else melde("Dieser Link enthält keinen gültigen Entwurf"); return; }
@@ -1274,5 +1392,6 @@ $$("#breiten button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.b =
 zeichneSchriften(); zeichneRaster(); zeichne(); passeAn(); oeffneAnker();
 }
 </script>
+
 </body>
 </html>

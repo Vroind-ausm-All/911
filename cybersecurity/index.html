@@ -16,7 +16,7 @@
 <header class="leiste">
   <a class="marke" href="#anfang"><i></i><!--#werkstatt--><span id="markenname">Web-Handbuch</span><!--#ende--><!--#kunde<span id="markenname">Web-Baukasten</span>#ende--></a>
   <nav aria-label="Kapitel">
-    <a href="#studio">Studio</a><a href="#stile">Stile</a><a href="#schriften">Schriften</a><a href="#raster">Raster</a><a href="#effekte">Effekte</a><a href="#sicherheit">Sicherheit</a><!--#werkstatt--><a href="#briefing">Briefing</a><!--#ende--><!--#kunde<a href="#briefing">Anfrage</a>#ende-->
+    <a href="#studio">Studio</a><a href="#stile">Stile</a><a href="#schriften">Schriften</a><a href="#raster">Raster</a><a href="#effekte">Effekte</a><a href="#sicherheit">Sicherheit</a><!--#werkstatt--><a href="#briefing">Briefing</a><a href="#angebot">Angebot</a><!--#ende--><!--#kunde<a href="#briefing">Anfrage</a>#ende-->
   </nav>
   <button id="thema" type="button" class="rund" aria-label="Helles oder dunkles Farbschema"><svg viewBox="0 0 20 20" width="18" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
 </header>
@@ -83,8 +83,8 @@
         <button type="button" class="knopf leer" id="link">Link zum Entwurf kopieren</button>
       </div>
       <p id="paket-info" class="klein" role="status"></p>
-      <form id="oeffnen" class="oeffnen"><label>Entwurf aus einer Kundenanfrage<input type="text" id="kundencode" placeholder="Link oder Code einfügen" spellcheck="false" autocomplete="off"></label><button class="knopf leer">Öffnen</button></form>
-      <p class="klein">Diese Seite ist deine Werkstatt und zeigt den Code. Für Kunden gibt es die <a href="kunden/index.html">Kundenfassung</a>. <span id="mail-fehlt" hidden>In kunden/config.js fehlt noch deine Mail-Adresse, deshalb können Kunden ihre Anfrage dort nur kopieren.</span></p>
+      <p class="klein">Kundenanfrage bekommen? <a href="#angebot">Hier wird daraus ein Angebot</a>.</p>
+      <p class="klein">Diese Seite ist deine Werkstatt und zeigt den Code. Für Kunden gibt es die <a href="kunden/index.html">Kundenfassung</a>.</p>
     </div>
     <div class="codefeld">
       <div class="reiter" role="tablist" aria-label="Exportformat" id="reiter"></div>
@@ -174,8 +174,8 @@
 <!-- ================= BRIEFING ================= -->
 <section id="briefing" class="briefing">
   <div class="innen">
-    <!--#werkstatt--><h2 class="tief" data-t="Briefing"><span>Briefing</span></h2><!--#ende--><!--#kunde<h2 class="tief" data-t="Anfrage"><span>Anfrage</span></h2>#ende-->
-    <p class="schmal"><!--#werkstatt-->Fünf Angaben genügen. Dein Entwurf aus dem Studio und die passenden Sicherheitspunkte kommen automatisch dazu.<!--#ende--><!--#kundeFünf Angaben genügen, dein Baukasten kommt automatisch dazu.#ende--></p>
+    <!--#werkstatt--><h2 class="tief" data-t="Briefing"><span>Briefing</span></h2><!--#ende--><!--#kunde<h2 class="tief" data-t="Angebot anfordern"><span>Angebot anfordern</span></h2>#ende-->
+    <p class="schmal"><!--#werkstatt-->Fünf Angaben genügen. Dein Entwurf aus dem Studio und die passenden Sicherheitspunkte kommen automatisch dazu.<!--#ende--><!--#kundeSchick mir deinen Entwurf, du bekommst dafür ein passendes Angebot. Dein Baukasten kommt automatisch dazu.#ende--></p>
     <div class="briefing-netz">
       <form id="bform" autocomplete="off">
         <label>Name des Projekts<input type="text" id="b-name" maxlength="80" placeholder="Bäckerei Lorem"></label>
@@ -183,14 +183,47 @@
         <fieldset><legend>Welche Seiten brauchst du?</legend><div class="marken" id="b-seiten"></div></fieldset>
         <fieldset><legend>Was soll die Seite können?</legend><div class="marken" id="b-funktionen"></div></fieldset>
         <label>Wunschtermin<input type="text" id="b-termin" maxlength="60" placeholder="Im Frühjahr"></label>
+        <!--#kunde<div class="kontakt"><label>Dein Name<input type="text" id="b-wer" maxlength="80" autocomplete="name" aria-describedby="b-fehler"></label>
+        <label>E-Mail<input type="email" id="b-mail2" maxlength="120" autocomplete="email" aria-describedby="b-fehler"></label>
+        <label>Telefon, wenn du magst<input type="tel" id="b-tel" maxlength="40" autocomplete="tel"></label>
+        <label class="falle" aria-hidden="true">Firma 2<input type="text" id="b-firma2" tabindex="-1" autocomplete="off"></label></div>
+        <p id="b-fehler" role="alert" hidden></p>
+        <div class="knoepfe"><button type="button" class="knopf gross" id="b-senden">Angebot anfordern</button></div>
+        <p class="klein" id="b-hinweis">Unverbindlich und kostenlos.</p>
+        <div id="b-ersatz" class="ersatz" hidden></div>#ende-->
         <button type="button" class="knopf leer" id="b-leeren">Angaben leeren</button>
       </form>
-      <div class="blatt"><pre id="btext" tabindex="0"></pre>
-        <div class="knoepfe"><a class="knopf" id="b-mail" hidden>Anfrage senden</a><button type="button" class="knopf" <!--#werkstatt-->data-kopiere="#btext">Briefing kopieren</button><!--#ende--><!--#kundedata-kopiere="#btext">Anfrage kopieren</button>#ende--><button type="button" class="knopf leer" id="b-laden">Als Datei laden</button></div>
-        <p class="klein">Es wird nichts übertragen. Deine Angaben bleiben in diesem Browser, bis du sie selbst verschickst.</p></div>
+      <!--#kunde<div id="b-danke" class="danke" tabindex="-1" hidden></div>#ende-->
+      <div class="blatt"><!--#kunde<h3>Das geht an mich</h3>#ende--><pre id="btext" tabindex="0"></pre>
+        <div class="knoepfe"><button type="button" class="knopf leer" <!--#werkstatt-->data-kopiere="#btext">Briefing kopieren</button><!--#ende--><!--#kundedata-kopiere="#btext">Anfrage kopieren</button>#ende--><button type="button" class="knopf leer" id="b-laden">Als Datei laden</button></div>
+        <p class="klein">Deine Angaben bleiben in diesem Browser, bis du sie selbst verschickst.</p></div>
     </div>
   </div>
 </section>
+
+<!--#werkstatt--><!-- ================= ANGEBOT ================= -->
+<section id="angebot" class="innen kapitel angebot">
+  <header><h2 class="tief" data-t="Angebot"><span>Angebot</span></h2><p>Füge die Mail einer Kundin oder eines Kunden ein. Der Entwurf öffnet sich im Studio, und die Positionen stehen mit deinen Preisen schon im Angebot.</p></header>
+  <div class="angebot-netz">
+    <form class="angebot-form" autocomplete="off" onsubmit="return false">
+      <label>Anfrage<textarea id="a-quelle" rows="5" placeholder="Ganze Mail oder nur den Entwurfslink einfügen"></textarea></label>
+      <div class="knoepfe"><button type="button" class="knopf" id="a-lesen">Anfrage übernehmen</button><button type="button" class="knopf leer" id="a-studio">Aus dem Studio übernehmen</button></div>
+      <fieldset><legend>Positionen</legend><div id="a-posten"></div><button type="button" class="knopf leer" id="a-mehr">Position hinzufügen</button></fieldset>
+      <div class="zwei"><label>Name<input type="text" id="a-kunde"></label><label>E-Mail<input type="email" id="a-mail"></label>
+      <label>Projekt<input type="text" id="a-projekt"></label><label>Angebotsnummer<input type="text" id="a-nummer"></label>
+      <label>Datum<input type="date" id="a-datum"></label><label>Gültig bis<input type="date" id="a-bis"></label></div>
+      <label>MwSt. in Prozent, leer lassen für keine<input type="text" id="a-steuer" inputmode="decimal"></label>
+      <label>Einleitung<textarea id="a-text" rows="3"></textarea></label>
+      <label>Bedingungen<textarea id="a-schluss" rows="3" placeholder="Lieferzeit, Zahlung, Korrekturrunden"></textarea></label>
+      <button type="button" class="knopf leer" id="a-leeren">Angebot leeren</button>
+    </form>
+    <div class="angebot-blatt">
+      <div class="knoepfe"><button type="button" class="knopf" id="a-druck">Als PDF speichern oder drucken</button><a class="knopf leer" id="a-mailen" hidden>E-Mail öffnen</a><button type="button" class="knopf leer" id="a-kopie">Text kopieren</button></div>
+      <p id="a-fehlt" class="klein" role="status"></p>
+      <article id="blatt"><div id="a-kopf"></div><div id="a-bild"><div id="a-vorschau"></div></div><div id="a-rumpf"></div></article>
+    </div>
+  </div>
+</section><!--#ende-->
 </main>
 
 <footer class="innen schluss"><p id="anbieter"></p><p>Schriften unter der <a href="fonts/LIZENZEN.txt">SIL Open Font License</a>. Kein Tracking, keine Cookies, keine fremden Server.</p></footer>
@@ -213,5 +246,6 @@
 <script src="js/bau.js"></script>
 <!--#werkstatt--><script src="js/zip.js"></script><!--#ende-->
 <script src="js/studio.js"></script>
+<!--#werkstatt--><script src="js/angebot.js"></script><!--#ende-->
 </body>
 </html>

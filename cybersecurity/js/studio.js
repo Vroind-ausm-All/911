@@ -183,7 +183,9 @@ $("#reiter").addEventListener("keydown", e => {
 $("#code-kopieren").addEventListener("click", () => kopiere($("#code").textContent, `${form} kopiert`));
 $("#code-laden").addEventListener("click", () => ladeText($("#code").textContent, FORMATE[form][0]));
 /*#ende*/
-const linkZum = () => location.href.split("#")[0] + "#" + (KUNDE ? kundencode(z) : rezept(z));
+/* In einer eingebetteten Vorschau hat die Seite keine eigene Adresse, dann genügt der Code. */
+const EINGEBETTET = !/^(https?|file):$/.test(location.protocol);
+const linkZum = () => (/^http/.test(location.protocol) ? location.href.split("#")[0] + "#" : "") + (KUNDE ? kundencode(z) : rezept(z));
 /*#werkstatt*/
 $("#link").addEventListener("click", () => kopiere(linkZum(), "Link kopiert"));
 $("#paket").addEventListener("click", async () => {
@@ -324,21 +326,25 @@ $("#promptliste").innerHTML = PROMPTS.map((p, n) => `<article><h3>${esc(p.t)}</h
 /*#ende*/
 /* ============================================================ BRIEFING */
 const SEITEN = ["Startseite", "Leistungen", "Über uns", "Referenzen", "Preise", "Blog", "Karriere", "Kontakt"];
-const leer = () => ({name: "", ziel: "", termin: "", seiten: ["Startseite", "Kontakt"], funktionen: ["kontakt"]});
+const leer = () => ({name: "", ziel: "", termin: "", wer: "", mail: "", tel: "", seiten: ["Startseite", "Kontakt"], funktionen: ["kontakt"]});
 const text = w => typeof w === "string" ? w : "";
-function pruefeBrief(b) { const l = leer(); return b ? {name: text(b.name), ziel: text(b.ziel), termin: text(b.termin), seiten: SEITEN.filter(s => (b.seiten || l.seiten).includes(s)), funktionen: FUNKTIONEN.map(f => f.id).filter(f => (b.funktionen || l.funktionen).includes(f))} : l; }
+function pruefeBrief(b) { const l = leer(); return b ? {name: text(b.name), ziel: text(b.ziel), termin: text(b.termin), wer: text(b.wer), mail: text(b.mail), tel: text(b.tel), seiten: SEITEN.filter(s => (b.seiten || l.seiten).includes(s)), funktionen: FUNKTIONEN.map(f => f.id).filter(f => (b.funktionen || l.funktionen).includes(f))} : l; }
 var brief = pruefeBrief(holeJSON("handbuch-briefing"));
 $("#b-seiten").innerHTML = SEITEN.map(s => `<button type="button" data-seite="${s}">${s}</button>`).join("");
 $("#b-funktionen").innerHTML = FUNKTIONEN.map(f => `<button type="button" data-funktion="${f.id}">${f.name}</button>`).join("");
 
 /* ---------- Baukasten: Leiste am unteren Rand mit allem, was gewählt ist ---------- */
+function posten() {
+  const p = ANBIETER.preise || {}, w = x => Number.isFinite(x) ? x : null;
+  return [{name: `Webseite im Stil ${finde(STILE, z.st).name}`, menge: 1, einzel: w(p.grund)}, {name: "Seiten: " + brief.seiten.join(", "), menge: brief.seiten.length, einzel: w(p.seite)}, {name: "Effekte: " + z.fx.map(f => finde(EFFEKTE, f).name).join(", "), menge: z.fx.length, einzel: w(p.effekt)},
+    ...brief.funktionen.map(f => ({name: finde(FUNKTIONEN, f).name, menge: 1, einzel: w(p.funktion?.[f])}))].filter(x => x.menge);
+}
 function preis() {
   const p = ANBIETER.preise; if (!Number.isFinite(p?.grund)) return null;
-  const posten = [["Webseite", p.grund], ["Seiten: " + brief.seiten.length, brief.seiten.length ? p.seite : 0, brief.seiten.length], ["Effekte: " + z.fx.length, z.fx.length ? p.effekt : 0, z.fx.length], ...brief.funktionen.map(f => [finde(FUNKTIONEN, f).name, p.funktion?.[f]])]
-    .map(([name, w, mal = 1]) => ({name, wert: Number.isFinite(w) ? w * mal : null}));
+  const liste = posten().map(x => ({name: /^(Seiten|Effekte):/.test(x.name) ? x.name.split(":")[0] + ": " + x.menge : x.name, wert: x.einzel === null ? null : x.einzel * x.menge}));
   const geld = n => n.toLocaleString("de-DE", {style: "currency", currency: p.waehrung || "EUR", minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2});
-  const offen = posten.some(x => x.wert === null), summe = posten.reduce((s, x) => s + (x.wert || 0), 0);
-  return {kurz: (offen ? "ab " : "") + geld(summe), text: (offen ? "ab " : "") + geld(summe) + (p.hinweis ? " " + p.hinweis : "") + ", unverbindlich", posten: posten.map(x => [x.name, x.wert === null ? "auf Anfrage" : x.wert === 0 ? "enthalten" : geld(x.wert)])};
+  const offen = liste.some(x => x.wert === null), summe = liste.reduce((s, x) => s + (x.wert || 0), 0);
+  return {kurz: (offen ? "ab " : "") + geld(summe), text: (offen ? "ab " : "") + geld(summe) + (p.hinweis ? " " + p.hinweis : "") + ", unverbindlich", posten: liste.map(x => [x.name, x.wert === null ? "auf Anfrage" : x.wert === 0 ? "enthalten" : geld(x.wert)])};
 }
 const klein = schatten($("#bau-vorschau")); $("#bau-vorschau").inert = true;
 function zeichneBau() {
@@ -365,6 +371,10 @@ const punkte = l => l.map(t => "• " + t).join("\n") || "• noch offen";
 function briefText() {
   const s = finde(STILE, z.st), eigen = rezept(z) !== rezept(ausStil(z.st));
   if (KUNDE) return `Anfrage: ${brief.name || "Projekt ohne Namen"}
+
+Kontakt
+• Name: ${brief.wer || "noch offen"}
+• E-Mail: ${brief.mail || "noch offen"}${brief.tel ? `\n• Telefon: ${brief.tel}` : ""}
 
 Ziel
 ${brief.ziel || "noch offen"}
@@ -413,11 +423,11 @@ function zeichneBriefing() {
   const t = briefText(); $("#btext").textContent = t; zeichneBau();
   $$("[data-seite]").forEach(b => b.setAttribute("aria-pressed", brief.seiten.includes(b.dataset.seite)));
   $$("[data-funktion]").forEach(b => b.setAttribute("aria-pressed", brief.funktionen.includes(b.dataset.funktion)));
-  if (ANBIETER.mail) { $("#b-mail").hidden = false; $("#b-mail").href = `mailto:${ANBIETER.mail}?subject=${encodeURIComponent((KUNDE ? "Anfrage: " : "Briefing: ") + (brief.name || "neue Webseite"))}&body=${encodeURIComponent(t)}`; }
 }
 function aendereBrief(teil) { brief = pruefeBrief({...brief, ...teil}); merke("handbuch-briefing", brief); zeichneBriefing(); /*#werkstatt*/if (form === "KI-Prompt") zeichneCode();/*#ende*/ }
-const fuelle = () => { for (const k of ["name", "ziel", "termin"]) $("#b-" + k).value = brief[k]; };
-for (const k of ["name", "ziel", "termin"]) $("#b-" + k).addEventListener("input", e => aendereBrief({[k]: e.target.value}));
+const EINGABEN = {name: "#b-name", ziel: "#b-ziel", termin: "#b-termin", ...(KUNDE && {wer: "#b-wer", mail: "#b-mail2", tel: "#b-tel"})};
+const fuelle = () => { for (const k in EINGABEN) $(EINGABEN[k]).value = brief[k]; };
+for (const k in EINGABEN) $(EINGABEN[k]).addEventListener("input", e => { e.target.removeAttribute("aria-invalid"); aendereBrief({[k]: e.target.value}); });
 $("#bform").addEventListener("click", e => {
   const s = e.target.closest("[data-seite]"), f = e.target.closest("[data-funktion]");
   if (s) aendereBrief({seiten: wechsle(brief.seiten, s.dataset.seite)});
@@ -428,15 +438,53 @@ $("#b-leeren").addEventListener("click", () => { aendereBrief(leer()); fuelle();
 $("#b-laden").addEventListener("click", () => ladeText($("#btext").textContent, "briefing.txt"));
 fuelle();
 
+/* ---------- Anfrage senden (Kundenfassung) ---------- */
+if (KUNDE) {
+  const fehler = (text, feld) => { const f = $("#b-fehler"); f.textContent = text; f.hidden = !text; if (feld) { $(EINGABEN[feld]).setAttribute("aria-invalid", "true"); $(EINGABEN[feld]).focus(); } };
+  if (ANBIETER.datenschutz) { const l = document.createElement("a"); l.href = ANBIETER.datenschutz; l.target = "_blank"; l.rel = "noopener"; l.textContent = "Datenschutzerklärung"; $("#b-hinweis").append(" Wie deine Angaben verarbeitet werden, steht in der ", l, "."); }
+  const mailto = () => `mailto:${ANBIETER.mail}?subject=${encodeURIComponent("Anfrage: " + (brief.name || "neue Webseite"))}&body=${encodeURIComponent(briefText())}`;
+  /* Klappt der direkte Versand nicht, geht nichts verloren: Mailprogramm, Kopie oder Datei. */
+  function ersatz(grund) {
+    const e = $("#b-ersatz"); e.hidden = false;
+    e.innerHTML = `<p><b>${esc(grund)}</b> Deine Angaben sind noch da. ${ANBIETER.mail ? "Du kannst sie über dein Mailprogramm schicken." : "Du kannst sie kopieren oder als Datei sichern."}</p><div class="knoepfe">${ANBIETER.mail ? `<a class="knopf" id="b-mail" target="_blank" rel="noopener">Im Mailprogramm öffnen</a>` : ""}<button type="button" class="knopf leer" data-kopiere="#btext">Anfrage kopieren</button><button type="button" class="knopf leer" id="b-sichern">Als Datei sichern</button></div>`;
+    if (ANBIETER.mail) $("#b-mail").href = mailto();
+    $("#b-sichern").addEventListener("click", () => ladeText(briefText(), "anfrage.txt"));
+    e.scrollIntoView({block: "nearest"});
+  }
+  function danke(nummer) {
+    const d = $("#b-danke"); $("#bform").hidden = true; d.hidden = false;
+    d.innerHTML = `<h3>Danke, ${esc(brief.wer)}. Deine Anfrage ist verschickt.</h3><p>Das Angebot bekommst du an <b>${esc(brief.mail)}</b>. Deine Vorgangsnummer ist <b>${esc(nummer)}</b>.</p><p>Dein Entwurf bleibt in diesem Browser gespeichert.</p><button type="button" class="knopf leer">Weitere Anfrage stellen</button>`;
+    $("button", d).addEventListener("click", () => { d.hidden = true; $("#bform").hidden = false; $("#b-name").focus(); });
+    d.focus({preventScroll: true}); d.scrollIntoView({block: "center"});
+  }
+  $("#b-senden").addEventListener("click", async () => {
+    fehler(""); $("#b-ersatz").hidden = true;
+    if (!brief.wer.trim()) return fehler("Bitte trage deinen Namen ein.", "wer");
+    if (!brief.mail.trim() || !$("#b-mail2").checkValidity()) return fehler("Bitte prüfe deine E-Mail-Adresse, dorthin kommt das Angebot.", "mail");
+    if (!ANBIETER.versand || !/^http/.test(location.protocol)) return ersatz("Aus dieser Vorschau kann nichts direkt gesendet werden.");
+    const b = $("#b-senden"); b.disabled = true; b.textContent = "Wird gesendet";
+    try {
+      const r = await fetch(ANBIETER.versand, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({wer: brief.wer, mail: brief.mail, projekt: brief.name || "neue Webseite", text: briefText(), firma2: $("#b-firma2").value}), signal: AbortSignal.timeout?.(20000)});
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.ok) danke(j.nummer);
+      else if (r.status === 422) fehler(j.fehler, j.feld);
+      else ersatz(j.fehler || "Der direkte Versand ist gerade nicht erreichbar.");
+    } catch { ersatz("Der direkte Versand ist gerade nicht erreichbar."); }
+    b.disabled = false; b.textContent = "Angebot anfordern";
+  });
+}
+
 /* ============================================================ RAHMEN DER SEITE */
 $("#anbieter").textContent = KUNDE ? "Web-Baukasten" : "Werkstatt, nur für dich";
 /*#werkstatt*/
-$("#mail-fehlt").hidden = !!ANBIETER.mail;
-$("#oeffnen").addEventListener("submit", e => {
-  e.preventDefault(); const r = ausRezept($("#kundencode").value);
-  if (!r) return melde("Darin steckt kein gültiger Entwurf");
-  setze(r); merkeWahl(); $("#kundencode").value = ""; zumStudio("Kundenentwurf geöffnet");
-});
+/* Schnittstelle für js/angebot.js */
+var WERKSTATT = {
+  schatten, melde, kopiere, posten, z: () => z, brief: () => brief,
+  oeffne(entwurf, q) {
+    setze(entwurf); merkeWahl();
+    aendereBrief({name: q.projekt, ziel: q.ziel, termin: q.termin, ...(q.seiten && {seiten: q.seiten}), ...(q.funktionen && {funktionen: FUNKTIONEN.filter(f => q.funktionen.includes(f.name)).map(f => f.id)})}); fuelle();
+  }
+};
 /*#ende*/
 if (ANBIETER.name) { $("#markenname").textContent = ANBIETER.name; const a = $("#anbieter"); a.textContent = "Ein Angebot von "; const l = document.createElement(ANBIETER.webseite ? "a" : "span"); if (ANBIETER.webseite) l.href = ANBIETER.webseite; l.textContent = ANBIETER.name; a.append(l); }
 if (window.DATEIEN) $('a[href="fonts/LIZENZEN.txt"]').href = "https://openfontlicense.org";
@@ -458,6 +506,11 @@ if (!RUHIG) {
 const kapitelwache = new IntersectionObserver(l => l.forEach(e => { if (e.isIntersecting) $$(".leiste nav a").forEach(a => { if (a.getAttribute("href") !== "#" + e.target.id) return a.removeAttribute("aria-current"); a.setAttribute("aria-current", "true"); a.parentElement.scrollLeft = a.offsetLeft - a.parentElement.offsetLeft - 60; }); }), {rootMargin: "-40% 0px -55% 0px"});
 $$("main>section[id]").forEach(s => kapitelwache.observe(s));
 
+if (EINGEBETTET) document.addEventListener("click", e => {
+  /* Ohne eigene Adresse würde ein Sprunglink die Seite verlassen. */
+  const l = e.target.closest('a[href^="#"]'); if (!l) return;
+  e.preventDefault(); document.getElementById(l.getAttribute("href").slice(1))?.scrollIntoView();
+});
 function oeffneAnker() {
   const h = location.hash.slice(1), r = ausRezept(h);
   if (/^(rezept|entwurf)-/.test(h)) { if (r) { setze(r); merkeWahl(); zumStudio("Entwurf aus dem Link geladen"); } else melde("Dieser Link enthält keinen gültigen Entwurf"); return; }

@@ -1,8 +1,14 @@
 /* Name, Kontakt und Preise. Leere Felder erscheinen nicht auf der Seite. */
 const ANBIETER = {
-  name: "",      // z. B. "Studio Muster"
-  mail: "",      // z. B. "hallo@example.com", schaltet den Knopf „Anfrage senden“ frei
-  webseite: "",  // z. B. "https://example.com"
+  name: "",         // z. B. "Studio Muster"
+  webseite: "",     // z. B. "https://example.com"
+  datenschutz: "",  // Link zu deiner Datenschutzerklärung
+  adresse: "",      // für das Angebot, Zeilen mit \n trennen: "Musterweg 1\n12345 Musterstadt"
+
+  /* So kommen Anfragen zu dir. versand braucht Webspace mit PHP und die Datei empfaenger.php.
+     mail ist der Ersatzweg über das Mailprogramm und steht sichtbar im Quelltext der Seite. */
+  versand: "anfrage.php",
+  mail: "",         // z. B. "hallo@example.com"
 
   /* Ein Richtpreis erscheint, sobald bei grund eine Zahl steht.
      null heißt: Preis auf Anfrage. 0 heißt: im Grundpreis enthalten. */
