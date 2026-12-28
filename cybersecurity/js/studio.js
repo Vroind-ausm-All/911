@@ -125,7 +125,9 @@ function setze(teil, {sofort = true} = {}) {
   if (sofort) sichern(); else ruhe = setTimeout(sichern, 350); /* Schieberegler: eine Bewegung ist ein Schritt */
   zeichne();
 }
-function ladeStil(id) { const neu = ausStil(id); for (const k of gewollt) neu[k] = z[k]; neu.fx = [...neu.fx, ...dazu].filter(f => !weg.has(f)); setze(neu); }
+/* Logofarbe als Akzent, bei Bedarf so weit nachgedunkelt oder aufgehellt, dass sie lesbar bleibt */
+const mitLogofarbe = s => brief.logofarbe && logo?.farbe ? repariere({...s, a: logo.farbe}) : s;
+function ladeStil(id) { const neu = mitLogofarbe(ausStil(id)); for (const k of gewollt) neu[k] = z[k]; neu.fx = [...neu.fx, ...dazu].filter(f => !weg.has(f)); setze(neu); }
 function schalteEffekt(id) { const an = !z.fx.includes(id); (an ? dazu : weg).add(id); (an ? weg : dazu).delete(id); setze({fx: wechsle(z.fx, id)}); }
 function waehle(teil) { for (const k in teil) if (WAHL.includes(k)) gewollt.add(k); setze(teil); }
 function springe(n) { clearTimeout(ruhe); if (!verlauf[stelle + n]) return; stelle += n; z = verlauf[stelle]; zeichne(); }
@@ -206,15 +208,16 @@ $("#paket").addEventListener("click", async () => {
 /* ============================================================ KAPITEL */
 /* Stile */
 $("#stilliste").innerHTML = STILE.map(s => `<article class="stil"><button type="button" class="probe" data-stil="${s.id}" aria-label="${s.name} in den Baukasten legen"><div></div></button><h3>${s.name}</h3>${s.text ? `<p>${s.text}</p>` : ""}<dl><dt>Passt zu</dt><dd>${s.gut}</dd>${""/*#werkstatt*/ + `<dt>Eher nicht für</dt><dd>${s.nicht}</dd><dt>Schriften</dt><dd>${[...new Set([s.z.hf, s.z.tf])].map(i => finde(SCHRIFTEN, i).name).join(" und ")}</dd>`/*#ende*/}</dl></article>`).join("");
+const proben = [];
 const probenmass = new ResizeObserver(l => l.forEach(({target: t}) => { const d = t.firstElementChild, m = t.clientWidth / 1200; d.style.transform = `scale(${m})`; t.style.setProperty("--fahrt", Math.max(0, d.offsetHeight * m - t.clientHeight)); }));
 const probenwache = new IntersectionObserver(l => l.forEach(e => {
   if (!e.isIntersecting) return; probenwache.unobserve(e.target);
-  const s = ausStil(e.target.dataset.stil), v = schatten(e.target.firstElementChild);
-  e.target.firstElementChild.inert = true;
-  v.css.textContent = baueCSS(s); v.inhalt.innerHTML = baueSeite(s);
+  const v = schatten(e.target.firstElementChild); e.target.firstElementChild.inert = true;
+  const male = () => { const s = mitLogofarbe(ausStil(e.target.dataset.stil)); v.css.textContent = baueCSS(s); v.inhalt.innerHTML = baueSeite(s); };
+  male(); proben.push(male);
   probenmass.observe(e.target); document.fonts.ready.then(() => { probenmass.unobserve(e.target); probenmass.observe(e.target); });
 }), {rootMargin: "900px"});
-$$(".probe").forEach(p => probenwache.observe(p));
+$$(".probe[data-stil]").forEach(p => probenwache.observe(p));
 
 /* Schriften */
 let art = "Alle";
@@ -326,9 +329,9 @@ $("#promptliste").innerHTML = PROMPTS.map((p, n) => `<article><h3>${esc(p.t)}</h
 /*#ende*/
 /* ============================================================ BRIEFING */
 const SEITEN = ["Startseite", "Leistungen", "Über uns", "Referenzen", "Preise", "Blog", "Karriere", "Kontakt"];
-const leer = () => ({name: "", ziel: "", termin: "", wer: "", mail: "", tel: "", seiten: ["Startseite", "Kontakt"], funktionen: ["kontakt"]});
+const leer = () => ({branche: "", wirkung: "", zweck: "", slogan: "", logofarbe: true, name: "", ziel: "", termin: "", wer: "", mail: "", tel: "", seiten: ["Startseite", "Kontakt"], funktionen: ["kontakt"]});
 const text = w => typeof w === "string" ? w : "";
-function pruefeBrief(b) { const l = leer(); return b ? {name: text(b.name), ziel: text(b.ziel), termin: text(b.termin), wer: text(b.wer), mail: text(b.mail), tel: text(b.tel), seiten: SEITEN.filter(s => (b.seiten || l.seiten).includes(s)), funktionen: FUNKTIONEN.map(f => f.id).filter(f => (b.funktionen || l.funktionen).includes(f))} : l; }
+function pruefeBrief(b) { const l = leer(); return b ? {branche: finde(BRANCHEN, b.branche)?.id || "", wirkung: finde(WIRKUNGEN, b.wirkung)?.id || "", zweck: finde(ZIELE, b.zweck)?.id || "", slogan: text(b.slogan).slice(0, 60), logofarbe: b.logofarbe !== false, name: text(b.name), ziel: text(b.ziel), termin: text(b.termin), wer: text(b.wer), mail: text(b.mail), tel: text(b.tel), seiten: SEITEN.filter(s => (b.seiten || l.seiten).includes(s)), funktionen: FUNKTIONEN.map(f => f.id).filter(f => (b.funktionen || l.funktionen).includes(f))} : l; }
 var brief = pruefeBrief(holeJSON("handbuch-briefing"));
 $("#b-seiten").innerHTML = SEITEN.map(s => `<button type="button" data-seite="${s}">${s}</button>`).join("");
 $("#b-funktionen").innerHTML = FUNKTIONEN.map(f => `<button type="button" data-funktion="${f.id}">${f.name}</button>`).join("");
@@ -367,6 +370,8 @@ $("#bau").addEventListener("click", e => {
 });
 addEventListener("keydown", e => { if (e.key === "Escape" && !$("#bau-inhalt").hidden) { klappe(false); $("#bau-auf").focus(); } });
 
+/* Was zum Auftritt gesagt wurde, für Anfrage und Briefing */
+const auftritt = () => [brief.branche && "Branche: " + finde(BRANCHEN, brief.branche).name, brief.wirkung && "Wirkung: " + finde(WIRKUNGEN, brief.wirkung).name, brief.zweck && "Zweck: " + finde(ZIELE, brief.zweck).name, brief.slogan.trim() && "Slogan: " + brief.slogan.trim(), logo && "Logo: vorhanden, Datei folgt"].filter(Boolean);
 const punkte = l => l.map(t => "• " + t).join("\n") || "• noch offen";
 function briefText() {
   const s = finde(STILE, z.st), eigen = rezept(z) !== rezept(ausStil(z.st));
@@ -380,7 +385,7 @@ Ziel
 ${brief.ziel || "noch offen"}
 
 Wunschtermin
-${brief.termin || "noch offen"}
+${brief.termin || "noch offen"}${auftritt().length ? "\n\nAuftritt\n" + punkte(auftritt()) : ""}
 
 Seiten
 ${punkte(brief.seiten)}
@@ -400,7 +405,7 @@ Ziel
 ${brief.ziel || "noch offen"}
 
 Wunschtermin
-${brief.termin || "noch offen"}
+${brief.termin || "noch offen"}${auftritt().length ? "\n\nAuftritt\n" + punkte(auftritt()) : ""}
 
 Seiten
 ${punkte(brief.seiten)}
@@ -424,19 +429,98 @@ function zeichneBriefing() {
   $$("[data-seite]").forEach(b => b.setAttribute("aria-pressed", brief.seiten.includes(b.dataset.seite)));
   $$("[data-funktion]").forEach(b => b.setAttribute("aria-pressed", brief.funktionen.includes(b.dataset.funktion)));
 }
-function aendereBrief(teil) { brief = pruefeBrief({...brief, ...teil}); merke("handbuch-briefing", brief); zeichneBriefing(); /*#werkstatt*/if (form === "KI-Prompt") zeichneCode();/*#ende*/ }
-const EINGABEN = {name: "#b-name", ziel: "#b-ziel", termin: "#b-termin", ...(KUNDE && {wer: "#b-wer", mail: "#b-mail2", tel: "#b-tel"})};
-const fuelle = () => { for (const k in EINGABEN) $(EINGABEN[k]).value = brief[k]; };
-for (const k in EINGABEN) $(EINGABEN[k]).addEventListener("input", e => { e.target.removeAttribute("aria-invalid"); aendereBrief({[k]: e.target.value}); });
+function aendereBrief(teil) { brief = pruefeBrief({...brief, ...teil}); merke("handbuch-briefing", brief); if (["name", "slogan", "branche", "wirkung", "zweck", "logofarbe"].some(k => k in teil)) zeichneInhalt(); zeichneBriefing(); /*#werkstatt*/if (form === "KI-Prompt") zeichneCode();/*#ende*/ }
+const EINGABEN = {name: "#b-name", slogan: "#s-slogan", ziel: "#b-ziel", termin: "#b-termin", ...(KUNDE && {wer: "#b-wer", mail: "#b-mail2", tel: "#b-tel"})};
+const fuelle = () => { for (const k in EINGABEN) $(EINGABEN[k]).value = brief[k]; $("#s-name").value = brief.name; };
+for (const k in EINGABEN) $(EINGABEN[k]).addEventListener("input", e => { e.target.removeAttribute("aria-invalid"); aendereBrief({[k]: e.target.value}); if (k === "name") $("#s-name").value = brief.name; });
 $("#bform").addEventListener("click", e => {
   const s = e.target.closest("[data-seite]"), f = e.target.closest("[data-funktion]");
   if (s) aendereBrief({seiten: wechsle(brief.seiten, s.dataset.seite)});
   if (f) aendereBrief({funktionen: wechsle(brief.funktionen, f.dataset.funktion)});
 });
 $("#bform").addEventListener("submit", e => e.preventDefault());
-$("#b-leeren").addEventListener("click", () => { aendereBrief(leer()); fuelle(); });
+$("#b-leeren").addEventListener("click", () => { aendereBrief({...leer(), branche: brief.branche, wirkung: brief.wirkung, zweck: brief.zweck, slogan: brief.slogan, logofarbe: brief.logofarbe}); fuelle(); });
 $("#b-laden").addEventListener("click", () => ladeText($("#btext").textContent, "briefing.txt"));
 fuelle();
+
+/* ============================================================ SCHNELLSTART */
+var logo = (l => l && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(l.url) && /^[0-9a-f]{6}$/.test(l.ton) ? {url: l.url, ton: l.ton, farbe: /^[0-9a-f]{6}$/.test(l.farbe) ? l.farbe : null} : null)(holeJSON("handbuch-logo"));
+const knoepfe = (ort, liste) => $(ort).innerHTML = liste.map(e => `<button type="button" data-wert="${e.id}">${e.name}</button>`).join("");
+knoepfe("#s-branche", BRANCHEN); knoepfe("#s-wirkung", WIRKUNGEN); knoepfe("#s-zweck", ZIELE);
+/* Stil-Rangliste: die Wirkung zählt mehr als die Branche. Ohne Angaben drei deutlich verschiedene Stile. */
+function vorschlaege() {
+  const punkteFuer = (liste, id, gewicht) => { const n = liste ? liste.indexOf(id) : -1; return n < 0 ? 0 : gewicht - n; };
+  const b = finde(BRANCHEN, brief.branche), w = finde(WIRKUNGEN, brief.wirkung), ziel = finde(ZIELE, brief.zweck);
+  const rang = b || w ? STILE.map(s => [s.id, punkteFuer(b?.stile, s.id, 5) + punkteFuer(w?.stile, s.id, 7)]).sort((x, y) => y[1] - x[1]).map(x => x[0]) : ["swiss", "organisch", "kino"];
+  return rang.slice(0, 3).map((id, n) => { const s = ausStil(id); if (ziel?.raster[n]) s.gr = ziel.raster[n]; return mitLogofarbe(s); });
+}
+$("#entwuerfe").innerHTML = [1, 2, 3].map(n => `<article><button type="button" class="probe" data-entwurf="${n - 1}"><div></div></button><h3></h3></article>`).join("");
+const entwuerfe = $$("[data-entwurf]").map(b => { b.firstElementChild.inert = true; probenmass.observe(b); return {b, v: schatten(b.firstElementChild)}; });
+let probenuhr;
+function zeichneInhalt() {
+  INHALT = {name: brief.name.trim(), slogan: brief.slogan.trim(), branche: brief.branche, logo};
+  for (const k of ["branche", "wirkung", "zweck"]) $$(`#s-${k} button`).forEach(b => b.setAttribute("aria-pressed", b.dataset.wert === brief[k]));
+  $("#s-slogan").placeholder = finde(BRANCHEN, brief.branche)?.slogan || "Ein kurzer Satz";
+  $("#s-logobild").hidden = $("#s-logoweg").hidden = !logo; $("#s-logotext").textContent = logo ? "Anderes Logo" : "Logo auswählen";
+  $("#s-logobild").innerHTML = logo ? `<img src="${logo.url}" alt="Dein Logo">` : "";
+  $("#s-farbzeile").hidden = !logo?.farbe; $("#s-logofarbe").checked = brief.logofarbe;
+  vorschlaege().forEach((s, n) => {
+    const {b, v} = entwuerfe[n], name = finde(STILE, s.st).name;
+    v.css.textContent = baueCSS(s); v.inhalt.innerHTML = baueSeite(s); b.setAttribute("aria-label", `Entwurf ${name} übernehmen`); b.parentElement.lastElementChild.textContent = name;
+  });
+  clearTimeout(probenuhr); probenuhr = setTimeout(() => proben.forEach(f => f()), 250);
+  zeichne();
+}
+$("#start").addEventListener("click", e => {
+  const w = e.target.closest("[data-wert]"), en = e.target.closest("[data-entwurf]");
+  if (en) { setze(vorschlaege()[en.dataset.entwurf]); merkeWahl(); zumStudio("Entwurf übernommen, jetzt kannst du ihn anpassen"); }
+  if (!w) return;
+  const k = w.parentElement.id.slice(2), wert = brief[k] === w.dataset.wert ? "" : w.dataset.wert, teil = {[k]: wert};
+  if (k === "zweck") { /* Der Zweck bringt passende Seiten und Funktionen mit und nimmt die des vorigen wieder heraus. */
+    const alt = finde(ZIELE, brief.zweck), neu = finde(ZIELE, wert);
+    for (const f of ["seiten", "funktionen"]) teil[f] = [...brief[f].filter(x => !alt?.[f].includes(x) || x === "kontakt"), ...(neu?.[f] || [])];
+  }
+  aendereBrief(teil);
+});
+$("#s-name").addEventListener("input", e => { aendereBrief({name: e.target.value}); $("#b-name").value = brief.name; });
+/* Führt den Wechsel aus und zieht die Akzentfarbe des Studios mit, solange sie nicht von Hand gewählt ist. */
+function mitFarbwechsel(tu) {
+  const folgte = z.a === mitLogofarbe(z).a || z.a === ausStil(z.st).a; tu();
+  if (folgte) setze(mitLogofarbe({...z, a: ausStil(z.st).a}));
+}
+$("#s-logofarbe").addEventListener("change", e => mitFarbwechsel(() => aendereBrief({logofarbe: e.target.checked})));
+const setzeLogo = l => mitFarbwechsel(() => { logo = l; merke("handbuch-logo", l); zeichneInhalt(); });
+$("#s-logoweg").addEventListener("click", () => { setzeLogo(null); $("#s-logo").focus(); });
+$("#s-logo").addEventListener("change", async e => {
+  const d = e.target.files[0]; e.target.value = ""; if (!d) return;
+  if (!/^image\/(png|jpeg|webp|svg\+xml)$/.test(d.type)) return melde("Bitte ein Bild als PNG, JPG, WebP oder SVG wählen");
+  if (d.size > 8e6) return melde("Das Bild ist größer als 8 MB");
+  const url = URL.createObjectURL(d);
+  try { const b = new Image(); b.src = url; await b.decode(); setzeLogo(liesLogo(b)); melde("Logo eingesetzt"); }
+  catch { melde("Dieses Bild lässt sich nicht lesen"); }
+  finally { URL.revokeObjectURL(url); }
+});
+/* Logo neu zeichnen: kleiner, ohne leeren Rand und garantiert ein reines Bild ohne Skripte */
+function liesLogo(b) {
+  const w = b.naturalWidth || 400, h = b.naturalHeight || 200, m = Math.min(1, 600 / Math.max(w, h)) * (w < 200 && h < 200 ? 2 : 1);
+  const c = document.createElement("canvas"), x = c.getContext("2d", {willReadFrequently: true}); c.width = Math.max(1, Math.round(w * m)); c.height = Math.max(1, Math.round(h * m));
+  x.drawImage(b, 0, 0, c.width, c.height);
+  const p = x.getImageData(0, 0, c.width, c.height).data, faecher = Array.from({length: 18}, () => [0, 0, 0, 0]), alle = [0, 0, 0, 0];
+  let l = c.width, r = -1, o = c.height, u = -1;
+  for (let i = 0; i < p.length; i += 4) {
+    if (p[i + 3] < 40) continue;
+    const n = i / 4, px = n % c.width, py = (n - px) / c.width, [R, G, B] = [p[i], p[i + 1], p[i + 2]], max = Math.max(R, G, B), min = Math.min(R, G, B), d = max - min;
+    l = Math.min(l, px); r = Math.max(r, px); o = Math.min(o, py); u = Math.max(u, py);
+    [R, G, B, 1].forEach((v, k) => alle[k] += v);
+    if (d < 45 || d / max < .3) continue;
+    const ton = (max === R ? ((G - B) / d + 6) % 6 : max === G ? (B - R) / d + 2 : (R - G) / d + 4) / 6;
+    [R, G, B, 1].forEach((v, k) => faecher[Math.min(17, Math.floor(ton * 18))][k] += v);
+  }
+  if (r < 0) throw new Error("leer");
+  const hex = f => [0, 1, 2].map(k => Math.round(f[k] / f[3]).toString(16).padStart(2, "0")).join(""), bester = faecher.sort((a, b) => b[3] - a[3])[0];
+  const z2 = document.createElement("canvas"); z2.width = r - l + 1; z2.height = u - o + 1; z2.getContext("2d").drawImage(c, -l, -o);
+  return {url: z2.toDataURL("image/png"), ton: hex(alle), farbe: bester[3] > alle[3] * .03 ? hex(bester) : null};
+}
 
 /* ---------- Anfrage senden (Kundenfassung) ---------- */
 if (KUNDE) {
@@ -475,14 +559,16 @@ if (KUNDE) {
 }
 
 /* ============================================================ RAHMEN DER SEITE */
+if (KUNDE) { const r = [["Impressum", ANBIETER.impressum], ["Datenschutz", ANBIETER.datenschutz]].filter(x => x[1]); r.forEach(([t, u], n) => { const l = document.createElement("a"); l.href = u; l.textContent = t; $("#recht").append(n ? ", " : "", l); }); $("#recht").hidden = !r.length; }
 $("#anbieter").textContent = KUNDE ? "Web-Baukasten" : "Werkstatt, nur für dich";
 /*#werkstatt*/
 /* Schnittstelle für js/angebot.js */
 var WERKSTATT = {
   schatten, melde, kopiere, posten, z: () => z, brief: () => brief,
   oeffne(entwurf, q) {
+    logo = null; merke("handbuch-logo", null); /* ein eigenes Testlogo gehört nicht in einen Kundenentwurf */
     setze(entwurf); merkeWahl();
-    aendereBrief({name: q.projekt, ziel: q.ziel, termin: q.termin, ...(q.seiten && {seiten: q.seiten}), ...(q.funktionen && {funktionen: FUNKTIONEN.filter(f => q.funktionen.includes(f.name)).map(f => f.id)})}); fuelle();
+    aendereBrief({name: q.projekt, slogan: q.slogan, branche: BRANCHEN.find(b => b.name === q.branche)?.id, ziel: q.ziel, termin: q.termin, ...(q.seiten && {seiten: q.seiten}), ...(q.funktionen && {funktionen: FUNKTIONEN.filter(f => q.funktionen.includes(f.name)).map(f => f.id)})}); fuelle();
   }
 };
 /*#ende*/
@@ -519,5 +605,5 @@ function oeffneAnker() {
 }
 addEventListener("hashchange", oeffneAnker);
 $$("#breiten button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.b === breite));
-zeichneSchriften(); zeichneRaster(); zeichne(); passeAn(); oeffneAnker();
+zeichneSchriften(); zeichneRaster(); zeichneInhalt(); passeAn(); oeffneAnker();
 }

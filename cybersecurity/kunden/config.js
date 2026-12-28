@@ -2,6 +2,7 @@
 const ANBIETER = {
   name: "",         // z. B. "Studio Muster"
   webseite: "",     // z. B. "https://example.com"
+  impressum: "",    // Link zu deinem Impressum
   datenschutz: "",  // Link zu deiner Datenschutzerklärung
   adresse: "",      // für das Angebot, Zeilen mit \n trennen: "Musterweg 1\n12345 Musterstadt"
 

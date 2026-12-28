@@ -16,15 +16,15 @@ const vorschau = W.schatten($("#a-vorschau")); $("#a-vorschau").inert = true;
 function lies(text) {
   const zeilen = text.replace(/\r/g, "").split("\n").map(z => z.replace(/^[>\s]+/, "").trimEnd()), teile = {}; let k = "";
   for (const z of zeilen) {
-    if (/^(Kontakt|Ziel|Wunschtermin|Seiten|Funktionen|Baukasten|Entwurf|Vorgang)$/.test(z) && !(z in teile)) teile[k = z] = [];
+    if (/^(Kontakt|Ziel|Wunschtermin|Auftritt|Seiten|Funktionen|Baukasten|Entwurf|Vorgang)$/.test(z) && !(z in teile)) teile[k = z] = [];
     else if (z.startsWith("Anfrage: ") && !teile.projekt) teile.projekt = z.slice(9);
     else if (k) teile[k].push(z);
   }
   const punkte = n => (teile[n] || []).filter(z => z.startsWith("• ")).map(z => z.slice(2));
   const block = n => { const t = (teile[n] || []).join("\n").trim(); return t === "noch offen" ? "" : t; };
-  const kontakt = Object.fromEntries(punkte("Kontakt").map(z => { const i = z.indexOf(": "); return [z.slice(0, i), z.slice(i + 2)]; }));
+  const paare = n => Object.fromEntries(punkte(n).map(z => { const i = z.indexOf(": "); return [z.slice(0, i), z.slice(i + 2)]; })), kontakt = paare("Kontakt"), auf = paare("Auftritt");
   return {code: text.match(/(?:entwurf|rezept)-[\w.-]+/)?.[0], projekt: teile.projekt === "Projekt ohne Namen" ? "" : teile.projekt || "", kunde: kontakt.Name || "", mail: kontakt["E-Mail"] || "",
-    vorgang: block("Vorgang").split("\n")[0], ziel: block("Ziel"), termin: block("Wunschtermin"), seiten: "Seiten" in teile ? punkte("Seiten") : null, funktionen: "Funktionen" in teile ? punkte("Funktionen") : null};
+    slogan: auf.Slogan || "", branche: auf.Branche || "", vorgang: block("Vorgang").split("\n")[0], ziel: block("Ziel"), termin: block("Wunschtermin"), seiten: "Seiten" in teile ? punkte("Seiten") : null, funktionen: "Funktionen" in teile ? punkte("Funktionen") : null};
 }
 $("#a-lesen").addEventListener("click", () => {
   const q = lies($("#a-quelle").value), r = q.code && ausRezept(q.code);

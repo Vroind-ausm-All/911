@@ -11,12 +11,12 @@
 <link rel="stylesheet" href="css/handbuch.css">
 </head>
 <body>
-<a class="sprung" href="#studio">Direkt zum Studio</a>
+<a class="sprung" href="#start">Direkt zum Schnellstart</a>
 
 <header class="leiste">
   <a class="marke" href="#anfang"><i></i><!--#werkstatt--><span id="markenname">Web-Handbuch</span><!--#ende--><!--#kunde<span id="markenname">Web-Baukasten</span>#ende--></a>
   <nav aria-label="Kapitel">
-    <a href="#studio">Studio</a><a href="#stile">Stile</a><a href="#schriften">Schriften</a><a href="#raster">Raster</a><a href="#effekte">Effekte</a><a href="#sicherheit">Sicherheit</a><!--#werkstatt--><a href="#briefing">Briefing</a><a href="#angebot">Angebot</a><!--#ende--><!--#kunde<a href="#briefing">Anfrage</a>#ende-->
+    <a href="#start">Start</a><a href="#studio">Studio</a><a href="#stile">Stile</a><a href="#schriften">Schriften</a><a href="#raster">Raster</a><a href="#effekte">Effekte</a><a href="#sicherheit">Sicherheit</a><!--#werkstatt--><a href="#briefing">Briefing</a><a href="#angebot">Angebot</a><!--#ende--><!--#kunde<a href="#briefing">Anfrage</a>#ende-->
   </nav>
   <button id="thema" type="button" class="rund" aria-label="Helles oder dunkles Farbschema"><svg viewBox="0 0 20 20" width="18" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
 </header>
@@ -24,7 +24,25 @@
 <main id="anfang">
 <section class="auftakt innen">
   <!--#werkstatt--><h1 class="tief" data-t="Gestalten. Prüfen. Mitnehmen."><span>Gestalten. Prüfen. Mitnehmen.</span></h1><!--#ende--><!--#kunde<h1 class="tief" data-t="Aussuchen. Ansehen. Anfragen."><span>Aussuchen. Ansehen. Anfragen.</span></h1>#ende-->
-  <!--#werkstatt--><p>Ein Handbuch für Webseiten, das man bedienen kann. Stelle Stil, Schrift, Raster und Effekte zusammen, sieh das Ergebnis sofort und nimm es als fertigen Code oder als Briefing mit.</p><!--#ende--><!--#kunde<p>Klick dir aus Stilen, Schriften, Rastern und Effekten deinen Baukasten zusammen. Du siehst das Ergebnis sofort, gebaut wird es danach für dich.</p>#ende-->
+  <!--#werkstatt--><p>Ein Handbuch für Webseiten, das man bedienen kann. Stelle Stil, Schrift, Raster und Effekte zusammen, sieh das Ergebnis sofort und nimm es als fertigen Code oder als Briefing mit.</p><!--#ende--><!--#kunde<p>Drei Fragen, drei Entwürfe. Such dir einen aus, passe ihn an und hol dir dafür ein Angebot.</p>#ende-->
+</section>
+
+<!-- ================= SCHNELLSTART ================= -->
+<section id="start" class="innen start" aria-label="Schnellstart">
+  <div class="fragen">
+    <fieldset><legend>Was machst du?</legend><div class="marken" id="s-branche"></div></fieldset>
+    <fieldset><legend>Wie soll es wirken?</legend><div class="marken" id="s-wirkung"></div></fieldset>
+    <fieldset><legend>Was soll die Seite bringen?</legend><div class="marken" id="s-zweck"></div></fieldset>
+    <fieldset class="auftritt"><legend>Dein Auftritt</legend>
+      <label>Name<input type="text" id="s-name" maxlength="80" autocomplete="organization" placeholder="Bäckerei Lorem"></label>
+      <label>Slogan<input type="text" id="s-slogan" maxlength="60" autocomplete="off" placeholder="Ein kurzer Satz"></label>
+      <div class="logozeile"><label class="knopf leer" for="s-logo" id="s-logotext">Logo auswählen</label><input type="file" id="s-logo" class="unsichtbar" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+        <span id="s-logobild" hidden></span><button type="button" class="rund" id="s-logoweg" aria-label="Logo entfernen" hidden><svg viewBox="0 0 10 10" width="12" aria-hidden="true"><path d="M1 1l8 8M9 1 1 9" stroke="currentColor" stroke-width="1.6"/></svg></button></div>
+      <label class="haken" id="s-farbzeile" hidden><input type="checkbox" id="s-logofarbe"> Farbe aus dem Logo verwenden</label>
+    </fieldset>
+  </div>
+  <div id="entwuerfe" class="entwuerfe"></div>
+  <p class="klein">Titel und Menüs sind Beispiele für deine Branche. Dein Logo bleibt in diesem Browser und wird nicht hochgeladen.</p>
 </section>
 
 <!-- ================= STUDIO ================= -->
@@ -226,7 +244,7 @@
 </section><!--#ende-->
 </main>
 
-<footer class="innen schluss"><p id="anbieter"></p><p>Schriften unter der <a href="fonts/LIZENZEN.txt">SIL Open Font License</a>. Kein Tracking, keine Cookies, keine fremden Server.</p></footer>
+<footer class="innen schluss"><p id="anbieter"></p><p>Schriften unter der <a href="fonts/LIZENZEN.txt">SIL Open Font License</a>. Kein Tracking, keine Cookies, keine fremden Server.</p><p id="recht" hidden></p></footer>
 
 <aside id="bau" class="bau" aria-label="Dein Baukasten">
   <div id="bau-inhalt" class="bau-inhalt" hidden><div class="innen bau-netz"><div id="bau-liste" class="bau-liste"></div><div class="bau-bild" id="bau-bild"><div id="bau-vorschau"></div></div></div></div>

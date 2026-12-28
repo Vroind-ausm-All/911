@@ -25,6 +25,7 @@ Echte Notfälle: 112 (EU) / 911 (US).
 | | Werkstatt (`index.html`) | Kundenfassung (`kunden/`) |
 | --- | --- | --- |
 | Für wen | nur für dich | für Kundinnen und Kunden |
+| Schnellstart mit eigenem Namen, Slogan und Logo | ja | ja |
 | Studio, Stile, Schriften, Raster, Effekte | ja | ja |
 | Effekte anklicken und im Baukasten sammeln | ja | ja |
 | Code, ZIP, KI-Prompt, Tokens | ja | nicht enthalten |
@@ -35,7 +36,7 @@ Echte Notfälle: 112 (EU) / 911 (US).
 1. `node cybersecurity/bauen.mjs` ausführen. Das legt `kunden/empfaenger.php` an, falls sie fehlt.
 2. In `kunden/empfaenger.php` deine Adresse und eine Absenderadresse deiner Domain eintragen.
    Die Datei steht in `.gitignore`, damit die Adresse nicht im Repository landet.
-3. In `kunden/config.js` Name, Anschrift, Datenschutz-Link und Preise eintragen.
+3. In `kunden/config.js` Name, Anschrift, Links zu Impressum und Datenschutz sowie Preise eintragen.
 4. **Nur den Ordner `kunden/` hochladen**, auf Webspace mit PHP 8.1 oder neuer.
 5. `https://deine-domain/kunden/anfrage.php` im Browser öffnen. Steht dort `"bereit":true`,
    eine Testanfrage schicken und prüfen, ob die Mail ankommt (auch im Spamordner).
@@ -46,7 +47,8 @@ Ohne PHP: in `kunden/config.js` `versand: ""` setzen und `mail` ausfüllen. Die 
 dann im Mailprogramm. Dieser Weg springt auch ein, wenn der direkte Versand einmal ausfällt.
 
 ### Von der Anfrage zum Angebot
-1. Kundinnen und Kunden stellen ihren Baukasten zusammen und klicken auf „Angebot anfordern“.
+1. Kundinnen und Kunden beantworten drei Fragen, wählen einen von drei Entwürfen, passen ihn an
+   und klicken auf „Angebot anfordern“. Ein Logo bleibt im Browser, die Datei kommt separat.
 2. Du bekommst eine Mail mit Kontakt, Wünschen und Entwurfslink. „Antworten“ geht direkt an sie.
 3. Die ganze Mail in der Werkstatt unter **Angebot** einfügen. Der Entwurf öffnet sich im Studio,
    Positionen und Preise stehen im Angebot. Offene Preise ergänzen.
@@ -65,7 +67,7 @@ jeder Änderung neu gebaut (Node, keine Dependencies):
 
 | Datei | Inhalt |
 | --- | --- |
-| `js/daten.js` | Schriften, Raster, Effekte, Stile. Ein neuer Eintrag erscheint überall automatisch. |
+| `js/daten.js` | Schriften, Raster, Effekte, Stile, Branchen und Beispieltexte für den Schnellstart. Ein neuer Eintrag erscheint überall automatisch. |
 | `js/bau.js` | Erzeugt CSS, HTML und Prompt, für Vorschau und Export gemeinsam |
 | `js/sicherheit.js` | 18 Fehlerklassen, Prüfliste, Prompt-Bausteine |
 | `js/studio.js`, `css/handbuch.css` | Oberfläche |

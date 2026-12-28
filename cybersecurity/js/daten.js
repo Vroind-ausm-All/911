@@ -165,3 +165,30 @@ const FUNKTIONEN = [
   {id:"kommentar", name:"Kommentare",      f:["f-03","f-04","f-14"]}
 ];
 const IMMER = ["f-10","f-11","f-12","f-13"]; /* gilt für jede Seite */
+
+/* ---------- Schnellstart ----------
+   stile: passende Stile, der beste zuerst. Die Beispieltexte ersetzen Lorem ipsum nur in Titeln und Menüs. */
+const BRANCHEN = [
+  {id:"gastro",   name:"Gastronomie",        stile:["kino","organisch","plakat","editorial"], slogan:"Gutes Essen, guter Abend", menue:["Speisekarte","Reservieren","Anfahrt"], knopf:["Tisch reservieren","Speisekarte"], h2:"Aus unserer Küche", karten:["Mittagstisch","Abendkarte","Getränke","Feiern","Team","Gutscheine"]},
+  {id:"handwerk", name:"Handwerk",           stile:["swiss","plakat","brutal","bento"], slogan:"Saubere Arbeit, fester Termin", menue:["Leistungen","Projekte","Kontakt"], knopf:["Termin anfragen","Leistungen"], h2:"Das machen wir", karten:["Neubau","Sanierung","Reparatur","Beratung","Notdienst","Ausbildung"]},
+  {id:"praxis",   name:"Praxis, Gesundheit", stile:["organisch","glas","swiss","bento"], slogan:"Zeit für deine Gesundheit", menue:["Behandlungen","Team","Termin"], knopf:["Termin buchen","Behandlungen"], h2:"Behandlungen", karten:["Erstgespräch","Vorsorge","Therapie","Kurse","Team","Anfahrt"]},
+  {id:"laden",    name:"Laden, Handel",      stile:["pop","bento","organisch","editorial"], slogan:"Dinge, die lange bleiben", menue:["Sortiment","Neu","Besuch"], knopf:["Zum Sortiment","Öffnungszeiten"], h2:"Neu im Laden", karten:["Neuheiten","Klassiker","Geschenke","Werkstatt","Marken","Angebote"]},
+  {id:"beratung", name:"Beratung, Kanzlei",  stile:["editorial","swiss","glas","bento"], slogan:"Klare Antworten auf schwierige Fragen", menue:["Themen","Ablauf","Kontakt"], knopf:["Gespräch vereinbaren","Themen"], h2:"Womit wir helfen", karten:["Gründung","Verträge","Steuern","Nachfolge","Streitfall","Ablauf"]},
+  {id:"kreativ",  name:"Kunst, Kreatives",   stile:["brutal","editorial","kino","pop"], slogan:"Arbeiten, die man wiedererkennt", menue:["Arbeiten","Über mich","Kontakt"], knopf:["Arbeiten ansehen","Kontakt"], h2:"Ausgewählte Arbeiten", karten:["Fotografie","Grafik","Raum","Film","Buch","Ausstellung"]},
+  {id:"technik",  name:"Software, Technik",  stile:["bento","terminal","glas","swiss"], slogan:"Weniger klicken, mehr schaffen", menue:["Funktionen","Preise","Hilfe"], knopf:["Kostenlos testen","Funktionen"], h2:"Funktionen", karten:["Übersicht","Automatik","Berichte","Schnittstellen","Sicherheit","Hilfe"]},
+  {id:"verein",   name:"Verein, Bildung",    stile:["pop","swiss","organisch","bento"], slogan:"Gemeinsam geht mehr", menue:["Programm","Mitmachen","Kontakt"], knopf:["Mitmachen","Programm"], h2:"Programm", karten:["Kurse","Termine","Gruppen","Räume","Spenden","Mitglied werden"]}
+];
+const WIRKUNGEN = [
+  {id:"klar",      name:"Klar und sachlich",    stile:["swiss","bento","editorial"]},
+  {id:"edel",      name:"Edel und ruhig",       stile:["editorial","kino","organisch"]},
+  {id:"nah",       name:"Warm und nahbar",      stile:["organisch","pop","glas"]},
+  {id:"mutig",     name:"Mutig und laut",       stile:["plakat","brutal","pop"]},
+  {id:"modern",    name:"Modern und technisch", stile:["glas","terminal","bento"]}
+];
+/* raster: je Entwurf ein passendes Raster, leer heißt: das des Stils */
+const ZIELE = [
+  {id:"anfragen",  name:"Anfragen bekommen",  raster:[], funktionen:["kontakt"], seiten:["Leistungen"]},
+  {id:"termine",   name:"Termine annehmen",   raster:[], funktionen:["buchung"], seiten:["Leistungen"]},
+  {id:"verkaufen", name:"Online verkaufen",   raster:["auto","spalten","bento"], funktionen:["shop"], seiten:["Preise"]},
+  {id:"zeigen",    name:"Meine Arbeit zeigen", raster:["mauer","asym","magazin"], funktionen:[], seiten:["Referenzen"]}
+];

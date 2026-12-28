@@ -117,7 +117,7 @@ const HERO = {
 .hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,var(--papier) 12%,color-mix(in srgb,var(--papier) 72%,transparent) 55%,transparent)}
 @container (max-width:540px){.hero{min-height:36rem}}`,
   plakat:`.hero{padding-block:calc(var(--raum)*2.5)}
-.hero h1{font-size:clamp(calc(var(--h1)*.62),17.5cqi,calc(var(--h1)*2.1));max-width:none}
+.hero h1{font-size:calc(clamp(calc(var(--h1)*.62),17.5cqi,calc(var(--h1)*2.1))*var(--mass,1));max-width:none}
 .hero-text{display:grid;gap:var(--raum)}
 .hero .bild{display:none}`
 };
@@ -144,7 +144,7 @@ function baueCSS(z, {fonts = false} = {}) {
 .seite,.seite *,.seite ::before{box-sizing:border-box}
 .seite{position:relative;container-type:inline-size;overflow-x:clip;background:var(--papier);color:var(--tinte);font:400 var(--basis)/1.6 var(--text)}
 h1,h2,h3{font-family:var(--kopf);font-weight:var(--staerke);letter-spacing:${eng}em;line-height:1.04;margin:0;text-wrap:balance${z.up ? ";text-transform:uppercase" : ""}}
-h1{font-size:clamp(calc(var(--h1)*.42),${(h1 / 11.4).toFixed(2)}cqi,var(--h1));line-height:.98;max-width:12em}
+h1{font-size:calc(clamp(calc(var(--h1)*.42),${(h1 / 11.4).toFixed(2)}cqi,var(--h1))*var(--mass,1));overflow-wrap:break-word;line-height:.98;max-width:12em}
 h2{font-size:clamp(calc(var(--h2)*.66),${(z.b * z.q ** 3 * breit / 10).toFixed(2)}cqi,var(--h2))}
 h3{font-size:var(--h3);line-height:1.15}
 p{margin:0;text-wrap:pretty}
@@ -153,8 +153,11 @@ a{color:inherit}
 
 /* Bausteine */
 .kopf{display:flex;align-items:center;gap:var(--raum);padding:calc(var(--raum)*.75) calc(var(--raum)*2)${z.bw ? ";border-bottom:var(--rahmen) solid var(--tinte)" : ""}}
-.kopf .marke{font-family:var(--kopf);font-weight:var(--staerke);font-size:var(--h3);text-decoration:none;margin-right:auto}
+.kopf .marke{font-family:var(--kopf);font-weight:var(--staerke);font-size:var(--h3);line-height:1.1;text-decoration:none;margin-right:auto;min-width:0;overflow-wrap:break-word}
 .kopf nav{display:flex;gap:var(--raum)}
+.logo{display:block;height:calc(var(--h3)*1.8);width:auto;max-width:min(15rem,60cqi);object-fit:contain}
+.logo.platte{padding:.35rem .6rem;background:#fff;border-radius:min(var(--radius),.5rem)}
+.logo.platte.dunkel{background:#111}
 .kopf nav a{text-decoration:none;padding:.3em 0}
 .knopf{display:inline-block;padding:.8em 1.4em;background:var(--akzent);color:var(--auf-akzent);font-weight:600;text-decoration:none;border:max(var(--rahmen),1px) solid ${z.bw ? "var(--tinte)" : "var(--akzent)"};border-radius:min(var(--radius),2em)}
 .knopf.still{background:transparent;color:inherit;border-color:currentColor}
@@ -213,24 +216,35 @@ const karte = (k, n) => `      <article class="karte">
         <div class="karte-text"><h3>${k[0]}</h3><p>${k[1]}</p><a class="verweis" href="#">Mehr lesen</a></div>
       </article>`;
 const BAND = `<div class="band"><div>${`<span>Lorem ipsum</span><span>Dolor sit amet</span><span>Consetetur</span><span>Sadipscing elitr</span>`.repeat(6)}</div></div>`;
-const baueSeite = z => `<div class="seite">
+/* Eigene Inhalte: {name, slogan, branche, logo}. Alles Fehlende bleibt Lorem ipsum.
+   Name und Slogan sind freie Eingaben und laufen immer durch esc(). */
+var INHALT = {};
+function baueSeite(z, m = INHALT) {
+  const b = finde(BRANCHEN, m.branche), titel = esc(m.slogan || b?.slogan || "Lorem ipsum dolor sit"), roh = m.slogan || b?.slogan || "";
+  const menue = b?.menue || ["Ipsum", "Dolor", "Sit amet"], knopf = b?.knopf || ["Lorem ipsum", "Dolor sit"];
+  /* Lange Wörter und lange Sätze bekommen eine kleinere Schrift, damit nichts übersteht. */
+  const wort = Math.max(1, ...roh.split(/[\s-]+/).map(w => w.length)), platz = (z.he === "plakat" ? 8 : 11) * (z.up ? .9 : 1);
+  const mass = roh ? Math.min(1, platz / wort) * (roh.length > 44 ? .72 : roh.length > 26 ? .86 : 1) : 1;
+  const matt = m.logo && kontrast(m.logo.ton, z.p) < 2.2 ? " platte" + (hell(m.logo.ton) > .4 ? " dunkel" : "") : "";
+  const marke = m.logo ? `<img class="logo${matt}" src="${m.logo.url}" alt="${esc(m.name || "Logo")}">` : esc(m.name || "Lorem");
+  return `<div class="seite"${mass < 1 ? ` style="--mass:${mass.toFixed(2)}"` : ""}>
   <header class="kopf">
-    <a class="marke" href="#">Lorem</a>
-    <nav aria-label="Hauptmenü"><a href="#">Ipsum</a><a href="#">Dolor</a><a href="#">Sit amet</a></nav>
+    <a class="marke" href="#">${marke}</a>
+    <nav aria-label="Hauptmenü">${menue.map(t => `<a href="#">${t}</a>`).join("")}</nav>
   </header>
   <main>
   <section class="hero">
     <div class="hero-text">
-      <h1 data-text="Lorem ipsum dolor sit"><span>Lorem ipsum dolor sit</span></h1>
+      <h1 data-text="${titel}"><span>${titel}</span></h1>
       <p class="vorspann">Consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat.</p>
-      <p class="knoepfe"><a class="knopf" href="#">Lorem ipsum</a><a class="knopf still" href="#">Dolor sit</a></p>
+      <p class="knoepfe"><a class="knopf" href="#">${knopf[0]}</a><a class="knopf still" href="#">${knopf[1]}</a></p>
     </div>
     ${bild(0)}
   </section>
 ${z.fx.includes("laufband") ? "  " + BAND.replace('class="band"', 'class="band" aria-hidden="true"') + "\n" : ""}  <section class="inhalt">
-    <h2><span>Sed diam nonumy</span></h2>
+    <h2><span>${b?.h2 || "Sed diam nonumy"}</span></h2>
     <div class="raster">
-${KARTEN.map(karte).join("\n")}
+${KARTEN.map((k, n) => karte([b?.karten[n] || k[0], k[1]], n)).join("\n")}
     </div>
   </section>
   <section class="zitat">
@@ -238,15 +252,16 @@ ${KARTEN.map(karte).join("\n")}
     <p>Stet Clita, Kasd Gubergren</p>
   </section>
   </main>
-  <footer class="fuss"><span>Lorem ipsum</span><span>Impressum, Datenschutz</span></footer>
+  <footer class="fuss"><span>${esc(m.name || "Lorem ipsum")}</span><span>Impressum, Datenschutz</span></footer>
 </div>`;
+}
 /*#werkstatt*/
 const baueHTML = z => `<!DOCTYPE html>
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lorem ipsum</title>
+<title>${esc(INHALT.name || "Lorem ipsum")}</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <link rel="stylesheet" href="style.css">
 </head>

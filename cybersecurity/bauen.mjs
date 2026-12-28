@@ -7,7 +7,7 @@
    Marken in den Quellen:
    #werkstatt … #ende   fällt in der Kundenfassung weg
    #kunde … #ende       steht nur in der Kundenfassung */
-import {readFileSync, writeFileSync, readdirSync, existsSync, copyFileSync} from "node:fs";
+import {readFileSync, writeFileSync, readdirSync, existsSync, copyFileSync, mkdirSync} from "node:fs";
 import vm from "node:vm";
 const ort = p => new URL(p, import.meta.url);
 const text = p => readFileSync(ort(p), "utf8");
@@ -34,10 +34,10 @@ function quelltext(p) {
 let html = text("index.html");
 if (kunde) html = ohneWerkstatt(html).replace(/<!--#kunde([\s\S]*?)#ende-->/g, "$1").replace(/<!--[\s\S]*?-->\n?/g, "").replace('<html lang="de">', '<html lang="de" class="kunde">');
 html = html
-  .replace(/<link rel="preload"[^>]*>\n/, "")
+  .replace(/<link rel="preload"[^>]*>\n/, ganz => art ? "" : ganz)
   .replace(/<link rel="stylesheet" href="([^"]+)">/, (_, p) => `<style>\n${quelltext(p)}\n</style>`)
   .replace(/<script src="([^"]+)"><\/script>/g, (ganz, p) => {
-    if (p === "kunden/config.js") return (!art ? '<script src="config.js"></script>' : `<script>\n${text(p)}</script>`) + `\n<script>window.DATEIEN=${JSON.stringify(schriften)}</script>`;
+    if (p === "kunden/config.js") return !art ? '<script src="config.js"></script>' : `<script>\n${text(p)}</script>\n<script>window.DATEIEN=${JSON.stringify(schriften)}</script>`;
     return `<script>\n${quelltext(p).replace(/<\/script/g, "<\\/script")}\n</script>`;
   });
 
@@ -48,6 +48,8 @@ if (kunde) {
 }
 /* Vorlage für die Empfängeradresse anlegen, eine ausgefüllte Datei bleibt unberührt. */
 if (!art && !existsSync(ort("kunden/empfaenger.php"))) copyFileSync(ort("kunden/empfaenger.beispiel.php"), ort("kunden/empfaenger.php"));
+/* Im Ordner liegen die Schriften einzeln, so lädt die Seite schneller und der Browser merkt sie sich. */
+if (!art) { mkdirSync(ort("kunden/fonts/"), {recursive: true}); for (const n of readdirSync(ort("fonts/"))) copyFileSync(ort("fonts/" + n), ort("kunden/fonts/" + n)); }
 const datei = ziel || ort("kunden/index.html");
 writeFileSync(datei, html);
 console.log(`${ziel || "kunden/index.html"}: ${(html.length / 1024).toFixed(0)} KB`);
