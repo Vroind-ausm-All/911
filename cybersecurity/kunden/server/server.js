@@ -1,15 +1,17 @@
-/* Server des Web-Baukastens für Cloudflare Workers. Keine fremden Bibliotheken.
+/* Server des Web-Baukastens. Keine fremden Bibliotheken, nur Web-Standards (Request, Response, Web Crypto).
+   Läuft deshalb unverändert auf Cloudflare Workers und über node.js auf jedem eigenen Server.
 
    GET  /api/status      sagt, was eingerichtet ist
    POST /api/anfrage     schickt eine Anfrage als E-Mail an dich
    POST /api/bestellen   legt die Zahlung bei Stripe an
    POST /api/abholen     prüft die Zahlung und baut dann das ZIP
+   POST /api/stripe      Meldung von Stripe über Zahlungen, für die Bestätigung an den Kunden
 
-   Die Seite selbst liefert Cloudflare aus dem Ordner seite/ aus. Es wird nichts gespeichert:
-   keine Anfragen, keine Entwürfe, keine IP-Adressen. */
+   Gespeichert wird nur eins: der Entwurf einer Bestellung, verschlüsselt und höchstens 31 Tage. Den Schlüssel
+   dazu kennen nur der Käufer und das Stripe-Konto. Anfragen und IP-Adressen werden nicht gespeichert. */
 import {baueWebseite, pruefeEntwurf} from "./generator.js";
 
-const MB = 1024 * 1024, GRENZE = 10 * MB, BILDER = 24, TAGE = 30;
+const MB = 1024 * 1024, GRENZE = 10 * MB, BILDER = 24, TAGE = 30, KENNUNG = /^cs_(live|test)_\w{10,200}$/;
 const KOPF = {
   "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer",
   "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'", "Cross-Origin-Resource-Policy": "same-origin",
@@ -29,15 +31,19 @@ function vomSelbenHaus(anfrage) {
   if (anfrage.headers.get("Origin") !== new URL(anfrage.url).origin || (woher && woher !== "same-origin") || anfrage.headers.get("X-Baukasten") !== "1")
     throw new Halt(403, "Diese Anfrage kommt nicht von der eigenen Seite.");
 }
-/* Liest höchstens GRENZE Bytes, auch wenn die angegebene Länge nicht stimmt. */
+/* Liest höchstens grenze Bytes, auch wenn die angegebene Länge nicht stimmt. */
+async function lies(anfrage, grenze) {
+  if (+anfrage.headers.get("Content-Length") > grenze) throw new Halt(413, "Die Anfrage ist zu groß.");
+  const teile = []; let laenge = 0;
+  for await (const stueck of anfrage.body || []) { laenge += stueck.byteLength; if (laenge > grenze) throw new Halt(413, "Die Anfrage ist zu groß."); teile.push(stueck); }
+  return new Blob(teile);
+}
 async function formular(anfrage) {
   const art = anfrage.headers.get("Content-Type") || "";
   if (!/^multipart\/form-data;/i.test(art)) throw new Halt(415, "Falsches Format");
-  if (+anfrage.headers.get("Content-Length") > GRENZE) throw new Halt(413, "Die Anfrage ist zu groß.");
-  const teile = []; let laenge = 0;
-  for await (const stueck of anfrage.body || []) { laenge += stueck.byteLength; if (laenge > GRENZE) throw new Halt(413, "Die Anfrage ist zu groß."); teile.push(stueck); }
+  const roh = await lies(anfrage, GRENZE);
   let f, felder;
-  try { f = await new Response(new Blob(teile), {headers: {"Content-Type": art}}).formData(); felder = JSON.parse(f.get("felder")); } catch { throw new Halt(400, "Die Anfrage ist unvollständig."); }
+  try { f = await new Response(roh, {headers: {"Content-Type": art}}).formData(); felder = JSON.parse(f.get("felder")); } catch { throw new Halt(400, "Die Anfrage ist unvollständig."); }
   if (!felder || typeof felder !== "object" || Array.isArray(felder)) throw new Halt(400, "Die Anfrage ist unvollständig.");
   return {felder, bilder: await bilder(f.getAll("bild"))};
 }
@@ -69,7 +75,6 @@ async function bremse(umgebung, anfrage, zweck) {
   if (!person.success || !alle.success) throw new Halt(429, "Das waren viele Anfragen kurz hintereinander. Bitte versuche es in ein paar Minuten noch einmal.");
 }
 const nummer = (art, stellen) => `${art}-${new Date().toISOString().slice(2, 10).replaceAll("-", "")}-${[...crypto.getRandomValues(new Uint8Array(stellen))].map(b => b.toString(16).padStart(2, "0")).join("").toUpperCase()}`;
-const sha = async d => [...new Uint8Array(await crypto.subtle.digest("SHA-256", typeof d === "string" ? new TextEncoder().encode(d) : d))].map(b => b.toString(16).padStart(2, "0")).join("");
 
 /* ---------- Einstellungen ---------- */
 function einstellungen(u) {
@@ -77,7 +82,7 @@ function einstellungen(u) {
   /* Nur für Tests am eigenen Rechner lässt sich die Adresse des Zahlungsdienstes ändern. */
   const stripe = /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(u.STRIPE_TESTADRESSE || "") ? u.STRIPE_TESTADRESSE : "https://api.stripe.com";
   const mail = istMail(an) && istMail(von) && !!u.MAIL;
-  return {an, von, schluessel, waehrung, cent, stripe, mail, kauf: mail && /^(sk|rk)_(live|test)_\w+$/.test(schluessel) && cent >= 50 && /^(EUR|CHF)$/.test(waehrung)};
+  return {an, von, schluessel, waehrung, cent, stripe, mail, kauf: mail && !!u.ABLAGE && /^(sk|rk)_(live|test)_\w+$/.test(schluessel) && cent >= 50 && /^(EUR|CHF)$/.test(waehrung)};
 }
 const geld = (cent, w) => new Intl.NumberFormat("de-DE", {style: "currency", currency: w}).format(cent / 100);
 
@@ -106,13 +111,38 @@ async function stripe(e, weg, daten, einmalig) {
 }
 
 /* ---------- Entwurf ---------- */
-/* Prüft den Entwurf und bildet seine Prüfsumme. Sie steht bei Stripe an der Zahlung: Bezahlt ist genau dieser Entwurf. */
-async function entwurf(f, dabei) {
-  const ton = /^[0-9a-f]{6}$/.test(f.ton || "") ? f.ton : "000000", ziel = f.ablage === "cloudflare" ? "cloudflare" : "webspace";
+/* Prüft den Entwurf. Übrig bleibt nur, was der Baukasten kennt. */
+function entwurf(f) {
   const e = typeof f.entwurf === "string" && f.entwurf.length < 150000 && pruefeEntwurf(f.entwurf);
   if (!e) throw new Halt(422, "Der Entwurf ist unvollständig. Lade die Seite neu und versuche es noch einmal.");
-  const summen = await Promise.all([...dabei].map(async ([n, d]) => `${n}:${await sha(d)}`));
-  return {...e, ton, ziel, summe: await sha([f.entwurf, ton, ziel, ...summen.sort()].join("|"))};
+  return {...e, ton: /^[0-9a-f]{6}$/.test(f.ton || "") ? f.ton : "000000", ziel: f.ablage === "webspace" ? "webspace" : "cloudflare"};
+}
+
+/* ---------- Ablage der Bestellungen ---------- */
+/* Name und Schlüssel entstehen beide aus der Kennung der Zahlung. Wer nur die Ablage sieht, kann nichts damit anfangen:
+   Er kennt weder die Bestellung noch den Inhalt. Zugleich gehört jede Zahlung damit zu genau einem Entwurf. */
+const enc = new TextEncoder();
+async function fach(id) {
+  const kern = await crypto.subtle.importKey("raw", enc.encode(id), "HKDF", false, ["deriveBits", "deriveKey"]);
+  const art = info => ({name: "HKDF", hash: "SHA-256", salt: enc.encode("web-baukasten"), info: enc.encode(info)});
+  const name = new Uint8Array(await crypto.subtle.deriveBits(art("name"), kern, 256));
+  return {name: "bestellung-" + [...name].map(b => b.toString(16).padStart(2, "0")).join(""), schluessel: await crypto.subtle.deriveKey(art("inhalt"), kern, {name: "AES-GCM", length: 256}, false, ["encrypt", "decrypt"])};
+}
+/* Aufbau: 12 Byte Zufall, dann verschlüsselt: 4 Byte Länge, Angaben als JSON, die Bilder hintereinander */
+async function lege(u, id, felder, dabei) {
+  const {name, schluessel} = await fach(id), kopf = enc.encode(JSON.stringify({felder, bilder: [...dabei].map(([n, d]) => [n, d.length])}));
+  const laenge = new Uint8Array(4); new DataView(laenge.buffer).setUint32(0, kopf.length);
+  const klar = await new Blob([laenge, kopf, ...dabei.values()]).arrayBuffer(), iv = crypto.getRandomValues(new Uint8Array(12));
+  const geheim = await crypto.subtle.encrypt({name: "AES-GCM", iv}, schluessel, klar);
+  await u.ABLAGE.put(name, await new Blob([iv, geheim]).arrayBuffer(), {expirationTtl: (TAGE + 1) * 86400});
+}
+async function nimm(u, id) {
+  const {name, schluessel} = await fach(id), d = await u.ABLAGE.get(name, "arrayBuffer");
+  if (!d) return null;
+  const klar = new Uint8Array(await crypto.subtle.decrypt({name: "AES-GCM", iv: new Uint8Array(d, 0, 12)}, schluessel, new Uint8Array(d, 12)));
+  const ende = 4 + new DataView(klar.buffer).getUint32(0), {felder, bilder: liste} = JSON.parse(new TextDecoder().decode(klar.subarray(4, ende)));
+  let ort = ende; const dabei = new Map(liste.map(([n, l]) => [n, klar.slice(ort, ort += l)]));
+  return {felder, dabei};
 }
 
 /* ---------- Wege ---------- */
@@ -136,8 +166,9 @@ async function bestellen(anfrage, u, e) {
   if (!e.kauf) throw new Halt(503, "Der direkte Kauf ist noch nicht eingerichtet.");
   const {name, mail, text} = angaben(f);
   if (f.zustimmung !== true) throw new Halt(422, "Bitte bestätige die Bedingungen.", {feld: "agb"});
-  const {summe} = await entwurf(f, dabei), nr = nummer("B", 4), seite = new URL(anfrage.url).origin + "/", projekt = zeile(f.projekt, 60) || "neue Webseite";
-  const marken = {quelle: "web-baukasten", nummer: nr, entwurf: summe};
+  entwurf(f);
+  const nr = nummer("B", 4), seite = new URL(anfrage.url).origin + "/", projekt = zeile(f.projekt, 60) || "neue Webseite";
+  const marken = {quelle: "web-baukasten", nummer: nr};
   const s = await stripe(e, "checkout/sessions", {
     mode: "payment", locale: "de", customer_email: mail, client_reference_id: nr,
     success_url: seite + "?bezahlt={CHECKOUT_SESSION_ID}#briefing", cancel_url: seite + "?abgebrochen=1#briefing",
@@ -145,33 +176,60 @@ async function bestellen(anfrage, u, e) {
     metadata: marken, payment_intent_data: {metadata: marken}
   }, nr);
   if (typeof s.url !== "string" || typeof s.id !== "string") throw new Halt(502, "Der Zahlungsdienst antwortet gerade nicht. Bitte versuche es gleich noch einmal.");
+  /* Erst ablegen, dann zur Zahlung: Ohne gespeicherten Entwurf darf niemand bezahlen. */
+  await lege(u, s.id, {entwurf: f.entwurf, ton: f.ton, ablage: f.ablage}, dabei);
   await sende(u, e, {an: e.an, antwort: mail, dabei, betreff: `Bestellung ${nr} begonnen: ${projekt}`, text:
     `Bestellung ${nr} aus dem Web-Baukasten, ${geld(e.cent, e.waehrung)}\n${name} ist gerade zur Zahlung weitergegangen. Ob bezahlt wurde, siehst du bei Stripe unter der Bestellnummer. Der Download läuft danach von selbst.\nKlappt etwas nicht: diese Nachricht in der Werkstatt unter „Angebot“ einfügen und die Webseite dort als ZIP laden.\nBedingungen und sofortiger Beginn bestätigt am ${new Intl.DateTimeFormat("de-DE", {dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Berlin"}).format()} Uhr.\n\n${text}\n\nVorgang\n${nr}\n`});
   return json(200, {ok: true, nummer: nr, sitzung: s.id, url: s.url});
 }
 
+/* Die Bestätigung geht nur einmal hinaus, mit einem Link, der in jedem Browser funktioniert. */
+async function bestaetige(s, u, e, seite) {
+  const m = s.metadata, kunde = s.customer_details?.email || s.customer_email;
+  if (m.geliefert || !istMail(kunde)) return;
+  await stripe(e, `checkout/sessions/${s.id}`, {metadata: {geliefert: new Date().toISOString()}});
+  const nr = zeile(m.nummer, 20), text = `Danke für deine Bestellung.\n\nBestellung: ${nr}\nBezahlt: ${geld(s.amount_total, e.waehrung)}\n\nHier lädst du deine Webseite als ZIP-Datei, auch auf einem anderen Gerät:\n${seite}?bezahlt=${s.id}#briefing\n\nDer Link gilt ${TAGE} Tage. Wer ihn hat, kann die Dateien laden, gib ihn also nicht weiter.\n\nDu hast zugestimmt, dass die Lieferung sofort beginnt, und bestätigt, dass dein Widerrufsrecht damit erlischt.\n\nKlappt etwas nicht, antworte einfach auf diese Nachricht.\n`;
+  if (!await sende(u, e, {an: kunde, antwort: e.an, betreff: `Deine Webseite, Bestellung ${nr}`, text}))
+    await sende(u, e, {an: e.an, antwort: kunde, betreff: `Bitte weiterleiten: Bestätigung für Bestellung ${nr}`, text: `Diese Bestätigung kam bei ${kunde} nicht an. Bitte schick sie selbst.\n\n${text}`});
+}
+const meldetStripe = u => /^whsec_\w+$/.test(u.STRIPE_MELDUNG || "");
+
 async function abholen(anfrage, u, e) {
-  const {felder: f, bilder: dabei} = await formular(anfrage), id = f.sitzung;
+  const {felder: {sitzung: id}} = await formular(anfrage), adresse = new URL(anfrage.url);
   if (!e.kauf) throw new Halt(503, "Der direkte Kauf ist noch nicht eingerichtet.");
-  if (typeof id !== "string" || !/^cs_(live|test)_\w{10,200}$/.test(id)) throw new Halt(400, "Diese Bestellung gibt es nicht.");
-  const s = await stripe(e, `checkout/sessions/${id}`), m = s.metadata || {};
+  if (typeof id !== "string" || !KENNUNG.test(id)) throw new Halt(400, "Diese Bestellung gibt es nicht.");
+  const s = await stripe(e, `checkout/sessions/${id}`), m = s.metadata || {}, nr = {nummer: zeile(m.nummer, 20)};
   if (m.quelle !== "web-baukasten") throw new Halt(404, "Diese Bestellung gibt es nicht.");
-  if (s.payment_status !== "paid") throw new Halt(402, s.status === "complete" ? "Deine Zahlung ist unterwegs, aber noch nicht bestätigt. Schau später noch einmal hier vorbei." : "Diese Bestellung ist noch nicht bezahlt.", {offen: s.status === "open", verfallen: s.status === "expired"});
-  if (!(s.created > Date.now() / 1000 - TAGE * 86400)) throw new Halt(410, `Der Download war ${TAGE} Tage lang möglich. Bitte melde dich kurz, dann bekommst du die Dateien noch einmal.`);
-  const w = await entwurf(f, dabei);
-  if (w.summe !== m.entwurf) throw new Halt(409, "Diese Zahlung gehört zu einem anderen Entwurf. Bitte melde dich kurz, dann klären wir das.");
-  const logo = dabei.get("logo.png"), hole = async pfad => { const a = await u.ASSETS.fetch(new URL("/" + pfad, anfrage.url)); return a.ok ? new Uint8Array(await a.arrayBuffer()) : null; };
-  const fertig = await baueWebseite({...w, logo: logo && {daten: logo, ton: w.ton}, fotos: new Map([...dabei].filter(([n]) => n !== "logo.png").map(([n, d]) => [n.slice(0, -4), d])), hole});
-  if (fertig.fehlt.length) { console.error("Dateien fehlen:", fertig.fehlt.join(", ")); throw new Halt(500, "Deine Webseite ließ sich nicht vollständig packen. Bitte melde dich kurz, dann bekommst du die Dateien."); }
-  /* Die Bestätigung geht nur beim ersten Abholen hinaus. */
-  const kunde = s.customer_details?.email || s.customer_email;
-  if (!m.geliefert && istMail(kunde)) {
-    await stripe(e, `checkout/sessions/${id}`, {metadata: {geliefert: new Date().toISOString()}});
-    const nr = zeile(m.nummer, 20), text = `Danke für deine Bestellung.\n\nBestellung: ${nr}\nBezahlt: ${geld(s.amount_total, e.waehrung)}\nGeliefert: deine Webseite als ZIP-Datei, zum Herunterladen direkt nach der Zahlung\n\nDu hast zugestimmt, dass die Lieferung sofort beginnt, und bestätigt, dass dein Widerrufsrecht damit erlischt.\n\nIm selben Browser kannst du die Dateien ${TAGE} Tage lang noch einmal laden. Klappt etwas nicht, antworte einfach auf diese Nachricht.\n`;
-    if (!await sende(u, e, {an: kunde, antwort: e.an, betreff: `Deine Webseite, Bestellung ${nr}`, text}))
-      await sende(u, e, {an: e.an, antwort: kunde, betreff: `Bitte weiterleiten: Bestätigung für Bestellung ${nr}`, text: `Diese Bestätigung kam bei ${kunde} nicht an. Bitte schick sie selbst.\n\n${text}`});
-  }
-  return new Response(fertig.blob, {headers: {...KOPF, "Content-Type": "application/zip", "Content-Disposition": 'attachment; filename="webseite.zip"', "X-Seiten": String(fertig.seiten)}});
+  if (s.payment_status !== "paid") throw new Halt(402, s.status === "complete" ? "Deine Zahlung ist unterwegs, aber noch nicht bestätigt. Schau später noch einmal hier vorbei." : "Diese Bestellung ist noch nicht bezahlt.", {offen: s.status === "open", verfallen: s.status === "expired", ...nr});
+  if (!(s.created > Date.now() / 1000 - TAGE * 86400)) throw new Halt(410, `Der Download war ${TAGE} Tage lang möglich. Bitte melde dich kurz, dann bekommst du die Dateien noch einmal.`, nr);
+  const da = await nimm(u, id);
+  if (!da) throw new Halt(503, "Deine Zahlung ist da, deine Webseite wird noch bereitgestellt. Bitte versuche es in einer Minute noch einmal. Klappt es dann nicht, melde dich kurz mit der Bestellnummer.", nr);
+  const w = entwurf(da.felder), logo = da.dabei.get("logo.png"), hole = async pfad => { const a = await u.ASSETS.fetch(new URL("/" + pfad, adresse)); return a.ok ? new Uint8Array(await a.arrayBuffer()) : null; };
+  const fertig = await baueWebseite({...w, logo: logo && {daten: logo, ton: w.ton}, fotos: new Map([...da.dabei].filter(([n]) => n !== "logo.png").map(([n, d]) => [n.slice(0, -4), d])), hole});
+  if (fertig.fehlt.length) { console.error("Dateien fehlen:", fertig.fehlt.join(", ")); throw new Halt(500, "Deine Webseite ließ sich nicht vollständig packen. Bitte melde dich kurz, dann bekommst du die Dateien.", nr); }
+  if (!meldetStripe(u)) await bestaetige(s, u, e, adresse.origin + "/");
+  return new Response(fertig.blob, {headers: {...KOPF, "Content-Type": "application/zip", "Content-Disposition": 'attachment; filename="webseite.zip"', "X-Seiten": String(fertig.seiten), "X-Nummer": nr.nummer}});
+}
+
+/* Stripe meldet jede Zahlung auch direkt. So kommt die Bestätigung an, selbst wenn der Käufer den Browser gleich schließt.
+   Echt ist eine Meldung nur mit gültiger Unterschrift, die höchstens fünf Minuten alt ist. */
+async function meldung(anfrage, u, e) {
+  if (!e.kauf || !meldetStripe(u)) throw new Halt(404, "Das gibt es hier nicht.");
+  const roh = await (await lies(anfrage, MB)).text(), teile = (anfrage.headers.get("Stripe-Signature") || "").split(",").map(t => t.trim().split("="));
+  const zeit = teile.find(([k]) => k === "t")?.[1] || "", kern = await crypto.subtle.importKey("raw", enc.encode(u.STRIPE_MELDUNG), {name: "HMAC", hash: "SHA-256"}, false, ["verify"]);
+  let echt = false;
+  if (Math.abs(Date.now() / 1000 - +zeit) < 300)
+    for (const [k, w] of teile) if (k === "v1" && /^[0-9a-f]{64}$/.test(w)) echt ||= await crypto.subtle.verify("HMAC", kern, Uint8Array.from(w.match(/../g), x => parseInt(x, 16)), enc.encode(`${zeit}.${roh}`));
+  if (!echt) throw new Halt(400, "Unterschrift ungültig");
+  let m; try { m = JSON.parse(roh); } catch { throw new Halt(400, "Kein JSON"); }
+  const id = m?.data?.object?.id;
+  if (typeof id !== "string" || !KENNUNG.test(id) || !/^checkout\.session\.(completed|async_payment_succeeded|expired)$/.test(m.type)) return json(200, {ok: true});
+  /* Dem Inhalt der Meldung wird nicht geglaubt, der Stand kommt noch einmal frisch von Stripe. */
+  const s = await stripe(e, `checkout/sessions/${id}`);
+  if (s.metadata?.quelle !== "web-baukasten") return json(200, {ok: true});
+  if (s.status === "expired") await u.ABLAGE.delete((await fach(id)).name);
+  else if (s.payment_status === "paid") await bestaetige(s, u, e, new URL(anfrage.url).origin + "/");
+  return json(200, {ok: true});
 }
 
 const WEGE = {anfrage: anfragen, bestellen, abholen};
@@ -186,8 +244,9 @@ export default {
         if (anfrage.method !== "GET") throw new Halt(405, "Methode nicht erlaubt");
         return json(200, {anfrage: e.mail, kauf: e.kauf, ...(e.kauf && {preis: e.cent / 100, waehrung: e.waehrung, testbetrieb: e.schluessel.includes("_test_")})});
       }
-      if (!Object.hasOwn(WEGE, name)) throw new Halt(404, "Das gibt es hier nicht.");
+      if (!Object.hasOwn(WEGE, name) && name !== "stripe") throw new Halt(404, "Das gibt es hier nicht.");
       if (anfrage.method !== "POST") throw new Halt(405, "Methode nicht erlaubt");
+      if (name === "stripe") return await meldung(anfrage, u, e);
       vomSelbenHaus(anfrage);
       await bremse(u, anfrage, name);
       return await WEGE[name](anfrage, u, e);

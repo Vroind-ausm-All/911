@@ -8,6 +8,8 @@
   "preview_urls": false,
   "assets": {"directory": "./seite", "binding": "ASSETS", "run_worker_first": ["/api/*", "/.well-known/security.txt"]},
   "send_email": [{"name": "MAIL"}],
+  // Bezahlte Entwürfe, verschlüsselt und höchstens 31 Tage. Den Speicher legt wrangler beim ersten Hochladen selbst an.
+  "kv_namespaces": [{"binding": "ABLAGE"}],
   // Je Anschluss und Weg 6 Anfragen in der Minute, insgesamt 60
   "ratelimits": [
     {"name": "BREMSE", "namespace_id": "9111", "simple": {"limit": 6, "period": 60}},

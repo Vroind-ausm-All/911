@@ -1,0 +1,23 @@
+# Eigener Server: Caddy holt das HTTPS-Zertifikat von selbst, dahinter läuft der Baukasten.
+# Einstellungen stehen in .env, Vorlage: .env.beispiel. Start: docker compose up -d --build
+services:
+  baukasten:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      ADRESSE: https://${DOMAIN}
+      HINTER_PROXY: "1"
+    volumes: [daten:/daten]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${DOMAIN} --to baukasten:8080
+    ports: ["80:80", "443:443"]
+    volumes: [zertifikate:/data]
+volumes:
+  daten:
+  zertifikate:

@@ -1294,6 +1294,15 @@ const EINGEBETTET = !/^(https?|file):$/.test(location.protocol);
 const linkZum = () => (/^http/.test(location.protocol) ? location.href.split("#")[0] + "#" : "") + (KUNDE ? kundencode(z) : rezept(z)) + "~" + webCode(WEB, INHALT);
 
 
+$("#teilen").addEventListener("click", async () => {
+const ohne = logo || eigeneFotos().length ? " Logo und eigene Fotos sind nicht dabei." : "", url = linkZum();
+if (/^http/.test(url) && navigator.share && matchMedia("(pointer:coarse)").matches) {
+try { await navigator.share({title: brief.name || "Entwurf aus dem Web-Baukasten", url}); if (ohne) melde("Geteilt." + ohne); return; } catch (f) { if (f.name === "AbortError") return; }
+}
+kopiere(url, "Link kopiert." + ohne);
+});
+
+
 
 $("#stilliste").innerHTML = STILE.map(s => `<article class="stil"><button type="button" class="probe" data-stil="${s.id}" aria-label="${s.name} in den Baukasten legen"><div></div></button><h3>${s.name}</h3>${s.text ? `<p>${s.text}</p>` : ""}<dl><dt>Passt zu</dt><dd>${s.gut}</dd>${""}</dl></article>`).join("");
 const proben = [];
@@ -1393,7 +1402,7 @@ filtere();
 
 
 
-const leer = () => ({branche: "", wirkung: "", zweck: "", slogan: "", logofarbe: true, name: "", ziel: "", termin: "", wer: "", mail: "", tel: "", weg: "", funktionen: ["kontakt"]});
+const leer = () => ({branche: "", wirkung: "", zweck: "", slogan: "", logofarbe: true, name: "", ziel: "", termin: "", wer: "", mail: "", tel: "", weg: "", ablage: "cloudflare", funktionen: ["kontakt"]});
 const text = w => typeof w === "string" ? w : "";
 var ABLAGEN = {webspace: "normaler Webspace", cloudflare: "Cloudflare, ohne PHP"};
 function pruefeBrief(b) { const l = leer(); return b ? {branche: finde(BRANCHEN, b.branche)?.id || "", wirkung: finde(WIRKUNGEN, b.wirkung)?.id || "", zweck: finde(ZIELE, b.zweck)?.id || "", slogan: text(b.slogan).slice(0, 60), logofarbe: b.logofarbe !== false, name: text(b.name), ziel: text(b.ziel), termin: text(b.termin), wer: text(b.wer), mail: text(b.mail), tel: text(b.tel), weg: ["kauf", "angebot"].includes(b.weg) ? b.weg : "", ablage: b.ablage in ABLAGEN ? b.ablage : l.ablage, funktionen: FUNKTIONEN.map(f => f.id).filter(f => (b.funktionen || l.funktionen).includes(f))} : l; }
@@ -1677,16 +1686,9 @@ knopf.disabled = true; knopf.textContent = direkt ? "Weiter zur Zahlung" : "Wird
 try {
 await eigeneDa;
 if (direkt) {
-const auftrag = {...entwurf(), zeit: Date.now()};
-merke(BESTELLUNG, auftrag);
-const gesichert = auftrag.fotos.length ? await lager("readonly", s => s.getAllKeys()) || [] : [];
-if (holeJSON(BESTELLUNG)?.zeit !== auftrag.zeit || !auftrag.fotos.every(f => gesichert.includes(f))) { localStorage.removeItem(BESTELLUNG); ersatz("Dein Browser merkt sich nichts, vielleicht ist es ein privates Fenster. Der Kauf braucht das für den Download."); }
-else {
-const r = await schicke("bestellen", {entwurf: auftrag.entwurf, ton: auftrag.ton, ablage: auftrag.ablage, zustimmung: true}, auftrag);
-if (r.ok && (/^https:\/\/([\w-]+\.)*stripe\.com\//.test(r.url) || /^http:\/\/(localhost|127\.0\.0\.1):/.test(r.url))) { merke(BESTELLUNG, {...auftrag, sitzung: r.sitzung, nummer: r.nummer, url: r.url}); location.assign(r.url); return; }
-localStorage.removeItem(BESTELLUNG);
+const {logo: l, fotos, ...felder} = entwurf(), r = await schicke("bestellen", {...felder, zustimmung: true}, {logo: l, fotos});
+if (r.ok && (/^https:\/\/([\w-]+\.)*stripe\.com\//.test(r.url) || /^http:\/\/(localhost|127\.0\.0\.1):/.test(r.url))) { merke(BESTELLUNG, {sitzung: r.sitzung, nummer: r.nummer, url: r.url, zeit: Date.now()}); location.assign(r.url); return; }
 if (r.status === 422) fehler(r.fehler, r.feld); else ersatz(r.fehler || "Die Bezahlung ist gerade nicht erreichbar.");
-}
 } else {
 const r = await schicke("anfrage", {}, entwurf());
 if (r.ok) danke(r.nummer, kauf, r.ohneBilder);
@@ -1708,26 +1710,26 @@ async function hole(b) {
 zeigeKasten("Einen Moment", "Deine Zahlung wird geprüft.", []); kasten.scrollIntoView({block: "center", behavior: "instant"});
 const nochmal = ["Noch einmal prüfen", () => hole(b), true];
 try {
-await eigeneDa;
-if (b.fotos?.some(id => !EIGENE.has(id))) return zeigeKasten(`Bestellung ${b.nummer}`, "Dieser Browser hat deine eigenen Fotos inzwischen gelöscht. Melde dich kurz mit der Bestellnummer, dann bekommst du deine Webseite zugeschickt.", []);
-const a = await sende("abholen", {sitzung: b.sitzung, entwurf: b.entwurf, ton: b.ton, ablage: b.ablage}, b), r = a.ok ? {ok: true} : await a.json();
-if (r.verfallen) return zeigeKasten(`Bestellung ${b.nummer} ist abgelaufen`, "Es wurde nichts abgebucht. Dein Entwurf ist noch da, du kannst ihn neu bestellen.", [["Schließen", verwerfe]]);
-if (!r.ok) return zeigeKasten(`Bestellung ${b.nummer}`, r.fehler || "Der Server antwortet gerade nicht.", [...(r.offen ? [["Weiter zur Zahlung", () => location.assign(b.url), true], ["Bestellung verwerfen", verwerfe]] : [nochmal])]);
+const a = await sende("abholen", {sitzung: b.sitzung}), r = a.ok ? {ok: true, nummer: a.headers.get("X-Nummer")} : await a.json();
+if (r.nummer) b = {...b, nummer: r.nummer};
+if (r.verfallen) return zeigeKasten(`Bestellung ${b.nummer || ""} ist abgelaufen`, "Es wurde nichts abgebucht. Dein Entwurf ist noch da, du kannst ihn neu bestellen.", [["Schließen", verwerfe]]);
+if (!r.ok) return zeigeKasten(`Bestellung ${b.nummer || ""}`, r.fehler || "Der Server antwortet gerade nicht.", [...(r.offen && b.url ? [["Weiter zur Zahlung", () => location.assign(b.url), true], ["Bestellung verwerfen", verwerfe]] : [nochmal])]);
 const zip = await a.blob(), los = () => lade(zip, "webseite.zip"); los();
 merke(BESTELLUNG, {...b, geliefert: true});
-zeigeKasten("Danke, deine Webseite ist fertig", `Bestellung ${b.nummer}. Die ZIP-Datei enthält ${+a.headers.get("X-Seiten")} Seiten mit allen Bildern und Schriften. Wie du sie online stellst, steht in der Datei LIESMICH.txt.`, [["ZIP noch einmal laden", los, true], ["Weiter am Entwurf arbeiten", () => { kasten.hidden = true; $("#studio").scrollIntoView(); }]]);
+zeigeKasten("Danke, deine Webseite ist fertig", `Bestellung ${b.nummer}. Die ZIP-Datei enthält ${+a.headers.get("X-Seiten")} Seiten mit allen Bildern und Schriften. Wie du sie online stellst, steht in der Datei LIESMICH.txt. Den Link zum Download bekommst du auch per E-Mail.`, [["ZIP noch einmal laden", los, true], ["Weiter am Entwurf arbeiten", () => { kasten.hidden = true; $("#studio").scrollIntoView(); }]]);
 kasten.focus({preventScroll: true});
-} catch { zeigeKasten(`Bestellung ${b.nummer}`, "Der Server antwortet gerade nicht. Deine Bestellung ist gespeichert.", [nochmal]); }
+} catch { zeigeKasten(`Bestellung ${b.nummer || ""}`, "Der Server antwortet gerade nicht. Deine Bestellung ist gespeichert, den Link zum Download bekommst du auch per E-Mail.", [nochmal]); }
 }
 addEventListener("load", async () => {
 if (!DIREKT) return;
 const p = new URLSearchParams(location.search), bezahlt = p.get("bezahlt"), b = holeJSON(BESTELLUNG);
 if (bezahlt || p.has("abgebrochen")) { p.delete("bezahlt"); p.delete("abgebrochen"); history.replaceState(null, "", location.pathname + (p.size ? "?" + p : "") + location.hash); }
-if (b?.sitzung && b.geliefert && !bezahlt) {
+
+if (bezahlt && /^cs_\w+$/.test(bezahlt) && b?.sitzung !== bezahlt) hole({sitzung: bezahlt, zeit: Date.now()});
+else if (b?.sitzung && b.geliefert && !bezahlt) {
 if (Date.now() - b.zeit > 30 * 864e5) verwerfe();
 else zeigeKasten(`Deine Bestellung ${b.nummer}`, "Du kannst deine gekaufte Webseite 30 Tage lang noch einmal laden.", [["ZIP laden", () => hole(b), true], ["Ausblenden", () => { kasten.hidden = true; }]]);
 } else if (b?.sitzung) hole(b);
-else if (bezahlt) zeigeKasten("Deine Bestellung liegt in einem anderen Browser", "Öffne diese Seite in dem Browser, in dem du bestellt hast. Dort startet der Download. Geht das nicht, melde dich kurz, dann bekommst du die Dateien.", []);
 try {
 const r = await (await fetch(ANBIETER.server + "status")).json();
 if (r.kauf && ANBIETER.agb && ANBIETER.widerruf) { verkauf = r; ANBIETER.preise = {...ANBIETER.preise, code: r.preis, waehrung: r.waehrung}; zeichneBriefing(); }
