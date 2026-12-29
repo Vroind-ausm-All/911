@@ -1,0 +1,38 @@
+# Läuft bei jedem Pull Request: Ist die Kundenfassung frisch gebaut, und halten Kauf, Versand und Schutz?
+name: Prüfen
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pruefen-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: cybersecurity
+    steps:
+      - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3 # v6.0.0
+        with:
+          persist-credentials: false
+      - run: node --version
+      - name: Pakete nach Prüfsumme laden, ohne Installationsskripte
+        run: npm ci --ignore-scripts
+        working-directory: cybersecurity/kunden
+      - name: Bekannte Sicherheitslücken
+        run: npm audit --audit-level=high
+        working-directory: cybersecurity/kunden
+      - name: Kundenfassung ist frisch gebaut
+        run: node bauen.mjs && git diff --exit-code
+      - name: Tests
+        run: node --test test/*.test.mjs
+      - name: Docker-Abbild baut und startet
+        run: |
+          docker build -q -t baukasten kunden
+          docker run -d --name baukasten --read-only --cap-drop ALL -e ADRESSE=https://example.com -p 8080:8080 baukasten
+          for i in $(seq 20); do curl -fsS http://127.0.0.1:8080/api/status && exit 0; sleep 1; done
+          docker logs baukasten; exit 1

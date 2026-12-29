@@ -1,0 +1,6 @@
+# Nur zum Ausprobieren am eigenen Rechner: als .dev.vars speichern und ausfüllen.
+# Für die echte Seite dieselben Namen mit "npx wrangler secret put NAME" setzen.
+EMPFAENGER=
+ABSENDER=
+STRIPE_SCHLUESSEL=
+STRIPE_MELDUNG=

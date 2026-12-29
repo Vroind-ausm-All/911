@@ -17,3 +17,181 @@ Comic-Sans-Captions, ein Meme-Generator und eine Tier List.
 Satire/Fanprojekt, nicht mit Porsche AG, Fluglinien oder Notrufzentralen verbunden.
 Bewusst **ohne** Bezug auf die Anschläge vom 11. September.
 Echte Notfälle: 112 (EU) / 911 (US).
+
+---
+
+## `cybersecurity/` — Web-Baukasten in zwei Fassungen
+
+| | Werkstatt (`index.html`) | Kundenfassung (`kunden/`) |
+| --- | --- | --- |
+| Für wen | nur für dich | für Kundinnen und Kunden |
+| Schnellstart mit eigenem Namen, Slogan und Logo | ja | ja |
+| Ganze Webseite bauen: Seiten, 15 Abschnitte, Texte, Fotos | ja | ja |
+| Stile, Schriften, Raster, Effekte, Fotostil | ja | ja |
+| Platzhalterfotos und eigene Fotos | ja | ja |
+| Code, ZIP, KI-Prompt, Tokens | ja | erst nach dem Kauf, ohne Prompt und Tokens |
+| Erklärungen, Tipps, Prüfliste, Gegenmittel | ja | nicht enthalten |
+| Ergebnis | fertige Webseite und Angebot als PDF | Code kaufen oder Angebot anfordern |
+
+### Backend: zwei Wege, beide ohne PHP
+`kunden/server/server.js` nutzt nur Web-Standards und läuft deshalb unverändert an zwei Orten:
+
+| | Cloudflare Workers | Eigener Server mit Node.js oder Docker |
+| --- | --- | --- |
+| Passt, wenn | du keinen Server pflegen willst | Daten auf einem Server deiner Wahl liegen sollen, z. B. in Deutschland oder der Schweiz |
+| Du kümmerst dich um | Konto und Domain | Updates, Sicherung, Überwachung |
+| Mailversand | Cloudflare Email (Beta) | dein vorhandenes Postfach per SMTP |
+| Bestellungen liegen | im KV-Speicher von Cloudflare | im Ordner `daten/` |
+| Pakete zur Laufzeit | keine | eins (`nodemailer`) |
+
+In `config.js` und beim Kaufablauf ist alles gleich. Ein späterer Wechsel betrifft nur den Ort.
+
+### Weg 1: Cloudflare Workers
+`kunden/seite/` wird als Dateien ausgeliefert, `server.js` verschickt Anfragen, legt Zahlungen an und baut
+nach dem Kauf das ZIP. Du brauchst ein Cloudflare-Konto, eine Domain dort und Node.js.
+
+1. In `kunden/seite/config.js` Name, Anschrift, Links zu Impressum und Datenschutz sowie Preise eintragen.
+2. Bei Cloudflare unter **Email** deine Domain zum Senden einrichten und deine eigene Adresse als Ziel bestätigen.
+3. In `kunden/` einmalig `npm ci`, dann `npx wrangler login`.
+4. Adressen als Geheimnis hinterlegen. Sie stehen danach nur verschlüsselt bei Cloudflare:
+
+       npx wrangler secret put EMPFAENGER    # hierhin gehen die Anfragen
+       npx wrangler secret put ABSENDER      # Adresse deiner Domain
+
+5. `npm run hochladen`. Unter `https://deine-adresse/api/status` muss `"anfrage":true` stehen.
+   Danach eine Testanfrage schicken und auch im Spamordner nachsehen.
+6. Unter Workers, Settings, Domains deine eigene Domain verbinden.
+
+Vorher am eigenen Rechner ausprobieren: `.dev.vars.beispiel` als `.dev.vars` speichern, ausfüllen und
+`npm start`. Mails landen dabei nur im Terminal. `.dev.vars` steht in `.gitignore`.
+
+Den Speicher `ABLAGE` für Bestellungen legt `wrangler` beim ersten Hochladen selbst an.
+
+**Kosten:** Für Anfragen an deine eigene bestätigte Adresse ist der kostenlose Tarif vorgesehen. Er erlaubt
+nur 10 ms Rechenzeit je Anfrage, das kann bei vielen Fotos knapp werden. Für den Sofortkauf brauchst du
+den bezahlten Tarif, weil Bestätigungen an Kunden gehen und das ZIP mehr Rechenzeit braucht.
+Der Mailversand von Cloudflare ist eine öffentliche Beta.
+
+### Weg 2: eigener Server
+Du brauchst einen Server mit Docker und eine Domain, die auf ihn zeigt.
+
+1. `kunden/seite/config.js` ausfüllen und neu bauen.
+2. In `kunden/` die Datei `.env.beispiel` als `.env` speichern und ausfüllen. `SMTP` ist dein Postfach,
+   Sonderzeichen im Passwort stehen als `%XX`. `.env` bleibt auf dem Server.
+3. `docker compose up -d --build`. Caddy holt das HTTPS-Zertifikat selbst.
+4. `https://deine-adresse/api/status` prüfen und eine Testanfrage schicken.
+
+Ohne Docker: `npm ci --omit=dev`, dann `npm run node` hinter einem Webserver, der HTTPS übernimmt. Dabei
+`ADRESSE=https://deine-adresse` und `HINTER_PROXY=1` setzen. `HINTER_PROXY` nur, wenn wirklich ein eigener
+Proxy davor steht, sonst lässt sich die Bremse umgehen.
+
+### Einbetten und ohne Server
+**Einbetten** in eine bestehende Seite: deren Adresse in `config.js` bei `einbetten` eintragen, neu bauen, hochladen, dann
+`<iframe src="https://baukasten.example.com/?nur=studio" title="Web-Baukasten" style="width:100%;height:1000px;border:0" allow="clipboard-write"></iframe>`
+
+Ganz ohne Server: `server: ""` setzen und `mail` ausfüllen. Die Anfrage öffnet sich dann im Mailprogramm.
+Dieser Weg springt auch ein, wenn der direkte Versand einmal ausfällt.
+
+### Code direkt verkaufen
+Ohne weitere Einrichtung steht bei „Code kaufen“ der Knopf „Kauf anfragen“: Du bekommst eine Mail,
+schickst eine Rechnung und danach das ZIP aus der Werkstatt. Für den Verkauf mit sofortigem Download:
+
+1. Konto bei Stripe anlegen und einen **eingeschränkten Schlüssel** nur mit Schreibrecht für Checkout Sessions
+   erzeugen, zuerst im Testmodus. Fehlt ein Recht, nennt Stripe es im Protokoll. Bei Cloudflare mit
+   `npx wrangler secret put STRIPE_SCHLUESSEL` hinterlegen, sonst in `.env`.
+2. `PREIS` und `WAEHRUNG` eintragen, bei Cloudflare in `kunden/wrangler.jsonc`, sonst in `.env`. Dieser Preis gilt, egal was im Browser steht.
+3. In `config.js` `agb` und `widerruf` verlinken. Ohne beide Links bleibt der Sofortkauf aus.
+4. Empfohlen: bei Stripe unter **Webhooks** die Adresse `https://deine-adresse/api/stripe` eintragen, mit den Ereignissen
+   `checkout.session.completed`, `checkout.session.async_payment_succeeded` und `checkout.session.expired`.
+   Das Geheimnis `whsec_…` als `STRIPE_MELDUNG` hinterlegen. Dann kommt die Bestätigung auch an, wenn jemand
+   nach dem Bezahlen den Browser schließt.
+5. Hochladen, mit einer Stripe-Testkarte kaufen, das ZIP öffnen, dann den Schlüssel gegen den echten tauschen.
+   Solange ein Testschlüssel hinterlegt ist, steht „Testbetrieb“ neben dem Knopf.
+
+Bei jeder Bestellung kommt vorab eine Mail mit dem Entwurf, Logo und Fotos an dich, auch wenn die Zahlung
+danach abgebrochen wird. Maßgeblich ist das Stripe-Konto. Der Käufer bekommt
+einen Link per Mail, der 30 Tage lang in jedem Browser zum ZIP führt. Dafür liegt der bestellte Entwurf
+verschlüsselt auf dem Server und wird nach 31 Tagen gelöscht. Das gehört in deine Datenschutzerklärung. Rechtstexte, Rechnung und Umsatzsteuer bitte fachlich prüfen lassen.
+
+Im ZIP: alle Seiten, `style.css`, `script.js`, Schriften, Fotos, Logo, ein Kontaktformular, Sicherheitskopfzeilen
+und `LIESMICH.txt`. Vorgabe ist Cloudflare ohne PHP (`server/kontakt.js`, `wrangler.json`).
+Wer schon normalen Webspace hat, wählt beim Kauf die Fassung mit `kontakt.php` und `.htaccess`. Impressum und Datenschutz sind Vorlagen zum Ausfüllen.
+Shop, Login, Buchung und ähnliche Funktionen sind nicht enthalten.
+
+### Von der Anfrage zum Angebot
+1. Kundinnen und Kunden beantworten drei Fragen, bauen ihre Seiten und wählen
+   „Code kaufen“ oder „Angebot anfordern“.
+2. Du bekommst eine Mail mit Kontakt, Wünschen und dem kompletten Entwurf, Logo und eigene Fotos
+   hängen an. „Antworten“ geht direkt an sie.
+3. Die ganze Mail in der Werkstatt unter **Angebot** einfügen, dann die Bilder aus dem Anhang
+   dazuladen. Die Webseite öffnet sich im Studio, Positionen und Preise stehen im Angebot.
+4. Angebot als PDF speichern oder als Text in die Antwortmail übernehmen. Nach dem Auftrag die
+   fertige Webseite als ZIP laden.
+
+### Sicherheit
+Ausgerichtet an den OWASP Top 10 von 2025:
+
+| Risiko | Umsetzung |
+| --- | --- |
+| Zugriff (A01) | Das ZIP entsteht erst nach bestätigter Zahlung auf dem Server. Jede Zahlung gehört zu genau einem abgelegten Entwurf. Meldungen von Stripe zählen nur mit gültiger Unterschrift. |
+| Konfiguration (A02) | Strenge Content Security Policy ohne `unsafe-inline` und `unsafe-eval`, HSTS, `nosniff`, Schutz vor Einbettung, keine Kamera-, Mikrofon- und Standortrechte |
+| Lieferkette (A03) | Keine fremde Bibliothek auf der Seite und bei Cloudflare, auf dem eigenen Server nur `nodemailer`. Versionen und Prüfsummen stehen in `package-lock.json`, GitHub prüft bei jedem Pull Request auf bekannte Lücken. |
+| Einschleusen | Der Server prüft jede Eingabe neu, erkennt Bilder am Inhalt und nimmt nur bekannte Dateinamen. Texte erscheinen nie als HTML. |
+| Fremde Seiten und Spam | Prüfung von `Origin`, `Sec-Fetch-Site` und eigener Kopfzeile, unsichtbares Feld, Bremse je Anschluss und insgesamt, Grenze von 10 MB |
+| Fehlerfälle (A10) | Fehler enden ohne technische Einzelheiten und ohne ZIP. Protokolle enthalten keine Kundendaten. |
+| Datenschutz | Keine Cookies, keine gespeicherten Anfragen. Bestellungen liegen verschlüsselt und höchstens 31 Tage, der Schlüssel entsteht aus der Kennung der Zahlung und liegt nicht daneben. Fotos werden im Browser neu gezeichnet, der Aufnahmeort fällt dabei weg. |
+
+Mit `SICHERHEITSKONTAKT` (z. B. `mailto:…`) in `wrangler.jsonc` gibt es dazu eine `security.txt`.
+Selbst zu tun: Zwei-Faktor-Anmeldung bei Cloudflare, Stripe, Domainanbieter und GitHub, bei der Domain SPF, DKIM
+und DMARC setzen, `wrangler` gelegentlich aktualisieren. Das ersetzt keinen externen Penetrationstest.
+
+### Browser
+Ab Chrome und Edge 111, Safari 16.4, Firefox 121 und Samsung Internet 22. Ältere bekommen einen Hinweis.
+Von Hand gestartete Browsertests liefen mit Chromium, Firefox 162 und WebKitGTK 2.52 (dem Motor von Safari) in Breiten von 320 bis 1440 px.
+Auf einem echten iPhone und einem Samsung-Gerät ist es noch nicht geprüft.
+
+### Tests
+    node --test cybersecurity/test/*.test.mjs
+
+Sie starten den echten Server mit nachgebautem Stripe und Postfach und prüfen Versand, Kauf, Angriffe und
+Kopfzeilen. `.github/workflows/pruefen.yml` führt sie bei jedem Pull Request aus und prüft dazu, ob die
+Kundenfassung frisch gebaut ist und das Docker-Abbild startet.
+
+### Ändern
+Quellen sind `index.html`, `js/`, `css/`, `fotos/`, `kunden/seite/config.js`, `kunden/server/server.js` und `kunden/server/node.js`.
+Alles andere in `kunden/seite/` sowie `kunden/server/generator.js` ist erzeugt und wird nach jeder Änderung
+neu gebaut (Node, keine Dependencies):
+
+    node cybersecurity/bauen.mjs
+    node cybersecurity/bauen.mjs --eine-datei baukasten.html   # Kundenfassung zum Verschicken
+    node cybersecurity/bauen.mjs --werkstatt werkstatt.html    # Werkstatt in einer Datei, nur für dich
+
+| Datei | Inhalt |
+| --- | --- |
+| `js/daten.js` | Schriften, Raster, Effekte, Stile, Branchen und Beispieltexte. Ein neuer Eintrag erscheint überall automatisch. |
+| `js/fotos.js`, `fotos/` | Platzhalterfotos mit Branche, Bildbeschreibung, Urheber und Quelle. Das erste Foto einer Branche ist das Kopfbild. |
+| `js/seiten.js` | Seiten und Abschnitte der Webseite, für Vorschau und Export gemeinsam |
+| `js/bau.js` | Erzeugt das CSS aus Stil, Schriften, Raster und Effekten |
+| `js/export.js` | Baut das ZIP mit allen Seiten |
+| `js/sicherheit.js` | 18 Fehlerklassen, Prüfliste, Prompt-Bausteine |
+| `js/studio.js`, `css/handbuch.css` | Oberfläche |
+| `js/angebot.js` | Angebot aus einer Anfrage, nur Werkstatt |
+| `kunden/server/server.js` | Mailversand, Verkauf und Auslieferung |
+| `kunden/wrangler.jsonc` | Einrichtung für Cloudflare |
+| `kunden/server/node.js`, `Dockerfile`, `compose.yaml` | dasselbe für den eigenen Server |
+| `test/` | Tests für den Server |
+| `fonts/` | Schriften unter SIL Open Font License, siehe `fonts/LIZENZEN.txt` |
+
+Die Platzhalterfotos kommen aus zwei Quellen, beide mit CC0 gekennzeichnet (ohne Namensnennung
+nutzbar, auch gewerblich): das Paket `dsh-design-photos` auf npm mit KI-erzeugten Bildern und
+Aufnahmen von Wikimedia Commons. Einige davon lagen nur klein vor und sind per KI vergrößert.
+Quelle und Urheber jedes Fotos stehen in `js/fotos.js` und in `bilder/NACHWEIS.txt` jedes ZIPs.
+Für eine echte Kundenseite sollten eigene Fotos an ihre Stelle treten.
+
+### Was der Schutz leistet
+Die Kundenfassung zeigt keinen Code und enthält weder Export noch Erklärungen. Der Export bleibt auch nach
+dem Kauf auf dem Server, im Browser kommt nur das fertige ZIP an. Die Vorschau läuft aber im Browser,
+deshalb kann jemand mit Fachwissen ihr HTML und CSS in den Entwicklerwerkzeugen finden. Der
+Entwurfscode ist kodiert, nicht verschlüsselt. **Nur `kunden/` hochladen, nie die Werkstatt.**
+Achtung: Solange dieses Repository öffentlich ist, kann jeder die Werkstatt samt Export hier lesen. Für den Verkauf
+gehört es auf privat.
