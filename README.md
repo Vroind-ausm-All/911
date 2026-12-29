@@ -25,13 +25,38 @@ Echte Notfälle: 112 (EU) / 911 (US).
 | | Werkstatt (`index.html`) | Kundenfassung (`kunden/`) |
 | --- | --- | --- |
 | Für wen | nur für dich | für Kundinnen und Kunden |
-| Schnellstart mit eigenem Namen, Slogan und Logo | ja | ja |
+| Bedienung | alle Werkzeuge auf einer Seite | geführt in acht Schritten |
+| Eigener Name, Satz und Logo | ja | ja |
 | Ganze Webseite bauen: Seiten, 15 Abschnitte, Texte, Fotos | ja | ja |
-| Stile, Schriften, Raster, Effekte, Fotostil | ja | ja |
+| Stile, Schriften, Raster, Effekte, Fotostil | mit Fachnamen | als Bild mit Adjektiven, ohne Fachnamen |
 | Platzhalterfotos und eigene Fotos | ja | ja |
 | Code, ZIP, KI-Prompt, Tokens | ja | erst nach dem Kauf, ohne Prompt und Tokens |
 | Erklärungen, Tipps, Prüfliste, Gegenmittel | ja | nicht enthalten |
-| Ergebnis | fertige Webseite und Angebot als PDF | Code kaufen oder Angebot anfordern |
+| Ergebnis | fertige Webseite und Angebot als PDF | selbst online stellen oder Angebot anfordern |
+| Anrede | du | Sie |
+
+### So führt die Kundenfassung
+Betrieb, Eindruck, Farbe, Schrift, Anordnung, Bewegung, Inhalt, Fertig. Jeder Schritt stellt eine Frage und hat
+schon eine Vorgabe, „Weiter“ geht also immer. Die Schritte oben sind anklickbar, die Zurück-Taste des Browsers
+funktioniert, und wer später wiederkommt, macht dort weiter.
+
+- Jede Möglichkeit ist ein kleines Bild der eigenen Webseite, mit eigenem Namen und passenden Fotos. Darunter
+  stehen nur Worte wie „leicht, schwebend“. Alle Worte stehen in `js/worte.js` und lassen sich dort frei ändern.
+- Bewegungen führen sich selbst vor: erst „ohne“, dann „mit“. Das läuft auch am Handy. Wer im System weniger
+  Bewegung eingestellt hat, sieht nur das Ergebnis.
+- In der Werkstatt steht bei Stilen, Schriften, Rastern und Effekten „Beim Kunden: …“. So findest du im
+  Gespräch vom Wort zum Fachnamen.
+- `bauen.mjs` nimmt Fachnamen und Erklärungen heraus und bricht ab, falls doch einer übrig bleibt.
+
+### In die eigene Agenturseite einbinden, z. B. bei Querstrich
+Empfohlen ist eine eigene Adresse wie `baukasten.deine-domain.de` und ein normaler Link darauf, kein Rahmen
+in der Seite. So bleiben die strengen Sicherheitsangaben der Agenturseite unverändert, am Handy gibt es kein
+Blättern im Blättern, und beide Teile lassen sich getrennt aktualisieren.
+
+1. Kundenfassung nach Weg 1 oder 2 unter der Unterdomain hochladen.
+2. In `config.js` eintragen: `name`, `webseite` (der Name oben links führt dorthin zurück), `farbe` als
+   Hausfarbe, `impressum`, `datenschutz` und Preise.
+3. Auf der Agenturseite bei den Preisen verlinken und den Baukasten in der Datenschutzerklärung erwähnen.
 
 ### Backend: zwei Wege, beide ohne PHP
 `kunden/server/server.js` nutzt nur Web-Standards und läuft deshalb unverändert an zwei Orten:
@@ -93,7 +118,7 @@ Ganz ohne Server: `server: ""` setzen und `mail` ausfüllen. Die Anfrage öffnet
 Dieser Weg springt auch ein, wenn der direkte Versand einmal ausfällt.
 
 ### Code direkt verkaufen
-Ohne weitere Einrichtung steht bei „Code kaufen“ der Knopf „Kauf anfragen“: Du bekommst eine Mail,
+Ohne weitere Einrichtung steht bei „Selbst online stellen“ der Knopf „Kauf anfragen“: Du bekommst eine Mail,
 schickst eine Rechnung und danach das ZIP aus der Werkstatt. Für den Verkauf mit sofortigem Download:
 
 1. Konto bei Stripe anlegen und einen **eingeschränkten Schlüssel** nur mit Schreibrecht für Checkout Sessions
@@ -119,8 +144,8 @@ Wer schon normalen Webspace hat, wählt beim Kauf die Fassung mit `kontakt.php` 
 Shop, Login, Buchung und ähnliche Funktionen sind nicht enthalten.
 
 ### Von der Anfrage zum Angebot
-1. Kundinnen und Kunden beantworten drei Fragen, bauen ihre Seiten und wählen
-   „Code kaufen“ oder „Angebot anfordern“.
+1. Kundinnen und Kunden gehen die acht Schritte durch und wählen
+   „Fertig einrichten lassen“ oder „Selbst online stellen“.
 2. Du bekommst eine Mail mit Kontakt, Wünschen und dem kompletten Entwurf, Logo und eigene Fotos
    hängen an. „Antworten“ geht direkt an sie.
 3. Die ganze Mail in der Werkstatt unter **Angebot** einfügen, dann die Bilder aus dem Anhang
@@ -154,11 +179,11 @@ Auf einem echten iPhone und einem Samsung-Gerät ist es noch nicht geprüft.
     node --test cybersecurity/test/*.test.mjs
 
 Sie starten den echten Server mit nachgebautem Stripe und Postfach und prüfen Versand, Kauf, Angriffe und
-Kopfzeilen. `.github/workflows/pruefen.yml` führt sie bei jedem Pull Request aus und prüft dazu, ob die
+Kopfzeilen. Dazu prüfen sie, dass die Kundenfassung keine Fachnamen enthält und jede Möglichkeit Worte hat. `.github/workflows/pruefen.yml` führt sie bei jedem Pull Request aus und prüft dazu, ob die
 Kundenfassung frisch gebaut ist und das Docker-Abbild startet.
 
 ### Ändern
-Quellen sind `index.html`, `js/`, `css/`, `fotos/`, `kunden/seite/config.js`, `kunden/server/server.js` und `kunden/server/node.js`.
+Quellen sind `index.html` (Werkstatt), `kunde.html` (Kundenfassung), `js/`, `css/`, `fotos/`, `kunden/seite/config.js`, `kunden/server/server.js` und `kunden/server/node.js`.
 Alles andere in `kunden/seite/` sowie `kunden/server/generator.js` ist erzeugt und wird nach jeder Änderung
 neu gebaut (Node, keine Dependencies):
 
@@ -169,17 +194,19 @@ neu gebaut (Node, keine Dependencies):
 | Datei | Inhalt |
 | --- | --- |
 | `js/daten.js` | Schriften, Raster, Effekte, Stile, Branchen und Beispieltexte. Ein neuer Eintrag erscheint überall automatisch. |
+| `js/worte.js` | Adjektive für Kunden, Orte der Bewegungen und fertige Farbwelten |
 | `js/fotos.js`, `fotos/` | Platzhalterfotos mit Branche, Bildbeschreibung, Urheber und Quelle. Das erste Foto einer Branche ist das Kopfbild. |
 | `js/seiten.js` | Seiten und Abschnitte der Webseite, für Vorschau und Export gemeinsam |
 | `js/bau.js` | Erzeugt das CSS aus Stil, Schriften, Raster und Effekten |
 | `js/export.js` | Baut das ZIP mit allen Seiten |
 | `js/sicherheit.js` | 18 Fehlerklassen, Prüfliste, Prompt-Bausteine |
-| `js/studio.js`, `css/handbuch.css` | Oberfläche |
+| `js/studio.js`, `css/handbuch.css` | Vorschau und Bearbeiten für beide Fassungen, Oberfläche der Werkstatt |
+| `kunde.html`, `js/kunde.js`, `css/kunde.css` | geführter Ablauf der Kundenfassung |
 | `js/angebot.js` | Angebot aus einer Anfrage, nur Werkstatt |
 | `kunden/server/server.js` | Mailversand, Verkauf und Auslieferung |
 | `kunden/wrangler.jsonc` | Einrichtung für Cloudflare |
 | `kunden/server/node.js`, `Dockerfile`, `compose.yaml` | dasselbe für den eigenen Server |
-| `test/` | Tests für den Server |
+| `test/` | Tests für Server und Kundenfassung |
 | `fonts/` | Schriften unter SIL Open Font License, siehe `fonts/LIZENZEN.txt` |
 
 Die Platzhalterfotos kommen aus zwei Quellen, beide mit CC0 gekennzeichnet (ohne Namensnennung

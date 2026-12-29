@@ -114,7 +114,7 @@ const HERO = {
 .hero .knoepfe{justify-content:center}
 .hero .bild{aspect-ratio:21/9;border-radius:var(--radius);margin-top:calc(var(--raum)*2)}
 @container (max-width:540px){.hero .bild{aspect-ratio:3/2}}`,
-  voll:`.hero{position:relative;isolation:isolate;overflow:clip;display:grid;align-items:end;min-height:min(44rem,78cqi);padding-top:calc(var(--raum)*6)}
+  voll:`.hero{position:relative;isolation:isolate;overflow:clip;display:grid;grid-template-columns:minmax(0,1fr);align-items:end;min-height:min(44rem,78cqi);padding-top:calc(var(--raum)*6)}
 .hero .bild{position:absolute;inset:-26px 0;z-index:-2}
 .hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,var(--papier) 12%,color-mix(in srgb,var(--papier) 72%,transparent) 55%,transparent)}
 @container (max-width:540px){.hero{min-height:36rem}}`,
@@ -167,7 +167,7 @@ function baueCSS(z, {fonts = false, web = null} = {}) {
 .seite,.seite *,.seite ::before{box-sizing:border-box}
 .seite{position:relative;container-type:inline-size;overflow-x:clip;background:var(--papier);color:var(--tinte);font:400 var(--basis)/1.6 var(--text);overflow-wrap:break-word}
 h1,h2,h3{font-family:var(--kopf);font-weight:var(--staerke);letter-spacing:${eng}em;line-height:1.04;margin:0;text-wrap:balance${z.up ? ";text-transform:uppercase" : ""}}
-h1{font-size:calc(clamp(calc(var(--h1)*.42),${(h1 / 11.4).toFixed(2)}cqi,var(--h1))*var(--mass,1));overflow-wrap:break-word;line-height:.98;max-width:12em}
+h1{font-size:max(calc(var(--basis)*1.5),calc(clamp(calc(var(--h1)*.42),${(h1 / 11.4).toFixed(2)}cqi,var(--h1))*var(--mass,1)));overflow-wrap:break-word;line-height:.98;max-width:12em}
 h2{font-size:clamp(calc(var(--h2)*.66),${(z.b * z.q ** 3 * breit / 10).toFixed(2)}cqi,var(--h2))}
 h3{font-size:var(--h3);line-height:1.15}
 p{margin:0;text-wrap:pretty}

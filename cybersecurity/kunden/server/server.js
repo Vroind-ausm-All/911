@@ -62,8 +62,8 @@ async function bilder(liste) {
 function angaben(f) {
   const name = zeile(f.wer, 80), mail = zeile(f.mail, 121);
   const text = (typeof f.text === "string" ? f.text : "").replace(/\r\n/g, "\n").replace(/[^\P{C}\n]/gu, "").trim();
-  if (!name) throw new Halt(422, "Bitte trage deinen Namen ein.", {feld: "wer"});
-  if (!istMail(mail)) throw new Halt(422, "Bitte prüfe deine E-Mail-Adresse.", {feld: "mail"});
+  if (!name) throw new Halt(422, "Bitte tragen Sie Ihren Namen ein.", {feld: "wer"});
+  if (!istMail(mail)) throw new Halt(422, "Bitte prüfen Sie Ihre E-Mail-Adresse.", {feld: "mail"});
   if (!text || text.length > 150000) throw new Halt(422, "Die Anfrage ist leer oder zu lang.");
   return {name, mail, text};
 }
@@ -72,7 +72,7 @@ const anschluss = ip => ip.includes(":") ? ip.split("::")[0].split(":").slice(0,
 async function bremse(umgebung, anfrage, zweck) {
   const schluessel = `${zweck} ${anschluss(anfrage.headers.get("CF-Connecting-IP") || "")}`;
   const [person, alle] = await Promise.all([umgebung.BREMSE.limit({key: schluessel}), umgebung.BREMSE_GESAMT.limit({key: zweck})]);
-  if (!person.success || !alle.success) throw new Halt(429, "Das waren viele Anfragen kurz hintereinander. Bitte versuche es in ein paar Minuten noch einmal.");
+  if (!person.success || !alle.success) throw new Halt(429, "Das waren viele Anfragen kurz hintereinander. Bitte versuchen Sie es in ein paar Minuten noch einmal.");
 }
 const nummer = (art, stellen) => `${art}-${new Date().toISOString().slice(2, 10).replaceAll("-", "")}-${[...crypto.getRandomValues(new Uint8Array(stellen))].map(b => b.toString(16).padStart(2, "0")).join("").toUpperCase()}`;
 
@@ -107,7 +107,7 @@ async function stripe(e, weg, daten, einmalig) {
   } catch (f) { console.error("Stripe:", f?.name || "Fehler"); }
   if (a?.status === 200 && r && typeof r === "object") return r;
   if (a) console.error("Stripe:", a.status, r?.error?.code || r?.error?.type || "");
-  throw a?.status === 404 ? new Halt(404, "Diese Bestellung gibt es nicht.") : new Halt(502, "Der Zahlungsdienst antwortet gerade nicht. Bitte versuche es gleich noch einmal.");
+  throw a?.status === 404 ? new Halt(404, "Diese Bestellung gibt es nicht.") : new Halt(502, "Der Zahlungsdienst antwortet gerade nicht. Bitte versuchen Sie es gleich noch einmal.");
 }
 
 /* ---------- Entwurf ---------- */
@@ -175,7 +175,7 @@ async function bestellen(anfrage, u, e) {
     line_items: {0: {quantity: 1, price_data: {currency: e.waehrung.toLowerCase(), unit_amount: e.cent, product_data: {name: `Webseite als Code: ${projekt}`, description: `Bestellung ${nr}, Download direkt nach der Zahlung`}}}},
     metadata: marken, payment_intent_data: {metadata: marken}
   }, nr);
-  if (typeof s.url !== "string" || typeof s.id !== "string") throw new Halt(502, "Der Zahlungsdienst antwortet gerade nicht. Bitte versuche es gleich noch einmal.");
+  if (typeof s.url !== "string" || typeof s.id !== "string") throw new Halt(502, "Der Zahlungsdienst antwortet gerade nicht. Bitte versuchen Sie es gleich noch einmal.");
   /* Erst ablegen, dann zur Zahlung: Ohne gespeicherten Entwurf darf niemand bezahlen. */
   await lege(u, s.id, {entwurf: f.entwurf, ton: f.ton, ablage: f.ablage}, dabei);
   await sende(u, e, {an: e.an, antwort: mail, dabei, betreff: `Bestellung ${nr} begonnen: ${projekt}`, text:
@@ -188,8 +188,8 @@ async function bestaetige(s, u, e, seite) {
   const m = s.metadata, kunde = s.customer_details?.email || s.customer_email;
   if (m.geliefert || !istMail(kunde)) return;
   await stripe(e, `checkout/sessions/${s.id}`, {metadata: {geliefert: new Date().toISOString()}});
-  const nr = zeile(m.nummer, 20), text = `Danke für deine Bestellung.\n\nBestellung: ${nr}\nBezahlt: ${geld(s.amount_total, e.waehrung)}\n\nHier lädst du deine Webseite als ZIP-Datei, auch auf einem anderen Gerät:\n${seite}?bezahlt=${s.id}#briefing\n\nDer Link gilt ${TAGE} Tage. Wer ihn hat, kann die Dateien laden, gib ihn also nicht weiter.\n\nDu hast zugestimmt, dass die Lieferung sofort beginnt, und bestätigt, dass dein Widerrufsrecht damit erlischt.\n\nKlappt etwas nicht, antworte einfach auf diese Nachricht.\n`;
-  if (!await sende(u, e, {an: kunde, antwort: e.an, betreff: `Deine Webseite, Bestellung ${nr}`, text}))
+  const nr = zeile(m.nummer, 20), text = `Danke für Ihre Bestellung.\n\nBestellung: ${nr}\nBezahlt: ${geld(s.amount_total, e.waehrung)}\n\nHier laden Sie Ihre Webseite als ZIP-Datei, auch auf einem anderen Gerät:\n${seite}?bezahlt=${s.id}#briefing\n\nDer Link gilt ${TAGE} Tage. Wer ihn hat, kann die Dateien laden, geben Sie ihn also nicht weiter.\n\nSie haben zugestimmt, dass die Lieferung sofort beginnt, und bestätigt, dass Ihr Widerrufsrecht damit erlischt.\n\nKlappt etwas nicht, antworten Sie einfach auf diese Nachricht.\n`;
+  if (!await sende(u, e, {an: kunde, antwort: e.an, betreff: `Ihre Webseite, Bestellung ${nr}`, text}))
     await sende(u, e, {an: e.an, antwort: kunde, betreff: `Bitte weiterleiten: Bestätigung für Bestellung ${nr}`, text: `Diese Bestätigung kam bei ${kunde} nicht an. Bitte schick sie selbst.\n\n${text}`});
 }
 const meldetStripe = u => /^whsec_\w+$/.test(u.STRIPE_MELDUNG || "");
@@ -200,13 +200,13 @@ async function abholen(anfrage, u, e) {
   if (typeof id !== "string" || !KENNUNG.test(id)) throw new Halt(400, "Diese Bestellung gibt es nicht.");
   const s = await stripe(e, `checkout/sessions/${id}`), m = s.metadata || {}, nr = {nummer: zeile(m.nummer, 20)};
   if (m.quelle !== "web-baukasten") throw new Halt(404, "Diese Bestellung gibt es nicht.");
-  if (s.payment_status !== "paid") throw new Halt(402, s.status === "complete" ? "Deine Zahlung ist unterwegs, aber noch nicht bestätigt. Schau später noch einmal hier vorbei." : "Diese Bestellung ist noch nicht bezahlt.", {offen: s.status === "open", verfallen: s.status === "expired", ...nr});
-  if (!(s.created > Date.now() / 1000 - TAGE * 86400)) throw new Halt(410, `Der Download war ${TAGE} Tage lang möglich. Bitte melde dich kurz, dann bekommst du die Dateien noch einmal.`, nr);
+  if (s.payment_status !== "paid") throw new Halt(402, s.status === "complete" ? "Ihre Zahlung ist unterwegs, aber noch nicht bestätigt. Schauen Sie später noch einmal hier vorbei." : "Diese Bestellung ist noch nicht bezahlt.", {offen: s.status === "open", verfallen: s.status === "expired", ...nr});
+  if (!(s.created > Date.now() / 1000 - TAGE * 86400)) throw new Halt(410, `Der Download war ${TAGE} Tage lang möglich. Bitte melden Sie sich kurz, dann bekommen Sie die Dateien noch einmal.`, nr);
   const da = await nimm(u, id);
-  if (!da) throw new Halt(503, "Deine Zahlung ist da, deine Webseite wird noch bereitgestellt. Bitte versuche es in einer Minute noch einmal. Klappt es dann nicht, melde dich kurz mit der Bestellnummer.", nr);
+  if (!da) throw new Halt(503, "Ihre Zahlung ist da, Ihre Webseite wird noch bereitgestellt. Bitte versuchen Sie es in einer Minute noch einmal. Klappt es dann nicht, melden Sie sich kurz mit der Bestellnummer.", nr);
   const w = entwurf(da.felder), logo = da.dabei.get("logo.png"), hole = async pfad => { const a = await u.ASSETS.fetch(new URL("/" + pfad, adresse)); return a.ok ? new Uint8Array(await a.arrayBuffer()) : null; };
   const fertig = await baueWebseite({...w, logo: logo && {daten: logo, ton: w.ton}, fotos: new Map([...da.dabei].filter(([n]) => n !== "logo.png").map(([n, d]) => [n.slice(0, -4), d])), hole});
-  if (fertig.fehlt.length) { console.error("Dateien fehlen:", fertig.fehlt.join(", ")); throw new Halt(500, "Deine Webseite ließ sich nicht vollständig packen. Bitte melde dich kurz, dann bekommst du die Dateien.", nr); }
+  if (fertig.fehlt.length) { console.error("Dateien fehlen:", fertig.fehlt.join(", ")); throw new Halt(500, "Ihre Webseite ließ sich nicht vollständig packen. Bitte melden Sie sich kurz, dann bekommen Sie die Dateien.", nr); }
   if (!meldetStripe(u)) await bestaetige(s, u, e, adresse.origin + "/");
   return new Response(fertig.blob, {headers: {...KOPF, "Content-Type": "application/zip", "Content-Disposition": 'attachment; filename="webseite.zip"', "X-Seiten": String(fertig.seiten), "X-Nummer": nr.nummer}});
 }
@@ -253,7 +253,7 @@ export default {
     } catch (f) {
       if (f instanceof Halt) return f.antwort();
       console.error("Unerwartet:", f?.name || "Fehler");
-      return json(500, {fehler: "Da ist etwas schiefgegangen. Bitte versuche es gleich noch einmal."});
+      return json(500, {fehler: "Da ist etwas schiefgegangen. Bitte versuchen Sie es gleich noch einmal."});
     }
   }
 };

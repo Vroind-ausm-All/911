@@ -7,7 +7,7 @@ const LOREM = ["Lorem ipsum", "Ut labore", "Magna aliquyam", "Diam voluptua", "V
 const SATZ = ["Dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt.", "At vero eos et accusam et justo duo dolores et ea rebum.", "Stet clita kasd gubergren, no sea takimata sanctus est.", "Consetetur sadipscing elitr, sed diam nonumy eirmod.", "Et accusam et justo duo dolores, stet clita kasd gubergren.", "Sanctus est lorem ipsum dolor sit amet, sed diam erat."];
 const ABSATZ = "Consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum.";
 const PERSON = `<circle cx="200" cy="118" r="58" fill="${A}"/><path d="M84 300c0-70 50-112 116-112s116 42 116 112z" fill="${T}"/>`;
-const FOTOSTILE = [{id: "natur", name: "Natürlich"}, {id: "sw", name: "Schwarzweiß"}, {id: "duo", name: "In deiner Farbe"}, {id: "grafik", name: "Grafik statt Fotos"}];
+const FOTOSTILE = [{id: "natur", name: "Natürlich"}, {id: "sw", name: "Schwarzweiß"}, {id: "duo", name: "In der Hauptfarbe"}, {id: "grafik", name: "Grafik statt Fotos"}];
 const GRUENDE = ["Hell", "Fläche", "Dunkel", "Akzent"];
 
 /* Eigene Inhalte: {name, slogan, branche, logo}. Alles Fehlende bleibt Lorem ipsum.
@@ -58,7 +58,7 @@ ${reihe(c.n, i => `      <article class="karte">
 .paar.v1 .bild{order:-1}
 .paar.v2{grid-template-columns:minmax(0,1fr)}.paar.v2 .bild{order:-1;aspect-ratio:21/9}
 @container (max-width:700px){.paar{grid-template-columns:minmax(0,1fr)}.paar.v2 .bild{aspect-ratio:3/2}}`},
-  {id: "galerie", name: "Fotogalerie", g: 0, v: ["Gleichmäßig", "Mauerwerk", "Eines groß"], n: [2, 6, 12], bau: c => `<section${c.attr("inhalt")}>
+  {id: "galerie", name: "Fotogalerie", g: 0, v: ["Gleichmäßig", "Verschieden hoch", "Eines groß"], n: [2, 6, 12], bau: c => `<section${c.attr("inhalt")}>
     ${c.h2(c.b ? "Einblicke" : "Duo dolores")}
     <div class="galerie">
 ${reihe(c.n, i => `      ${c.foto("f" + i)}\n`)}    </div>
@@ -93,7 +93,7 @@ ${reihe(c.n, i => `      <div>${c.el("h3", "t" + i, LOREM[i])}${c.el("p", "e" + 
   {id: "ablauf", name: "Ablauf", g: 1, v: ["Nebeneinander", "Untereinander"], n: [2, 4, 8], bau: c => `<section${c.attr("inhalt")}>
     ${c.h2(c.b ? "So läuft es ab" : "Et justo duo")}
     <ol class="schritte">
-${reihe(c.n, i => `      <li>${c.el("h3", "t" + i, c.b ? ["Melde dich", "Wir sprechen darüber", "Wir legen los", "Fertig"][i] || "Schritt " + (i + 1) : LOREM[i])}${c.el("p", "p" + i, SATZ[i % 6])}</li>\n`)}    </ol>
+${reihe(c.n, i => `      <li>${c.el("h3", "t" + i, c.b ? ["Sie melden sich", "Wir sprechen darüber", "Wir legen los", "Fertig"][i] || "Schritt " + (i + 1) : LOREM[i])}${c.el("p", "p" + i, SATZ[i % 6])}</li>\n`)}    </ol>
   </section>`,
    css: `.schritte{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:calc(var(--raum)*1.5) var(--raum)}
 .schritte li{counter-increment:s;display:grid;grid-template-columns:minmax(0,1fr);gap:.6em;align-content:start}
@@ -119,7 +119,7 @@ ${reihe(c.n, i => `      <div>${c.foto("f" + i, "person")}${c.el("h3", "t" + i, 
   {id: "zeiten", name: "Zeiten und Anfahrt", g: 1, v: ["Ohne Foto", "Mit Foto"], n: [1, 3, 7], bau: c => `<section${c.attr("ort")}>
     <div>${c.h2("Öffnungszeiten")}
     <dl>${reihe(c.n, i => `<div>${c.el("dt", "t" + i, ["Montag bis Freitag", "Samstag", "Sonntag"][i] || "Nach Absprache")}${c.el("dd", "e" + i, ["00 bis 00 Uhr", "00 bis 00 Uhr", "geschlossen"][i] || "00 bis 00 Uhr")}</div>`)}</dl></div>
-    <div>${c.el("h3", "o", "So findest du uns")}
+    <div>${c.el("h3", "o", "So finden Sie uns")}
     ${c.el("p", "p", "Musterstraße 1\n12345 Musterstadt")}
     ${c.el("p", "p2", "Telefon 01234 567890")}</div>${c.v ? "\n    " + c.foto("f") : ""}
   </section>`,
@@ -131,7 +131,7 @@ ${reihe(c.n, i => `      <div>${c.foto("f" + i, "person")}${c.el("h3", "t" + i, 
   {id: "fragen", name: "Häufige Fragen", g: 0, n: [2, 4, 12], bau: c => `<section${c.attr("inhalt")}>
     ${c.h2(c.b ? "Häufige Fragen" : "Quis nostrud?")}
     <div class="fragen">
-${reihe(c.n, i => `      <details${c.edit ? " open" : ""}><summary>${c.el("span", "t" + i, c.b ? ["Wie läuft es ab?", "Was kostet es?", "Wie schnell geht es?", "Wie erreiche ich euch?"][i] || "Noch eine Frage?" : LOREM[i] + " dolor sit?")}</summary>${c.el("p", "p" + i, SATZ[i % 6])}</details>\n`)}    </div>
+${reihe(c.n, i => `      <details${c.edit ? " open" : ""}><summary>${c.el("span", "t" + i, c.b ? ["Wie läuft es ab?", "Was kostet es?", "Wie schnell geht es?", "Wie erreiche ich Sie?"][i] || "Noch eine Frage?" : LOREM[i] + " dolor sit?")}</summary>${c.el("p", "p" + i, SATZ[i % 6])}</details>\n`)}    </div>
   </section>`,
    css: `.fragen{max-width:52rem}.fragen details{border-top:max(1px,var(--rahmen)) solid color-mix(in srgb,var(--tinte) 30%,transparent)}
 .fragen summary{display:flex;justify-content:space-between;gap:var(--raum);padding:.9em 0;font:var(--staerke) var(--h3)/1.25 var(--kopf);cursor:pointer;list-style:none}
@@ -149,7 +149,7 @@ ${reihe(c.n, i => `      <details${c.edit ? " open" : ""}><summary>${c.el("span"
 .lesen.v1 div{max-width:none;columns:2;column-gap:calc(var(--raum)*2)}
 @container (max-width:700px){.lesen.v1 div{columns:1}}`},
   {id: "kontakt", name: "Kontaktformular", g: 0, v: ["Mit Adresse", "Nur Formular"], bau: c => `<section${c.attr("kontakt")}>
-    <div>${c.h2(c.b ? "Schreib uns" : "Consetetur")}
+    <div>${c.h2(c.b ? "Schreiben Sie uns" : "Consetetur")}
     ${c.el("p", "p", SATZ[1])}${c.v ? "" : `
     ${c.el("p", "p2", "Musterstraße 1\n12345 Musterstadt\nTelefon 01234 567890")}`}</div>
     <form action="${c.m.ablage === "cloudflare" ? "api/kontakt" : "kontakt.php"}" method="post">
@@ -157,7 +157,7 @@ ${reihe(c.n, i => `      <details${c.edit ? " open" : ""}><summary>${c.el("span"
       <label>E-Mail<input type="email" name="mail" autocomplete="email" required maxlength="120"></label>
       <label>Nachricht<textarea name="nachricht" rows="5" required maxlength="4000"></textarea></label>
       <label class="falle" aria-hidden="true">Firma 2<input name="firma2" tabindex="-1" autocomplete="off"></label>
-      <p class="hinweis">Deine Angaben nutzen wir nur für die Antwort. Mehr dazu unter <a href="datenschutz.html">Datenschutz</a>.</p>
+      <p class="hinweis">Ihre Angaben nutzen wir nur für die Antwort. Mehr dazu unter <a href="datenschutz.html">Datenschutz</a>.</p>
       ${c.edit ? c.el("span", "k", "Absenden", ' class="knopf"') : `<button class="knopf">${esc(c.s.x.k || "Absenden")}</button>`}
     </form>
   </section>`,

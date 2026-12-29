@@ -29,9 +29,9 @@ const baueHTML = (z, nr = 0, web = WEB, m = INHALT) => mitExportwegen(n => {
 }, m);
 /* Impressum, Datenschutz und Dank nach dem Absenden: gleicher Rahmen, einfacher Text */
 const NEBENSEITEN = {
-  "impressum.html": ["Impressum", "Hier gehört dein Impressum hin. Ersetze diesen Text vor der Veröffentlichung."],
-  "datenschutz.html": ["Datenschutz", "Hier gehört deine Datenschutzerklärung hin. Ersetze diesen Text vor der Veröffentlichung.\nZu dieser Seite gilt: Schriften und Bilder gehören zur Seite selbst. Es gibt keine Cookies und keine Aufrufe fremder Server. Das Kontaktformular schickt eine E-Mail und speichert nichts."],
-  "danke.html": ["Danke", "Deine Nachricht ist angekommen. Wir melden uns bald."]
+  "impressum.html": ["Impressum", "Hier gehört Ihr Impressum hin. Ersetzen Sie diesen Text vor der Veröffentlichung."],
+  "datenschutz.html": ["Datenschutz", "Hier gehört Ihre Datenschutzerklärung hin. Ersetzen Sie diesen Text vor der Veröffentlichung.\nZu dieser Seite gilt: Schriften und Bilder gehören zur Seite selbst. Es gibt keine Cookies und keine Aufrufe fremder Server. Das Kontaktformular schickt eine E-Mail und speichert nichts."],
+  "danke.html": ["Danke", "Ihre Nachricht ist angekommen. Wir melden uns bald."]
 };
 const nebenseite = (z, web, m, [titel, text]) => mitExportwegen(n => {
   const s = {k: 1e6, n: titel, teile: [{t: "titel", k: 1e6 + 1, v: 0, g: 0, n: 0, x: {h: titel, p: text}, b: {}, l: {}}]};
@@ -48,10 +48,10 @@ const startCSS = (z, web = WEB) => baueCSS(z, {fonts: true, web}) + "\nbody{marg
 
 /* Formular: verschickt eine Mail und speichert nichts */
 const KONTAKTPHP = `<?php
-/* Kontaktformular. Trage hier zwei Adressen ein, dann funktioniert es. Braucht PHP 8.1 oder neuer. */
+/* Kontaktformular. Tragen Sie hier zwei Adressen ein, dann funktioniert es. Braucht PHP 8.1 oder neuer. */
 declare(strict_types=1);
 const EMPFAENGER = '';   // hierhin gehen die Nachrichten
-const ABSENDER   = '';   // eine Adresse deiner eigenen Domain, z. B. webseite@example.com
+const ABSENDER   = '';   // eine Adresse Ihrer eigenen Domain, z. B. webseite@example.com
 
 function zurueck(int $status, string $text): never {
     http_response_code($status);
@@ -70,7 +70,7 @@ if (($_POST['firma2'] ?? '') !== '') { header('Location: danke.html', true, 303)
 $name = zeile($_POST['name'] ?? '', 80);
 $mail = filter_var(zeile($_POST['mail'] ?? '', 120), FILTER_VALIDATE_EMAIL);
 $text = trim(preg_replace('/[^\\P{C}\\n]+/u', '', is_string($_POST['nachricht'] ?? null) ? $_POST['nachricht'] : '') ?? '');
-if ($name === '' || !$mail || $text === '' || strlen($text) > 16000) zurueck(422, 'Bitte fülle alle Felder aus und prüfe deine E-Mail-Adresse.');
+if ($name === '' || !$mail || $text === '' || strlen($text) > 16000) zurueck(422, 'Bitte füllen Sie alle Felder aus und prüfen Sie Ihre E-Mail-Adresse.');
 if (!filter_var(EMPFAENGER, FILTER_VALIDATE_EMAIL) || !filter_var(ABSENDER, FILTER_VALIDATE_EMAIL)) zurueck(503, 'Das Formular ist noch nicht eingerichtet.');
 $ok = @mail(EMPFAENGER, '=?UTF-8?B?' . base64_encode("Nachricht von $name") . '?=', chunk_split(base64_encode("Name: $name\\nE-Mail: $mail\\n\\n$text\\n")), [
     'From' => ABSENDER, 'Reply-To' => $mail, 'MIME-Version' => '1.0',
@@ -86,7 +86,7 @@ const KONTAKTWORKER = `/* Kontaktformular: schickt eine Mail und speichert nicht
 const zeile = (w, max) => [...(typeof w === "string" ? w : "").replace(/[\\p{C}\\s]+/gu, " ").trim()].slice(0, max).join("");
 const istMail = w => w.length <= 120 && /^[^\\s@<>",;:()]+@[^\\s@<>",;:()]+\\.[a-z]{2,63}$/i.test(w);
 const KOPF = {"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'"};
-const hinweis = (status, text) => new Response(\`<!DOCTYPE html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nachricht nicht gesendet</title><p>\${text}</p><p>Mit der Zurück-Taste kommst du wieder zum Formular.</p></html>\`, {status, headers: {...KOPF, "Content-Type": "text/html; charset=utf-8"}});
+const hinweis = (status, text) => new Response(\`<!DOCTYPE html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nachricht nicht gesendet</title><p>\${text}</p><p>Mit der Zurück-Taste kommen Sie wieder zum Formular.</p></html>\`, {status, headers: {...KOPF, "Content-Type": "text/html; charset=utf-8"}});
 const weiter = (anfrage, ziel) => new Response(null, {status: 303, headers: {...KOPF, Location: new URL(ziel, anfrage.url).href}});
 
 export default {
@@ -102,7 +102,7 @@ export default {
       if (f.get("firma2")) return weiter(anfrage, "/danke");
       const name = zeile(f.get("name"), 80), mail = zeile(f.get("mail"), 121);
       const text = String(f.get("nachricht") || "").replace(/\\r\\n/g, "\\n").replace(/[^\\P{C}\\n]/gu, "").trim();
-      if (!name || !istMail(mail) || !text || text.length > 4000) return hinweis(422, "Bitte fülle alle Felder aus und prüfe deine E-Mail-Adresse.");
+      if (!name || !istMail(mail) || !text || text.length > 4000) return hinweis(422, "Bitte füllen Sie alle Felder aus und prüfen Sie Ihre E-Mail-Adresse.");
       if (!umgebung.EMPFAENGER || !umgebung.ABSENDER) return hinweis(503, "Das Formular ist noch nicht eingerichtet.");
       await umgebung.MAIL.send({to: umgebung.EMPFAENGER, from: {name: "Webseite", email: umgebung.ABSENDER}, replyTo: mail, subject: \`Nachricht von \${name}\`, text: \`Name: \${name}\\nE-Mail: \${mail}\\n\\n\${text}\\n\`});
       return weiter(anfrage, "/danke");
@@ -120,7 +120,7 @@ const SICHERKOPF = {
   "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()", "Cross-Origin-Opener-Policy": "same-origin", "Strict-Transport-Security": "max-age=31536000"
 };
 const HEADERS = `/*\n${Object.entries(SICHERKOPF).map(([k, w]) => `  ${k}: ${w}`).join("\n")}\n`;
-const HTACCESS = `# Sicherheitsangaben für jede Seite. Meldet dein Webspace einen Fehler 500, lösche diese Datei.\n<IfModule mod_headers.c>\n${Object.entries(SICHERKOPF).map(([k, w]) => `  Header always set ${k} "${w}"`).join("\n")}\n</IfModule>\n`;
+const HTACCESS = `# Sicherheitsangaben für jede Seite. Meldet Ihr Webspace einen Fehler 500, löschen Sie diese Datei.\n<IfModule mod_headers.c>\n${Object.entries(SICHERKOPF).map(([k, w]) => `  Header always set ${k} "${w}"`).join("\n")}\n</IfModule>\n`;
 const wranglerDatei = (m, formular) => JSON.stringify({
   name: (m.name || "").toLowerCase().replace(/[äöüß]/g, b => ({ä: "ae", ö: "oe", ü: "ue", ß: "ss"})[b]).normalize("NFD").replace(/\p{M}/gu, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50).replace(/-$/, "") || "meine-webseite",
   compatibility_date: "2026-12-01", preview_urls: false,
@@ -134,32 +134,32 @@ const benutzteFotos = (z, web, m) => [...new Set(web.seiten.flatMap((_, nr) => [
 function liesmich(z, web, m) {
   const formular = web.seiten.some(s => s.teile.some(t => t.t === "kontakt"));
   const wolke = m.ablage === "cloudflare";
-  return `${m.name || "Deine Webseite"}
+  return `${m.name || "Ihre Webseite"}
 
 So geht die Seite online
-1. ${wolke ? "Im Ordner webseite " : ""}impressum.html und datenschutz.html mit deinen Angaben füllen. Beides ist für geschäftliche Seiten Pflicht.
+1. ${wolke ? "Im Ordner webseite " : ""}impressum.html und datenschutz.html mit Ihren Angaben füllen. Beides ist für geschäftliche Seiten Pflicht.
 ${wolke ? `2. Node.js installieren (nodejs.org) und in diesem Ordner ein Terminal öffnen.
-3. "npx wrangler@4 login" eingeben und dich bei Cloudflare anmelden.
-4. "npx wrangler@4 deploy" eingeben. Danach steht die Adresse deiner Seite da.
-5. Deine eigene Domain verbindest du bei Cloudflare unter Workers, Settings, Domains.
-${formular ? `6. Für das Kontaktformular bei Cloudflare unter Email deine Domain einrichten und deine Adresse bestätigen. Dann:
+3. "npx wrangler@4 login" eingeben und sich bei Cloudflare anmelden.
+4. "npx wrangler@4 deploy" eingeben. Danach steht die Adresse Ihrer Seite da.
+5. Ihre eigene Domain verbinden Sie bei Cloudflare unter Workers, Settings, Domains.
+${formular ? `6. Für das Kontaktformular bei Cloudflare unter Email Ihre Domain einrichten und Ihre Adresse bestätigen. Dann:
    "npx wrangler@4 secret put EMPFAENGER"   hierhin gehen die Nachrichten, die bestätigte Adresse
-   "npx wrangler@4 secret put ABSENDER"     eine Adresse deiner eigenen Domain
+   "npx wrangler@4 secret put ABSENDER"     eine Adresse Ihrer eigenen Domain
    Danach das Formular einmal selbst ausprobieren.
-` : ""}` : `2. Alles in diesem Ordner auf deinen Webspace laden, am besten per SFTP. Dazu gehört auch die Datei .htaccess, manche Programme blenden sie aus.
+` : ""}` : `2. Alles in diesem Ordner auf Ihren Webspace laden, am besten per SFTP. Dazu gehört auch die Datei .htaccess, manche Programme blenden sie aus.
 3. Beim Anbieter das kostenlose SSL-Zertifikat einschalten, damit die Seite mit https:// läuft.
 ${formular ? "4. In kontakt.php oben zwei E-Mail-Adressen eintragen. Danach das Formular einmal selbst ausprobieren.\n" : ""}`}
 Texte ändern
-Jede Seite ist eine HTML-Datei. Öffne sie in einem Texteditor und ersetze den Text zwischen den Marken.
+Jede Seite ist eine HTML-Datei. Öffnen Sie sie in einem Texteditor und ersetzen Sie den Text zwischen den spitzen Klammern.
 
 Bilder ändern
-Die Bilder liegen im Ordner bilder. Speichere dein eigenes Bild unter demselben Namen, dann erscheint es überall.
+Die Bilder liegen im Ordner bilder. Speichern Sie Ihr eigenes Bild unter demselben Namen, dann erscheint es überall.
 
 Farben und Schriften ändern
 Ganz oben in style.css stehen die Werte unter „Tokens“. Eine Änderung dort wirkt auf allen Seiten.
 
 Rechte
-Der Code gehört dir. Die Schriften stehen unter der SIL Open Font License, siehe fonts/LIZENZEN.txt.
+Der Code gehört Ihnen. Die Schriften stehen unter der SIL Open Font License, siehe fonts/LIZENZEN.txt.
 Die Platzhalterfotos sind mit CC0 freigegeben, siehe bilder/NACHWEIS.txt.
 `;
 }

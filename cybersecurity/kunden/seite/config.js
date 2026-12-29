@@ -1,11 +1,12 @@
 /* Name, Kontakt und Preise. Leere Felder erscheinen nicht auf der Seite. */
 const ANBIETER = {
   name: "",         // z. B. "Studio Muster"
-  webseite: "",     // z. B. "https://example.com"
+  webseite: "",     // z. B. "https://example.com", dorthin führt auch der Name oben links
   impressum: "",    // Link zu deinem Impressum
   datenschutz: "",  // Link zu deiner Datenschutzerklärung
   agb: "",          // Link zu deinen Geschäftsbedingungen, nötig für den direkten Verkauf
   widerruf: "",     // Link zu deiner Widerrufsbelehrung, nötig für den direkten Verkauf
+  farbe: "",        // Hausfarbe für Knöpfe und Markierungen im Baukasten, z. B. "#006d77"
   adresse: "",      // für das Angebot, Zeilen mit \n trennen: "Musterweg 1\n12345 Musterstadt"
 
   /* So kommen Anfragen zu dir. server ist das Programm in kunden/server/, leer heißt: nur über das Mailprogramm.

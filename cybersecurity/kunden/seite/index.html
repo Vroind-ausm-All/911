@@ -3,230 +3,161 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Web-Baukasten</title>
-<meta name="description" content="Stelle dir deine Webseite aus Stilen, Schriften, Rastern und Effekten zusammen und frage sie an.">
+<title>Webseite selbst gestalten</title>
+<meta name="description" content="In acht Schritten zur eigenen Webseite: auswählen, was gefällt, und das Ergebnis sofort sehen.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23e2001a'/><circle cx='62' cy='40' r='24' fill='%23fff'/><path d='M14 72h72v12H14z' fill='%23fff'/></svg>">
 <link rel="preload" href="fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="app.css?94b0a7f5f6">
+<link rel="stylesheet" href="app.css?ae77a4ccfa">
 </head>
 <body>
-<a class="sprung" href="#start">Direkt zum Schnellstart</a>
+<a class="sprung" href="#ablauf">Direkt zur Auswahl</a>
 
 <header class="leiste">
-  <a class="marke" href="#anfang"><i></i><span id="markenname">Web-Baukasten</span></a>
-  <nav aria-label="Kapitel">
-    <a href="#start">Start</a><a href="#studio">Baukasten</a><a href="#stile">Stile</a><a href="#schriften">Schriften</a><a href="#raster">Raster</a><a href="#effekte">Effekte</a><a href="#sicherheit">Sicherheit</a><a href="#briefing">Kaufen oder anfragen</a>
-  </nav>
+  <a class="marke" id="marke"><i></i><span id="markenname">Webseite selbst gestalten</span></a>
+  <nav aria-label="Schritte"><ol id="schritte"></ol></nav>
   <button id="thema" type="button" class="rund" aria-label="Helles oder dunkles Farbschema"><svg viewBox="0 0 20 20" width="18" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
 </header>
 
-<main id="anfang">
-<section class="auftakt innen">
-  <h1 class="tief" data-t="Aussuchen. Bauen. Mitnehmen."><span>Aussuchen. Bauen. Mitnehmen.</span></h1>
-  <p>Drei Fragen, drei Entwürfe. Such dir einen aus, bau deine ganze Webseite daraus und kauf den Code oder hol dir ein Angebot.</p>
+<main id="ablauf" class="innen ablauf">
+<div class="wahlspalte">
+
+<section class="schritt" data-schritt="betrieb" data-kurz="Betrieb">
+  <h1 class="tief" data-t="Worum geht es?" tabindex="-1"><span>Worum geht es?</span></h1>
+  <p class="einstieg">Ihre Webseite entsteht, während Sie auswählen. Sie können nichts kaputt machen und alles später ändern.</p>
+  <label class="gross">Wie heißt Ihr Betrieb?<input type="text" id="s-name" maxlength="80" autocomplete="organization" placeholder="Bäckerei Lorem"></label>
+  <fieldset><legend>Was machen Sie?</legend><div class="marken" id="s-branche"></div></fieldset>
+  <fieldset><legend>Was soll die Webseite für Sie tun?</legend><div class="marken" id="s-zweck"></div></fieldset>
+  <label class="gross">Ein Satz, der Sie beschreibt<input type="text" id="s-slogan" maxlength="60" autocomplete="off" placeholder="Ein kurzer Satz"></label>
+  <fieldset class="logofeld"><legend>Haben Sie ein Logo?</legend>
+    <div class="logozeile"><label class="knopf leer" for="s-logo" id="s-logotext">Logo auswählen</label><input type="file" id="s-logo" class="unsichtbar" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+      <span id="s-logobild" hidden></span><button type="button" class="rund" id="s-logoweg" aria-label="Logo entfernen" hidden><svg viewBox="0 0 10 10" width="12" aria-hidden="true"><path d="M1 1l8 8M9 1 1 9" stroke="currentColor" stroke-width="1.6"/></svg></button></div>
+    <label class="haken" id="s-farbzeile" hidden><input type="checkbox" id="s-logofarbe"> Farbe aus dem Logo verwenden</label>
+  </fieldset>
 </section>
 
-<section id="start" class="innen start" aria-label="Schnellstart">
-  <div class="fragen">
-    <fieldset><legend>Was machst du?</legend><div class="marken" id="s-branche"></div></fieldset>
-    <fieldset><legend>Wie soll es wirken?</legend><div class="marken" id="s-wirkung"></div></fieldset>
-    <fieldset><legend>Was soll die Seite bringen?</legend><div class="marken" id="s-zweck"></div></fieldset>
-    <fieldset class="auftritt"><legend>Dein Auftritt</legend>
-      <label>Name<input type="text" id="s-name" maxlength="80" autocomplete="organization" placeholder="Bäckerei Lorem"></label>
-      <label>Slogan<input type="text" id="s-slogan" maxlength="60" autocomplete="off" placeholder="Ein kurzer Satz"></label>
-      <div class="logozeile"><label class="knopf leer" for="s-logo" id="s-logotext">Logo auswählen</label><input type="file" id="s-logo" class="unsichtbar" accept="image/png,image/jpeg,image/webp,image/svg+xml">
-        <span id="s-logobild" hidden></span><button type="button" class="rund" id="s-logoweg" aria-label="Logo entfernen" hidden><svg viewBox="0 0 10 10" width="12" aria-hidden="true"><path d="M1 1l8 8M9 1 1 9" stroke="currentColor" stroke-width="1.6"/></svg></button></div>
-      <label class="haken" id="s-farbzeile" hidden><input type="checkbox" id="s-logofarbe"> Farbe aus dem Logo verwenden</label>
-    </fieldset>
+<section class="schritt" data-schritt="eindruck" data-kurz="Eindruck" hidden>
+  <h1 class="tief" data-t="Wie soll sie wirken?" tabindex="-1"><span>Wie soll sie wirken?</span></h1>
+  <fieldset><legend>Welche Worte passen zu Ihnen?</legend><div class="marken" id="s-wirkung"></div></fieldset>
+  <div class="kacheln" id="k-stil" role="group" aria-label="Wirkung der Webseite"></div>
+</section>
+
+<section class="schritt" data-schritt="farbe" data-kurz="Farbe" hidden>
+  <h1 class="tief" data-t="Welche Farben?" tabindex="-1"><span>Welche Farben?</span></h1>
+  <div class="kacheln" id="k-farbe" role="group" aria-label="Farben"></div>
+  <label class="eigenfarbe"><input type="color" id="k-eigen"><span><b>Ihre eigene Farbe</b>Für Knöpfe und Hervorhebungen. Sie wird so angepasst, dass alles gut lesbar bleibt.</span></label>
+  <h2>Und die Fotos?</h2>
+  <div class="kacheln" id="k-foto" role="group" aria-label="Fotos"></div>
+</section>
+
+<section class="schritt" data-schritt="schrift" data-kurz="Schrift" hidden>
+  <h1 class="tief" data-t="Welche Schrift?" tabindex="-1"><span>Welche Schrift?</span></h1>
+  <div class="kacheln" id="k-schrift" role="group" aria-label="Schrift"></div>
+  <div class="zuege">
+    <div class="zugfeld"><span>fein</span><input type="range" id="z-w" min="0" max="100" aria-label="Von fein bis kräftig"><span>kräftig</span></div>
+    <div class="zugfeld"><span>leise</span><input type="range" id="z-q" min="1.15" max="1.6" step="0.01" aria-label="Von leise bis laut"><span>laut</span></div>
+    <div class="zugfeld"><span>klein</span><input type="range" id="z-b" min="14" max="21" step="1" aria-label="Von klein bis groß"><span>groß</span></div>
   </div>
-  <div id="entwuerfe" class="entwuerfe"></div>
-  <p class="klein">Texte und Fotos sind Platzhalter, du ersetzt sie gleich im Baukasten. Dein Logo und deine Fotos bleiben in diesem Browser, bis du sie selbst abschickst.</p>
 </section>
 
-<section id="studio" class="studio" aria-label="Studio">
-  <div class="innen studio-netz">
-    <div class="regler">
-    <div class="gruppe seitenwahl" role="tablist" aria-label="Werkzeug"><button type="button" role="tab" data-tafel="aufbau" aria-selected="true">Aufbau</button><button type="button" role="tab" data-tafel="regler" aria-selected="false">Gestaltung</button></div>
-    <div id="aufbau" class="tafel" role="tabpanel" aria-label="Aufbau">
-      <section><h3>Seiten</h3><ul id="seitenliste" class="zeilen"></ul>
-        <details id="seite-neu"><summary class="knopf leer">Seite hinzufügen</summary><div class="marken" id="seitenvorlagen"></div></details></section>
-      <section><h3 id="teiletitel"></h3><ul id="teileliste" class="zeilen"></ul>
-        <button type="button" class="knopf" id="teil-neu">Abschnitt hinzufügen</button></section>
-      <button type="button" class="knopf leer" id="web-neu">Aufbau zurücksetzen</button>
+<section class="schritt" data-schritt="anordnung" data-kurz="Anordnung" hidden>
+  <h1 class="tief" data-t="Wie ist alles angeordnet?" tabindex="-1"><span>Wie ist alles angeordnet?</span></h1>
+  <h2>Der erste Blick</h2>
+  <div class="kacheln" id="k-kopf" role="group" aria-label="Der erste Blick"></div>
+  <h2>Ihre Angebote</h2>
+  <div class="kacheln" id="k-raster" role="group" aria-label="Anordnung der Angebote"></div>
+  <div class="zuege">
+    <div class="zugfeld"><span>eng</span><input type="range" id="z-d" min="8" max="44" step="2" aria-label="Von eng bis luftig"><span>luftig</span></div>
+    <div class="zugfeld"><span>eckig</span><input type="range" id="z-r" min="0" max="48" step="2" aria-label="Von eckig bis weich"><span>weich</span></div>
+  </div>
+</section>
+
+<section class="schritt" data-schritt="bewegung" data-kurz="Bewegung" hidden>
+  <h1 class="tief" data-t="Was darf sich bewegen?" tabindex="-1"><span>Was darf sich bewegen?</span></h1>
+  <p class="einstieg">Wählen Sie, so viel Sie möchten. Zwei oder drei genügen meist.</p>
+  <div id="k-effekt"></div>
+</section>
+
+<section class="schritt" data-schritt="inhalt" data-kurz="Inhalt" hidden>
+  <h1 class="tief" data-t="Was soll darauf stehen?" tabindex="-1"><span>Was soll darauf stehen?</span></h1>
+  <p class="einstieg">Klicken Sie in der Vorschau auf einen Text und schreiben Sie los. Klicken Sie auf ein Foto, um es zu tauschen. Was noch fehlt, lässt sich später ergänzen.</p>
+  <div id="aufbau" class="tafel">
+    <section><h2>Ihre Seiten</h2><ul id="seitenliste" class="zeilen"></ul>
+      <details id="seite-neu"><summary class="knopf leer">Seite hinzufügen</summary><div class="marken" id="seitenvorlagen"></div></details></section>
+    <section><h2 id="teiletitel"></h2><ul id="teileliste" class="zeilen"></ul>
+      <button type="button" class="knopf" id="teil-neu">Abschnitt hinzufügen</button></section>
+    <button type="button" class="knopf leer" id="web-neu">Vorschlag wiederherstellen</button>
+  </div>
+</section>
+
+<section class="schritt" data-schritt="briefing" data-kurz="Fertig" id="briefing" hidden>
+  <h1 class="tief" data-t="Gefällt sie Ihnen?" tabindex="-1"><span>Gefällt sie Ihnen?</span></h1>
+  <div id="b-bestellung" class="danke" tabindex="-1" hidden></div>
+  <dl id="k-summe" class="summe"></dl>
+  <div class="knoepfe"><button type="button" class="knopf leer" id="teilen">Entwurf jemandem zeigen</button></div>
+  <form id="bform" autocomplete="off">
+    <fieldset class="wege"><legend>Wie geht es weiter?</legend>
+      <label><input type="radio" name="weg" value="angebot"><span><b>Fertig einrichten lassen</b>Sie bekommen ein Angebot. Ihre Webseite wird eingerichtet, mit Ihren Texten und Fotos.</span></label>
+      <label><input type="radio" name="weg" value="kauf"><span><b>Selbst online stellen<i id="kaufpreis"></i></b>Sie bekommen alle Dateien und stellen die Webseite selbst ins Internet. Eine Anleitung liegt bei.</span></label></fieldset>
+    <label>Name des Betriebs<input type="text" id="b-name" maxlength="80" placeholder="Bäckerei Lorem"></label>
+    <label data-nur="angebot">Was ist Ihnen besonders wichtig?<textarea id="b-ziel" rows="3" maxlength="600" placeholder="Neue Gäste aus der Umgebung finden unsere Öffnungszeiten."></textarea></label>
+    <fieldset data-nur="angebot"><legend>Was soll die Webseite können?</legend><div class="marken" id="b-funktionen"></div></fieldset>
+    <label data-nur="angebot">Bis wann?<input type="text" id="b-termin" maxlength="60" placeholder="Im Frühjahr"></label>
+    <label data-nur="kauf">Wo soll die Webseite liegen?<select id="ablage"><option value="cloudflare">Bei Cloudflare, ich habe noch keinen Anbieter</option><option value="webspace">Bei meinem Anbieter, z. B. Ionos oder Strato</option></select></label>
+    <div class="kontakt"><label>Ihr Name<input type="text" id="b-wer" maxlength="80" autocomplete="name" aria-describedby="b-fehler"></label>
+    <label>E-Mail<input type="email" id="b-mail2" maxlength="120" autocomplete="email" aria-describedby="b-fehler"></label>
+    <label>Telefon, wenn Sie möchten<input type="tel" id="b-tel" maxlength="40" autocomplete="tel"></label>
+    <label class="falle" aria-hidden="true">Firma 2<input type="text" id="b-firma2" tabindex="-1" autocomplete="off"></label></div>
+    <p class="klein" data-nur="kauf">Shop, Kundenbereich und Terminbuchung sind hier nicht enthalten. Dafür gibt es das Angebot.</p>
+    <label class="haken" id="agb-zeile" hidden><input type="checkbox" id="b-agb"><span id="agb-text"></span></label>
+    <p id="b-fehler" role="alert" hidden></p>
+    <div class="knoepfe"><button type="button" class="knopf gross" id="b-senden">Angebot anfordern</button></div>
+    <p class="klein" id="b-hinweis"><span id="b-was"></span></p>
+    <div id="b-ersatz" class="ersatz" hidden></div>
+    <details class="mitschicken"><summary>Das wird mitgeschickt</summary>
+      <pre id="btext" tabindex="0"></pre>
+      <div class="knoepfe"><button type="button" class="knopf leer" data-kopiere="#btext">Kopieren</button><button type="button" class="knopf leer" id="b-laden">Als Datei sichern</button><button type="button" class="knopf leer" id="b-leeren">Angaben leeren</button></div>
+      <p class="klein">Alles bleibt in diesem Browser, bis Sie es selbst abschicken.</p></details>
+  </form>
+  <div id="b-danke" class="danke" tabindex="-1" hidden></div>
+</section>
+</div>
+
+<div class="buehne">
+  <div class="werkzeuge" role="toolbar" aria-label="Vorschau">
+    <div class="gruppe" id="breiten">
+      <button type="button" data-b="1200" aria-pressed="true">Computer</button><button type="button" data-b="768" aria-pressed="false">Tablet</button><button type="button" data-b="390" aria-pressed="false">Handy</button>
     </div>
-    <form id="regler" class="tafel" autocomplete="off" role="tabpanel" aria-label="Gestaltung" hidden>
-      <fieldset><legend>Stil</legend><div id="w-stil" class="stilwahl"></div></fieldset>
-      <fieldset><legend>Schrift</legend>
-        <label>Überschriften<select id="w-hf"></select></label>
-        <label>Fließtext<select id="w-tf"></select></label>
-        <label class="zug">Stärke <output id="o-w"></output><input type="range" id="w-w" min="100" max="900" step="50"></label>
-        <label class="zug">Textgröße <output id="o-b"></output><input type="range" id="w-b" min="14" max="21" step="1"></label>
-        <label class="zug">Größensprung <output id="o-q"></output><input type="range" id="w-q" min="1.15" max="1.6" step="0.01"></label>
-        <label class="haken"><input type="checkbox" id="w-up"> Überschriften in Großbuchstaben</label>
-      </fieldset>
-      <fieldset><legend>Farben</legend>
-        <div class="farben" id="w-farben"></div>
-        <ul id="kontraste" class="kontraste"></ul>
-        <button type="button" id="reparieren" class="knopf leer" hidden>Kontrast automatisch anheben</button>
-      </fieldset>
-      <fieldset><legend>Aufbau</legend>
-        <label>Kopfbereich<select id="w-he"></select></label>
-        <label>Raster<select id="w-gr"></select></label>
-        <label class="zug" id="l-sp">Spalten <output id="o-sp"></output><input type="range" id="w-sp" min="2" max="4" step="1"></label>
-        <label class="zug">Abstand <output id="o-d"></output><input type="range" id="w-d" min="8" max="44" step="2"></label>
-        <label class="zug">Rundung <output id="o-r"></output><input type="range" id="w-r" min="0" max="48" step="2"></label>
-        <label class="zug">Rahmen <output id="o-bw"></output><input type="range" id="w-bw" min="0" max="6" step="1"></label>
-        <label>Schatten<select id="w-sh"></select></label>
-      </fieldset>
-      <fieldset><legend>Fotos</legend><div id="w-fo" class="marken"></div></fieldset>
-      <fieldset><legend>Effekte</legend><div id="w-fx" class="marken"></div></fieldset>
-    </form></div>
-
-    <div class="buehne">
-      <div class="werkzeuge" role="toolbar" aria-label="Vorschau">
-        <div class="gruppe" id="breiten">
-          <button type="button" data-b="1200" aria-pressed="true">Desktop</button><button type="button" data-b="768" aria-pressed="false">Tablet</button><button type="button" data-b="390" aria-pressed="false">Handy</button>
-        </div>
-        <button type="button" id="probelauf" aria-pressed="false">Vorschau</button>
-        <button type="button" id="gross" aria-pressed="false">Groß</button>
-        <button type="button" id="linien" aria-pressed="false">Rasterlinien</button>
-        <span class="luecke"></span>
-        <button type="button" id="zurueck">Rückgängig</button>
-        <button type="button" id="vor">Wiederholen</button>
-        <button type="button" id="zufall">Zufall</button>
-        <button type="button" id="reset">Stil zurücksetzen</button>
-        <button type="button" id="teilen">Entwurf teilen</button>
-      </div>
-      <div class="seitenreiter" id="seitenreiter" role="tablist" aria-label="Seiten deiner Webseite"></div>
-      <div class="rahmen" id="rahmen"><div id="vorschau" tabindex="0" role="region" aria-label="Vorschau der Webseite"></div></div>
-      <p class="klein">Text anklicken und tippen. Foto anklicken und tauschen.</p>
-    </div>
+    <span class="luecke"></span>
+    <button type="button" id="zurueck">Rückgängig</button>
+    <button type="button" id="vor">Wiederholen</button>
+    <button type="button" id="gross" aria-pressed="false">Groß</button>
   </div>
-
-  
-</section>
-
-<section id="stile" class="innen kapitel">
-  <header><h2 class="tief" data-t="Stile"><span>Stile</span></h2><p>Zehn Richtungen als Ausgangspunkt. Ein Klick legt den Stil in deinen Baukasten. Was du vorher selbst gewählt hast, bleibt erhalten.</p></header>
-  <div id="stilliste" class="stilliste"></div>
-</section>
-
-<section id="schriften" class="innen kapitel">
-  <header><h2 class="tief" data-t="Schriften"><span>Schriften</span></h2><p>Sechzehn Schriften zur Auswahl. Tippe deinen Firmennamen ein und vergleiche.</p></header>
-  <div class="probenleiste">
-    <label class="breit">Dein Text<input type="text" id="probe" value="Lorem ipsum dolor sit" maxlength="80"></label>
-    <label class="zug">Größe <output id="o-pg"></output><input type="range" id="pg" min="18" max="110" value="58"></label>
-    <label class="zug">Stärke <output id="o-ps"></output><input type="range" id="ps" min="100" max="900" step="50" value="600"></label>
-    <div class="gruppe" id="schriftart"></div>
-  </div>
-  <div id="schriftliste" class="schriftliste"></div>
-</section>
-
-<section id="raster" class="innen kapitel">
-  <header><h2 class="tief" data-t="Raster"><span>Raster</span></h2><p>Wie ordnet man sechs Inhalte an? Wähle ein Raster und zieh die Breite kleiner, dann siehst du, wie es auf Tablet und Handy umbricht.</p></header>
-  <div class="werkbank">
-    <div id="rasterwahl" class="rasterwahl"></div>
-    <div class="rasterfeld">
-      <div class="probenleiste">
-        <label class="zug">Breite <output id="o-rb"></output><input type="range" id="rb" min="30" max="100" value="100"></label>
-        <label class="zug">Abstand <output id="o-ra"></output><input type="range" id="ra" min="4" max="48" step="2" value="20"></label>
-        <label class="zug" id="l-rs">Spalten <output id="o-rs"></output><input type="range" id="rs" min="2" max="4" value="3"></label>
-      </div>
-      <div class="rasterbuehne"><div id="rasterdemo"></div></div>
-      <div class="rasterinfo"><div id="rastertext"></div>
-        <div>
-        <div class="knoepfe"><button type="button" class="knopf" id="raster-nutzen">In den Baukasten</button></div></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="effekte" class="innen kapitel">
-  <header><h2 class="tief" data-t="Effekte"><span>Effekte</span></h2><p>Klick an, was dir gefällt. Der Effekt landet in deinem Baukasten und ist sofort auf deiner Seite zu sehen.</p></header>
-  <div id="effektliste" class="effektliste"></div>
-</section>
-
-<section id="sicherheit" class="sicherheit">
-  <div class="signal"><div class="innen">
-    <h2 class="tief" data-t="KI baut. Du haftest."><span>KI baut. Du haftest.</span></h2>
-    <p>Generierter Code sieht oft fertig aus und lässt trotzdem Türen offen. Diese 18 Fehler kommen besonders oft vor. Wähle, was deine Seite können soll, und frag bei jedem Angebot nach, wie sie dort gelöst sind.</p>
-    <div id="funktionsfilter" class="marken"></div>
-  </div></div>
-  <div class="innen">
-    <div class="probenleiste" id="handbuch">
-      <label class="breit">Suche<input type="search" id="hbsuche" placeholder="xss, cors, upload"></label>
-      <label>Bereich<select id="hbzone"><option value="">Alle</option><option>Eingang</option><option>Grenze</option><option>Ausgang</option><option>Lieferkette</option><option>Betrieb</option></select></label>
-      <label class="haken"><input type="checkbox" id="hbkritisch"> Nur kritische</label>
-      <output id="hbzahl"></output>
-    </div>
-    <div id="hblist"></div>
-    <p id="hbleer" hidden>Kein Eintrag passt zu dieser Auswahl. Nimm einen Filter heraus.</p>
-
-    
-  </div>
-</section>
-
-<section id="briefing" class="briefing">
-  <div class="innen">
-    <h2 class="tief" data-t="Fertig? Dann los."><span>Fertig? Dann los.</span></h2>
-    <p class="schmal">Kauf deine Webseite als fertigen Code oder lass sie dir fertig einrichten. Dein Entwurf kommt in beiden Fällen automatisch mit.</p>
-    <div id="b-bestellung" class="danke" tabindex="-1" hidden></div>
-    <div class="briefing-netz">
-      <form id="bform" autocomplete="off">
-        <fieldset class="wege"><legend>Wie soll es weitergehen?</legend>
-          <label><input type="radio" name="weg" value="kauf"><span><b>Code kaufen<i id="kaufpreis"></i></b>Du bekommst alle Seiten als ZIP und stellst sie selbst online. Kontaktformular, Fotos und Schriften sind dabei.</span></label>
-          <label><input type="radio" name="weg" value="angebot"><span><b>Angebot anfordern</b>Du bekommst ein Angebot für die fertig eingerichtete Seite, mit deinen Inhalten und Funktionen.</span></label></fieldset>
-        <label>Name des Projekts<input type="text" id="b-name" maxlength="80" placeholder="Bäckerei Lorem"></label>
-        <label data-nur="angebot">Was soll die Seite erreichen?<textarea id="b-ziel" rows="3" maxlength="600" placeholder="Neue Kundschaft aus der Umgebung findet Öffnungszeiten und bestellt vor."></textarea></label>
-        <fieldset data-nur="angebot"><legend>Was soll die Seite können?</legend><div class="marken" id="b-funktionen"></div></fieldset>
-        <label data-nur="angebot">Wunschtermin<input type="text" id="b-termin" maxlength="60" placeholder="Im Frühjahr"></label>
-        <label data-nur="kauf">Wo soll die Seite laufen?<select id="ablage"><option value="cloudflare">Cloudflare, ganz ohne PHP</option><option value="webspace">Normaler Webspace, z. B. Ionos, Strato, Hostpoint</option></select></label>
-        <div class="kontakt"><label>Dein Name<input type="text" id="b-wer" maxlength="80" autocomplete="name" aria-describedby="b-fehler"></label>
-        <label>E-Mail<input type="email" id="b-mail2" maxlength="120" autocomplete="email" aria-describedby="b-fehler"></label>
-        <label>Telefon, wenn du magst<input type="tel" id="b-tel" maxlength="40" autocomplete="tel"></label>
-        <label class="falle" aria-hidden="true">Firma 2<input type="text" id="b-firma2" tabindex="-1" autocomplete="off"></label></div>
-        <p class="klein" data-nur="kauf">Shop, Login, Terminbuchung und andere Funktionen sind im Code nicht enthalten. Dafür ist das Angebot da.</p>
-        <label class="haken" id="agb-zeile" hidden><input type="checkbox" id="b-agb"><span id="agb-text"></span></label>
-        <p id="b-fehler" role="alert" hidden></p>
-        <div class="knoepfe"><button type="button" class="knopf gross" id="b-senden">Angebot anfordern</button></div>
-        <p class="klein" id="b-hinweis"><span id="b-was"></span></p>
-        <div id="b-ersatz" class="ersatz" hidden></div>
-        <button type="button" class="knopf leer" id="b-leeren">Angaben leeren</button>
-      </form>
-      <div id="b-danke" class="danke" tabindex="-1" hidden></div>
-      <div class="blatt"><h3>Das geht an mich</h3><pre id="btext" tabindex="0"></pre>
-        <div class="knoepfe"><button type="button" class="knopf leer" data-kopiere="#btext">Anfrage kopieren</button><button type="button" class="knopf leer" id="b-laden">Als Datei laden</button></div>
-        <p class="klein">Alles bleibt in diesem Browser, bis du es selbst verschickst.</p></div>
-    </div>
-  </div>
-</section>
-
-
+  <div class="seitenreiter" id="seitenreiter" role="tablist" aria-label="Seiten Ihrer Webseite"></div>
+  <div class="rahmen" id="rahmen"><div id="vorschau" tabindex="0" role="region" aria-label="Vorschau Ihrer Webseite"></div></div>
+  <p class="hinweis" id="hinweis" role="status"></p>
+</div>
 </main>
 
-<footer class="innen schluss"><p id="anbieter"></p><p>Schriften unter der <a href="fonts/LIZENZEN.txt">SIL Open Font License</a>. Kein Tracking, keine Cookies, keine fremden Server.</p><p id="recht" hidden></p></footer>
+<footer class="innen schluss"><p id="anbieter"></p><p>Platzhaltertexte und Beispielfotos lassen sich ersetzen. Schriften unter der <a href="fonts/LIZENZEN.txt">SIL Open Font License</a>. Keine Cookies, keine fremden Server.</p><p id="recht" hidden></p></footer>
 
-<aside id="bau" class="bau" aria-label="Dein Baukasten">
-  <div id="bau-inhalt" class="bau-inhalt" hidden><div class="innen bau-netz"><div id="bau-liste" class="bau-liste"></div><div class="bau-bild" id="bau-bild"><div id="bau-vorschau"></div></div></div></div>
-  <div class="innen bau-leiste">
-    <button type="button" id="bau-auf" aria-expanded="false" aria-controls="bau-inhalt"><b>Dein Baukasten</b><span id="bau-kurz"></span></button>
-    <output id="bau-preis"></output>
-    <button type="button" class="knopf leer" id="bau-ansehen">Ansehen</button><a class="knopf" href="#briefing">Fertig</a>
-  </div>
-</aside>
+<nav class="fuehrung" aria-label="Weiter und zurück"><div class="innen">
+  <button type="button" class="knopf leer" id="f-zurueck">Zurück</button>
+  <p id="f-stand"></p><output id="f-preis"></output>
+  <button type="button" class="knopf leer" id="f-ansehen">Ansehen</button>
+  <button type="button" class="knopf" id="f-weiter">Weiter</button>
+</div></nav>
 
-
-<dialog id="teildialog" aria-labelledby="td-titel"><div class="dialogkopf"><h3 id="td-titel">Abschnitt hinzufügen</h3><button type="button" class="knopf leer" data-zu>Schließen</button></div><div id="teilwahl" class="teilwahl"></div></dialog>
-<dialog id="fotodialog" aria-labelledby="fd-titel"><div class="dialogkopf"><h3 id="fd-titel">Foto aussuchen</h3><button type="button" class="knopf leer" data-zu>Schließen</button></div>
+<dialog id="teildialog" aria-labelledby="td-titel"><div class="dialogkopf"><h3 id="td-titel">Was soll dazukommen?</h3><button type="button" class="knopf leer" data-zu>Schließen</button></div><div id="teilwahl" class="teilwahl"></div></dialog>
+<dialog id="fotodialog" aria-labelledby="fd-titel"><div class="dialogkopf"><h3 id="fd-titel">Welches Foto?</h3><button type="button" class="knopf leer" data-zu>Schließen</button></div>
   <div class="fotokopf"><div><label class="knopf" for="foto-datei">Eigenes Foto hochladen</label><input type="file" id="foto-datei" class="unsichtbar" accept="image/png,image/jpeg,image/webp"></div>
   <label>Was ist zu sehen?<input type="text" id="foto-alt" maxlength="140" placeholder="Hilft Menschen, die das Bild nicht sehen"></label></div>
   <div class="marken" id="fotothemen"></div><div id="fotowahl" class="fotowahl"></div></dialog>
 <div id="meldung" role="status"></div>
 
-<noscript><p class="altbrowser">Der Baukasten braucht JavaScript. Schalte es bitte in deinem Browser ein.</p></noscript>
-<p class="altbrowser" id="altbrowser" hidden>Dein Browser ist zu alt für den Baukasten. Aktualisiere ihn oder nimm eine neue Fassung von Chrome, Safari, Firefox, Edge oder Samsung Internet.</p>
+<noscript><p class="altbrowser">Zum Gestalten wird JavaScript gebraucht. Bitte schalten Sie es in Ihrem Browser ein.</p></noscript>
+<p class="altbrowser" id="altbrowser" hidden>Ihr Browser ist zu alt für diese Seite. Bitte aktualisieren Sie ihn oder nehmen Sie eine neue Fassung von Chrome, Safari, Firefox, Edge oder Samsung Internet.</p>
 <script src="alt.js"></script>
 <script src="config.js"></script>
-<script src="app.js?bbc1a08ad6"></script>
+<script src="app.js?66d1b30aeb"></script>
 </body>
 </html>

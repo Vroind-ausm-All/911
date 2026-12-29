@@ -8,7 +8,7 @@ const datum = t => t ? new Date(t + "T12:00").toLocaleDateString("de-DE", {day: 
 const plus = tage => { const d = new Date(); d.setDate(d.getDate() + tage); return d.toLocaleDateString("sv-SE"); };
 const geld = n => n.toLocaleString("de-DE", {style: "currency", currency: ANBIETER.preise?.waehrung || "EUR"});
 const zahl = t => { const s = String(t).trim().replace(/[€\s]/g, ""); if (!s) return null; const n = Number(s.includes(",") ? s.replace(/\./g, "").replace(",", ".") : s); return Number.isFinite(n) && n >= 0 ? n : null; };
-const FELDER_A = {nummer: "", datum: heute(), bis: plus(14), kunde: "", mail: "", projekt: "", steuer: "", text: "vielen Dank für deine Anfrage. Auf Grundlage deines Entwurfs biete ich dir folgende Leistungen an:", schluss: ""};
+const FELDER_A = {nummer: "", datum: heute(), bis: plus(14), kunde: "", mail: "", projekt: "", steuer: "", text: "vielen Dank für Ihre Anfrage. Auf Grundlage Ihres Entwurfs biete ich Ihnen folgende Leistungen an:", schluss: ""};
 let a = {...FELDER_A, posten: [], ...(() => { try { return JSON.parse(localStorage.getItem("handbuch-angebot")); } catch { return null; } })()};
 const vorschau = W.schatten($("#a-vorschau")); $("#a-vorschau").inert = true;
 

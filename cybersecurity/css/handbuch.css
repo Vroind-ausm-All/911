@@ -447,3 +447,4 @@ html{scroll-padding-bottom:80px}
 .altbrowser{position:fixed;inset:0 0 auto;z-index:99;margin:0;padding:16px 24px;background:#e2001a;color:#fff;font:600 17px/1.4 Arial,sans-serif}
 .altbrowser[hidden]{display:none}
 @media(max-width:360px){#bau-kurz{display:none}}
+.kundenwort{margin:2px 0 8px;color:var(--leise-h)}

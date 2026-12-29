@@ -4,6 +4,8 @@
 {
 const KUNDE = document.documentElement.classList.contains("kunde");
 const $ = (s, c = document) => c.querySelector(s), $$ = (s, c = document) => [...c.querySelectorAll(s)];
+/* In der Kundenfassung heißt alles nach seiner Wirkung, siehe js/worte.js. Die Werkstatt zeigt die Fachnamen. */
+const nenn = (art, e) => KUNDE ? WORTE[art][e.id] : e.name;
 const RUHIG = matchMedia("(prefers-reduced-motion: reduce)").matches;
 /* In der Einzeldatei-Fassung liegen die Dateien als data:-Adressen in window.DATEIEN. */
 const quelle = pfad => window.DATEIEN?.[pfad] || pfad;
@@ -80,6 +82,7 @@ function merkeWahl() {
 merkeWahl();
 const buehne = schatten($("#vorschau"));
 const inBuehne = () => buehne.root.activeElement;
+/*#werkstatt*/
 const LINIEN = `.linien{position:absolute;inset:0;z-index:20;pointer-events:none;display:grid;grid-template-columns:repeat(12,1fr);gap:var(--raum);padding-inline:calc(var(--raum)*2)}.linien i{background:rgb(226 0 26/.13);box-shadow:-1px 0 rgb(226 0 26/.5),1px 0 rgb(226 0 26/.5)}`;
 
 const optionen = liste => liste.map(e => `<option value="${e.id}">${e.name}</option>`).join("");
@@ -93,13 +96,10 @@ $("#w-farben").innerHTML = [["p", "Grund"], ["i", "Text"], ["a", "Akzent"], ["f"
 $("#w-fo").innerHTML = FOTOSTILE.map(f => `<button type="button" data-fo="${f.id}">${f.name}</button>`).join("");
 $("#w-fo").addEventListener("click", e => { const b = e.target.closest("[data-fo]"); if (b) setze({fo: b.dataset.fo}); });
 $("#w-fx").innerHTML = EFFEKTE.map(e => `<button type="button" data-fx="${e.id}">${e.name}</button>`).join("");
-
-/*#werkstatt*/
 const FORMATE = {HTML: ["index.html", z => baueHTML(z, seiteNr)], CSS: ["style.css", z => startCSS(z)], JavaScript: ["script.js", baueJS], "KI-Prompt": ["prompt.txt", z => bauePrompt(z, brief.funktionen)], Tokens: ["tokens.json", baueTokens]};
 $("#reiter").innerHTML = Object.keys(FORMATE).map(f => `<button type="button" role="tab" data-form="${f}">${f}</button>`).join("");
-/*#ende*/
 const EINHEIT = {w: v => v, b: v => v + " px", q: v => "× " + v.toFixed(2).replace(".", ","), d: v => v + " px", r: v => v + " px", bw: v => v + " px", sp: v => v};
-function zeichne() {
+function zeichneRegler() {
   const hf = finde(SCHRIFTEN, z.hf), s = finde(STILE, z.st);
   for (const k of ["hf", "tf", "he", "gr", "sh"]) $("#w-" + k).value = z[k];
   $("#w-w").min = hf.min; $("#w-w").max = hf.max; $("#w-w").disabled = hf.min === hf.max;
@@ -115,10 +115,15 @@ function zeichne() {
   $$(".effekt").forEach(a => { const an = z.fx.includes(a.dataset.id); a.classList.toggle("drin", an); $("[data-fx]", a).textContent = an ? "Herausnehmen" : "In den Baukasten"; });
   $("#reset").disabled = !eigen;
   const p = pruefungen(z);
-  $("#kontraste").innerHTML = KUNDE ? `<li><span class="${p.every(k => k.wert >= k.ziel) ? "ja" : "nein"}">${p.every(k => k.wert >= k.ziel) ? "Alles gut lesbar" : "Diese Farben sind zusammen schlecht lesbar"}</span></li>` : p.map(k => { const ok = k.wert >= k.ziel; return `<li><span>${k.name}</span><b>${(Math.floor(k.wert * 10) / 10).toFixed(1).replace(".", ",")}</b><span class="${ok ? "ja" : "nein"}">${ok ? "lesbar" : "zu schwach"}</span></li>`; }).join("");
+  $("#kontraste").innerHTML = p.map(k => { const ok = k.wert >= k.ziel; return `<li><span>${k.name}</span><b>${(Math.floor(k.wert * 10) / 10).toFixed(1).replace(".", ",")}</b><span class="${ok ? "ja" : "nein"}">${ok ? "lesbar" : "zu schwach"}</span></li>`; }).join("");
   $("#reparieren").hidden = p.every(k => k.wert >= k.ziel);
 
-  buehne.css.textContent = baueCSS(z) + LINIEN + (edit ? ANFASSER : "");
+}
+/*#ende*/
+const nachher = []; /* was nach jedem Zeichnen noch zu tun ist */
+function zeichne() {
+  /*#werkstatt*/zeichneRegler();/*#ende*/
+  buehne.css.textContent = baueCSS(z) + (edit ? ANFASSER : "")/*#werkstatt*/ + LINIEN/*#ende*/;
   const neu = malbar();
   if (neu !== markup) {
     markup = neu; buehne.inhalt.innerHTML = neu; nachZeichnen();
@@ -126,14 +131,14 @@ function zeichne() {
   gemalt = z.fx.join();
   zeichneAufbau();
   $("#zurueck").disabled = stelle === 0; $("#vor").disabled = stelle === verlauf.length - 1;
-  /*#werkstatt*/zeichneCode();/*#ende*/ zeichneBriefing();
+  /*#werkstatt*/zeichneCode();/*#ende*/ zeichneBriefing(); nachher.forEach(f => f());
   merke("handbuch-entwurf", z); merke("handbuch-web", WEB);
 }
 let gemalt = "";
 function nachZeichnen() {
-  const l = document.createElement("div"); l.className = "linien"; l.innerHTML = "<i></i>".repeat(12);
+  /*#werkstatt*/const l = document.createElement("div"); l.className = "linien"; l.innerHTML = "<i></i>".repeat(12);
   l.style.display = $("#linien").getAttribute("aria-pressed") === "true" ? "" : "none";
-  $(".seite", buehne.inhalt).append(l);
+  $(".seite", buehne.inhalt).append(l);/*#ende*/
   bestuecke(); markiere(); buehne.effekte(z.fx);
 }
 let ruhe;
@@ -145,7 +150,9 @@ function sichere(sofort = true) {
 function setze(teil, {sofort = true} = {}) { z = pruefe({...z, ...teil}); sichere(sofort); zeichne(); }
 /* Logofarbe als Akzent, bei Bedarf so weit nachgedunkelt oder aufgehellt, dass sie lesbar bleibt */
 const mitLogofarbe = s => brief.logofarbe && logo?.farbe ? repariere({...s, a: logo.farbe}) : s;
-function ladeStil(id) { const neu = mitLogofarbe(ausStil(id)); for (const k of gewollt) neu[k] = z[k]; neu.fx = [...neu.fx, ...dazu].filter(f => !weg.has(f)); setze(neu); }
+/* So sähe die Seite in diesem Stil aus, mit allem, was schon selbst gewählt ist */
+function stilMit(id) { const neu = mitLogofarbe(ausStil(id)); for (const k of gewollt) neu[k] = z[k]; neu.fx = [...neu.fx, ...dazu].filter(f => !weg.has(f)); return neu; }
+function ladeStil(id) { setze(stilMit(id)); }
 function schalteEffekt(id) { const an = !z.fx.includes(id); (an ? dazu : weg).add(id); (an ? weg : dazu).delete(id); setze({fx: wechsle(z.fx, id)}); }
 function waehle(teil) { for (const k in teil) if (WAHL.includes(k)) gewollt.add(k); setze(teil); }
 function springe(n) { sichere(); if (!verlauf[stelle + n]) return; stelle += n; ({z, web: WEB} = verlauf[stelle]); seiteNr = Math.min(seiteNr, WEB.seiten.length - 1); wahl = -1; zeichne(); }
@@ -157,6 +164,7 @@ function passeAn() {
 }
 const rahmenWache = new ResizeObserver(passeAn); rahmenWache.observe($("#rahmen"));
 
+/*#werkstatt*/
 for (const k of ["hf", "tf", "he", "gr", "sh"]) $("#w-" + k).addEventListener("change", e => waehle({[k]: e.target.value}));
 for (const k in EINHEIT) $("#w-" + k).addEventListener("input", e => setze({[k]: +e.target.value}, {sofort: false}));
 for (const k of "piaf") {
@@ -167,8 +175,6 @@ for (const k of "piaf") {
 $("#w-up").addEventListener("change", e => setze({up: +e.target.checked}));
 $("#regler").addEventListener("submit", e => e.preventDefault());
 $("#reparieren").addEventListener("click", () => setze(repariere(z)));
-$("#zurueck").addEventListener("click", () => springe(-1));
-$("#vor").addEventListener("click", () => springe(1));
 $("#reset").addEventListener("click", () => { setze(ausStil(z.st)); merkeWahl(); });
 $("#zufall").addEventListener("click", () => {
   for (const m of [gewollt, dazu, weg]) m.clear();
@@ -176,7 +182,6 @@ $("#zufall").addEventListener("click", () => {
   const text = finde(SCHRIFTEN, kopf.paar), ruhigText = text.art === "Display" ? finde(SCHRIFTEN, "hanken") : text;
   setze(repariere(pruefe({...s.z, st: s.id, p: farben.p, i: farben.i, a: farben.a, f: farben.f, hf: kopf.id, tf: ruhigText.id, w: w([400, 600, 700, 800]), gr: w(RASTER).id, he: w(KOPFBEREICHE).id, r: w([0, 0, 8, 20, 32]), fx: [w(EFFEKTE).id, w(EFFEKTE).id]})));
 });
-$("#breiten").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; breite = +b.dataset.b; $$("#breiten button").forEach(x => x.setAttribute("aria-pressed", x === b)); passeAn(); });
 $("#linien").addEventListener("click", e => { const an = e.currentTarget.getAttribute("aria-pressed") !== "true"; e.currentTarget.setAttribute("aria-pressed", an); $(".linien", buehne.inhalt).style.display = an ? "" : "none"; });
 document.addEventListener("click", e => {
   const s = e.target.closest("[data-stil]"), f = e.target.closest("[data-fx]") || e.target.closest(".effekt .feld")?.parentElement.querySelector("[data-fx]");
@@ -184,6 +189,10 @@ document.addEventListener("click", e => {
   if (f) { const id = f.dataset.fx; schalteEffekt(id); if (!f.closest("#regler")) melde(`${finde(EFFEKTE, id).name} ${z.fx.includes(id) ? "liegt im Baukasten" : "ist herausgenommen"}`); }
 });
 function zumStudio(text) { $("#studio").scrollIntoView(); seiteNr = 0; wahl = -1; zeichne(); $("#vorschau").scrollTop = 0; melde(text); }
+/*#ende*/
+$("#zurueck").addEventListener("click", () => springe(-1));
+$("#vor").addEventListener("click", () => springe(1));
+$("#breiten").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; breite = +b.dataset.b; $$("#breiten button").forEach(x => x.setAttribute("aria-pressed", x === b)); passeAn(); });
 addEventListener("keydown", e => {
   if ((/input|textarea|select/i.test(e.target.tagName) && e.target.type !== "range") || inBuehne()?.isContentEditable) return;
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); springe(e.shiftKey ? 1 : -1); }
@@ -201,7 +210,8 @@ const ANFASSER = `
 [data-t]:empty::before{content:"Text einfügen";opacity:.55}
 [data-b]{cursor:pointer}
 .bild[data-b]::after{content:"Foto tauschen";position:absolute;inset:auto auto calc(10*var(--1)) calc(10*var(--1));padding:calc(7*var(--1)) calc(11*var(--1));background:#e2001a;color:#fff;font:600 calc(14*var(--1))/1.2 "Inter Tight",Arial,sans-serif;opacity:0;pointer-events:none;z-index:2;mix-blend-mode:normal}
-.bild[data-b]:is(:hover,:focus-visible)::after{opacity:1}
+.bild[data-b]:is(:hover,:focus-visible)::after,:is(.hero,.aufruf):hover>.bild[data-b]::after{opacity:1}
+@media(hover:none){.gewaehlt .bild[data-b]::after{opacity:1}}
 .bild[data-b]:not(.hero>*,.aufruf>*){position:relative}
 .werkzeug{position:absolute;top:calc(8*var(--1));right:calc(8*var(--1));z-index:30;display:flex;transform:none}
 .werkzeug button{display:grid;place-items:center;width:calc(40*var(--1));height:calc(40*var(--1));margin:0;padding:0;border:0;background:#111114;color:#fff;cursor:pointer}
@@ -245,6 +255,7 @@ function waehleTeil(i, hin = false) {
   wahl = i; markiere(); zeichneAufbau();
   const t = $$("[data-teil]", buehne.root)[i], r = $(".regler"), zeile = $(`#teileliste [data-zeile="${i}"]`);
   if (hin && t) $("#vorschau").scrollTo({top: Math.max(0, t.offsetTop - 60), behavior: RUHIG ? "auto" : "smooth"});
+  if (!r) { if (!hin && zeile && innerWidth > 1080) zeile.scrollIntoView({block: "nearest", behavior: RUHIG ? "auto" : "smooth"}); return; }
   if (!hin && zeile && r.scrollHeight > r.clientHeight + 4 && getComputedStyle(r).overflowY === "auto") r.scrollTop += zeile.getBoundingClientRect().top - r.getBoundingClientRect().top - 90;
 }
 function tat(was, i) {
@@ -252,18 +263,18 @@ function tat(was, i) {
   if (was === "neu") return oeffneTeile(i + 1);
   if (n !== undefined) { wahl = n; bauWeb((w, s) => s.teile.splice(n, 0, ...s.teile.splice(i, 1))); }
   if (was === "doppelt") { wahl = i + 1; bauWeb((w, s) => s.teile.splice(i + 1, 0, {...structuredClone(s.teile[i]), k: w.lauf++})); }
-  if (was === "weg") { wahl = -1; bauWeb((w, s) => s.teile.splice(i, 1)); melde("Abschnitt entfernt. Mit Rückgängig holst du ihn zurück."); }
+  if (was === "weg") { wahl = -1; bauWeb((w, s) => s.teile.splice(i, 1)); melde("Abschnitt entfernt. „Rückgängig“ holt ihn zurück."); }
   if (wahl >= 0) waehleTeil(wahl, true);
 }
 
 /* ---------- Liste links ---------- */
 const auswahl = (name, attr, werte, jetzt) => `<label>${name}<select ${attr}>${werte.map(([w, t]) => `<option value="${esc(w)}"${String(w) === String(jetzt) ? " selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
 function einstellungen(t, i) {
-  const art = finde(TEILE, t.t), anzahl = art.n && (t.n || art.n[1]), ziele = [["", "Automatisch"], ...WEB.seiten.map(s => [s.k, s.n])];
+  const art = finde(TEILE, t.t), anzahl = art.n && (t.n || art.n[1]), ziele = [["", "Wie vorgeschlagen"], ...WEB.seiten.map(s => [s.k, s.n])];
   const links = edit ? $$("a[data-t]", $$("[data-teil]", buehne.root)[i] || buehne.inhalt) : [];
   return `<div class="einstellung">
-    ${art.v ? auswahl("Variante", 'data-e="v"', art.v.map((n, k) => [k, n]), t.v) : ""}${t.t === "kopfbild" ? auswahl("Aufbau", 'data-kopf="1"', KOPFBEREICHE.map(k => [k.id, k.name]), z.he) : ""}
-    <div><span class="feldname">Untergrund</span><div class="gruende">${GRUENDE.map((n, k) => `<button type="button" data-grund="${k}" aria-pressed="${k === t.g}" title="${n}" aria-label="Untergrund ${n}" data-css="background:#${z["pfia"[k]]}"></button>`).join("")}</div></div>
+    ${art.v ? auswahl("Darstellung", 'data-e="v"', art.v.map((n, k) => [k, n]), t.v) : ""}${t.t === "kopfbild" ? auswahl("Wirkung", 'data-kopf="1"', KOPFBEREICHE.map(k => [k.id, nenn("kopf", k)]), z.he) : ""}
+    <div><span class="feldname">Hintergrund</span><div class="gruende">${GRUENDE.map((g, k) => { const n = KUNDE ? WORTE.grund[k] : g; return `<button type="button" data-grund="${k}" aria-pressed="${k === t.g}" title="${n}" aria-label="Hintergrund ${n}" data-css="background:#${z["pfia"[k]]}"></button>`; }).join("")}</div></div>
     ${art.n ? `<div><span class="feldname">Anzahl</span><div class="zaehler"><button type="button" data-zahl="-1" aria-label="Weniger"${anzahl <= art.n[0] ? " disabled" : ""}>−</button><output>${anzahl}</output><button type="button" data-zahl="1" aria-label="Mehr"${anzahl >= art.n[2] ? " disabled" : ""}>+</button></div></div>` : ""}
     ${links.length ? `<details><summary>Links</summary>${links.map(a => auswahl(`„${esc(a.textContent || "leer")}“${a.closest(".karte") ? ` bei „${esc($("h3", a.closest(".karte"))?.textContent || "")}“` : ""} führt zu`, `data-ziel="${a.dataset.t}"`, ziele, t.l[a.dataset.t] ?? "")).join("")}</details>` : ""}
   </div>`;
@@ -278,7 +289,7 @@ function zeichneAufbau() {
   const merker = aktiv && [["i", "tat"], ["grund"], ["zahl"], ["e"], ["ziel"], ["kopf"], ["nr"]].map(l => l.every(k => k in aktiv.dataset) && l.map(k => `[data-${k}="${aktiv.dataset[k]}"]`).join("")).find(Boolean), inSeiten = aktiv?.closest?.("#seitenliste");
   $("#seitenliste").innerHTML = WEB.seiten.map((s, i) => `<li data-zeile="${i}"${i ? ' draggable="true"' : ""}><div class="zeile"><button type="button" class="wahl" data-nr="${i}" aria-current="${i === seiteNr}">${esc(s.n)}</button>${i === seiteNr && i ? taste("hoch", i, i === 1) + taste("runter", i, i === sn - 1) + taste("weg", i) : ""}</div>${i === seiteNr ? `<div class="einstellung"><label>Name der Seite<input type="text" id="seitenname" maxlength="30" value="${esc(s.n)}"></label></div>` : ""}</li>`).join("");
   $("#teiletitel").textContent = "Abschnitte auf „" + seite().n + "“";
-  setzHTML($("#teileliste"), seite().teile.map((t, i) => `<li data-zeile="${i}" draggable="true"${i === wahl ? ' class="gewaehlt"' : ""}><div class="zeile"><button type="button" class="wahl" data-teilwahl="${i}" aria-expanded="${i === wahl}">${finde(TEILE, t.t).name}</button>${i === wahl ? ["hoch", "runter", "doppelt", "weg"].map(a => taste(a, i, {hoch: i === 0, runter: i === tn - 1, doppelt: tn >= HOECHSTENS.teile, weg: tn === 1}[a])).join("") : ""}</div>${i === wahl ? einstellungen(t, i) : ""}</li>`).join(""));
+  setzHTML($("#teileliste"), seite().teile.map((t, i) => `<li data-zeile="${i}" draggable="true"${i === wahl ? ' class="gewaehlt"' : ""}><div class="zeile"><button type="button" class="wahl" data-teilwahl="${i}" aria-expanded="${i === wahl}">${nenn("teil", finde(TEILE, t.t))}</button>${i === wahl ? ["hoch", "runter", "doppelt", "weg"].map(a => taste(a, i, {hoch: i === 0, runter: i === tn - 1, doppelt: tn >= HOECHSTENS.teile, weg: tn === 1}[a])).join("") : ""}</div>${i === wahl ? einstellungen(t, i) : ""}</li>`).join(""));
   if (offen && $("#teileliste details")) $("#teileliste details").open = true;
   if (merker) ($((inSeiten ? "#seitenliste " : "#teileliste ") + merker) || $(`${inSeiten ? "#seitenliste" : "#teileliste"} .gewaehlt .wahl, #seitenliste [aria-current=true]`))?.focus({preventScroll: true});
 }
@@ -298,7 +309,7 @@ $("#seitenliste").addEventListener("click", e => {
   const nr = e.target.closest("[data-nr]"), t = e.target.closest("[data-tat]");
   if (nr) return zeigeSeite(+nr.dataset.nr);
   if (!t) return; const i = +t.dataset.i;
-  if (t.dataset.tat === "weg") { seiteNr = i - 1; wahl = -1; bauWeb(w => w.seiten.splice(i, 1)); melde("Seite entfernt. Mit Rückgängig holst du sie zurück."); }
+  if (t.dataset.tat === "weg") { seiteNr = i - 1; wahl = -1; bauWeb(w => w.seiten.splice(i, 1)); melde("Seite entfernt. „Rückgängig“ holt sie zurück."); }
   else schiebeSeite(i, i + (t.dataset.tat === "hoch" ? -1 : 1));
 });
 $("#seitenliste").addEventListener("input", e => { if (e.target.id !== "seitenname") return; const n = e.target.value.trim() || "Seite"; bauWeb((w, s) => { s.n = n; }, {still: true}); buehne.inhalt.innerHTML = markup; nachZeichnen(); $("#teiletitel").textContent = "Abschnitte auf „" + n + "“"; });
@@ -328,11 +339,13 @@ for (const [liste, tu] of [["#teileliste", (a, b) => { wahl = b; bauWeb((w, s) =
   l.addEventListener("dragend", () => { gezogen = null; $$(".ziel", l).forEach(x => x.classList.remove("ziel", "danach")); });
 }
 $$("[data-tafel]").forEach(b => b.addEventListener("click", () => $$("[data-tafel]").forEach(x => { x.setAttribute("aria-selected", x === b); $("#" + x.dataset.tafel).hidden = x !== b; })));
-$("#web-neu").addEventListener("click", () => { WEB = vorlageWeb(brief); seiteNr = 0; wahl = -1; sichere(); zeichne(); frischeProben(0); melde("Aufbau zurückgesetzt. Mit Rückgängig holst du ihn zurück."); });
+$("#web-neu").addEventListener("click", () => { WEB = vorlageWeb(brief); seiteNr = 0; wahl = -1; sichere(); zeichne(); frischeProben(0); melde("Aufbau zurückgesetzt. „Rückgängig“ holt ihn zurück."); });
 
 /* ---------- Direkt in der Vorschau ---------- */
+/* innerText liefert, was zu sehen ist. In Stilen mit Großbuchstaben wäre der Text sonst dauerhaft groß geschrieben. */
+const getippt = el => { el.style.textTransform = "none"; const t = el.innerText; el.style.textTransform = ""; return t; };
 function tippe(el) {
-  const i = +el.closest("[data-teil]").dataset.teil, k = el.dataset.t, t = el.innerText.replace(/\u00a0/g, " ").replace(/\r/g, "").replace(/\n$/, "").slice(0, 900), h1 = el.closest("h1");
+  const i = +el.closest("[data-teil]").dataset.teil, k = el.dataset.t, t = getippt(el).replace(/\u00a0/g, " ").replace(/\r/g, "").replace(/\n$/, "").slice(0, 900), h1 = el.closest("h1");
   if (h1) h1.dataset.text = t;
   bauWeb((w, s) => { s.teile[i].x[k] = t; }, {still: true});
 }
@@ -352,7 +365,10 @@ buehne.root.addEventListener("keydown", e => {
 buehne.root.addEventListener("keyup", e => { if (e.key === " " && e.target.closest?.("summary [data-t]")) e.preventDefault(); });
 buehne.root.addEventListener("paste", e => { const el = e.target.closest?.("[data-t]"); if (!el || el.contentEditable === "plaintext-only") return; e.preventDefault(); document.execCommand("insertText", false, e.clipboardData.getData("text/plain")); });
 buehne.root.addEventListener("click", e => {
-  const a = e.target.closest("a"), f = e.target.closest("[data-b]"), t = e.target.closest("[data-teil]"), w = e.target.closest("[data-tat]");
+  const a = e.target.closest("a"), t = e.target.closest("[data-teil]"), w = e.target.closest("[data-tat]");
+  /* Liegt das Foto hinter dem Text, zählt ein Klick daneben als Klick auf das Foto. */
+  const daneben = t && !a && !w && e.detail && !e.target.closest("[data-t]");
+  const f = e.target.closest("[data-b]") || daneben && $$("[data-b]", t).find(b => { const r = b.getBoundingClientRect(); return b.parentElement === t && e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom; });
   if (a?.dataset.seite) return zeigeSeite(WEB.seiten.findIndex(s => s.k === +a.dataset.seite));
   if (!edit) {
     const n = a ? [...dateien(WEB).values()].indexOf(a.getAttribute("href")) : -1;
@@ -365,14 +381,14 @@ buehne.root.addEventListener("click", e => {
   if (+t.dataset.teil !== wahl) waehleTeil(+t.dataset.teil);
   if (f) oeffneFoto(+t.dataset.teil, f.dataset.b);
 });
-$("#probelauf").addEventListener("click", e => { edit = !edit; wahl = -1; e.currentTarget.setAttribute("aria-pressed", !edit); zeichne(); });
-function schalteGross(an) { $(".buehne").classList.toggle("voll", an); document.documentElement.classList.toggle("fest", an); $("#gross").setAttribute("aria-pressed", an); passeAn(); }
+/*#werkstatt*/$("#probelauf").addEventListener("click", e => { edit = !edit; wahl = -1; e.currentTarget.setAttribute("aria-pressed", !edit); zeichne(); });/*#ende*/
+function schalteGross(an) { $(".buehne").classList.toggle("voll", an); document.documentElement.classList.toggle("fest", an); $("#gross").setAttribute("aria-pressed", an); $("#gross").textContent = an ? "Schließen" : "Groß"; passeAn(); }
 $("#gross").addEventListener("click", () => schalteGross(!$(".buehne").classList.contains("voll")));
 addEventListener("keydown", e => { if (e.key === "Escape" && $(".buehne.voll") && !$("dialog[open]")) schalteGross(false); });
 
 /* ---------- Abschnitt hinzufügen ---------- */
 let einfuegen = 0;
-$("#teilwahl").innerHTML = TEILE.map(t => `<button type="button" data-neu="${t.id}"><span class="teilbild"><div></div></span><b>${t.name}</b></button>`).join("");
+$("#teilwahl").innerHTML = TEILE.map(t => `<button type="button" data-neu="${t.id}"><span class="teilbild"><div></div></span><b>${nenn("teil", t)}</b></button>`).join("");
 const teilproben = $$("[data-neu]").map(b => { const d = $("div", b); d.inert = true; return {b, d, v: schatten(d)}; });
 function oeffneTeile(stelle) {
   if (seite().teile.length >= HOECHSTENS.teile) return;
@@ -489,7 +505,7 @@ $("#link").addEventListener("click", () => kopiere(linkZum(), "Link kopiert"));
 $("#teilen").addEventListener("click", async () => {
   const ohne = logo || eigeneFotos().length ? " Logo und eigene Fotos sind nicht dabei." : "", url = linkZum();
   if (/^http/.test(url) && navigator.share && matchMedia("(pointer:coarse)").matches) {
-    try { await navigator.share({title: brief.name || "Entwurf aus dem Web-Baukasten", url}); if (ohne) melde("Geteilt." + ohne); return; } catch (f) { if (f.name === "AbortError") return; }
+    try { await navigator.share({title: brief.name || "Entwurf einer Webseite", url}); if (ohne) melde("Geteilt." + ohne); return; } catch (f) { if (f.name === "AbortError") return; }
   }
   kopiere(url, "Link kopiert." + ohne);
 });
@@ -504,10 +520,11 @@ $("#paket").addEventListener("click", async () => {
 });
 /*#ende*/
 /* ============================================================ KAPITEL */
-/* Stile */
-$("#stilliste").innerHTML = STILE.map(s => `<article class="stil"><button type="button" class="probe" data-stil="${s.id}" aria-label="${s.name} in den Baukasten legen"><div></div></button><h3>${s.name}</h3>${s.text ? `<p>${s.text}</p>` : ""}<dl><dt>Passt zu</dt><dd>${s.gut}</dd>${""/*#werkstatt*/ + `<dt>Eher nicht für</dt><dd>${s.nicht}</dd><dt>Schriften</dt><dd>${[...new Set([s.z.hf, s.z.tf])].map(i => finde(SCHRIFTEN, i).name).join(" und ")}</dd>`/*#ende*/}</dl></article>`).join("");
 const proben = [];
 const probenmass = new ResizeObserver(l => l.forEach(({target: t}) => { const d = t.firstElementChild, m = t.clientWidth / 1200; d.style.transform = `scale(${m})`; t.style.setProperty("--fahrt", Math.max(0, d.offsetHeight * m - t.clientHeight)); }));
+/*#werkstatt*/
+/* Stile */
+$("#stilliste").innerHTML = STILE.map(s => `<article class="stil"><button type="button" class="probe" data-stil="${s.id}" aria-label="${s.name} in den Baukasten legen"><div></div></button><h3>${s.name}</h3><p class="kundenwort">Beim Kunden: ${WORTE.stil[s.id]}</p>${s.text ? `<p>${s.text}</p>` : ""}<dl><dt>Passt zu</dt><dd>${s.gut}</dd>${"" + `<dt>Eher nicht für</dt><dd>${s.nicht}</dd><dt>Schriften</dt><dd>${[...new Set([s.z.hf, s.z.tf])].map(i => finde(SCHRIFTEN, i).name).join(" und ")}</dd>`}</dl></article>`).join("");
 const probenwache = new IntersectionObserver(l => l.forEach(e => {
   if (!e.isIntersecting) return; probenwache.unobserve(e.target);
   const v = schatten(e.target.firstElementChild); e.target.firstElementChild.inert = true;
@@ -520,7 +537,7 @@ $$(".probe[data-stil]").forEach(p => probenwache.observe(p));
 /* Schriften */
 let art = "Alle";
 $("#schriftart").innerHTML = ["Alle", ...new Set(SCHRIFTEN.map(s => s.art))].map(a => `<button type="button">${a}</button>`).join("");
-setzHTML($("#schriftliste"), SCHRIFTEN.map(s => `<article class="schrift" data-art="${s.art}"><p class="muster" data-css="font-family:'${s.name}',${s.ersatz.replace(/"/g, "'")}"></p><div><h3>${s.name}</h3>${s.text ? `<p>${s.text}</p>` : ""}<p><span data-css="color:var(--leise-h)">Passt zu:</span> ${s.gut}</p><div class="marken"><button type="button" data-als="hf" data-s="${s.id}">Als Überschrift</button><button type="button" data-als="tf" data-s="${s.id}">Als Fließtext</button><button type="button" data-als="paar" data-s="${s.id}">Paar mit ${finde(SCHRIFTEN, s.paar).name}</button></div></div></article>`).join(""));
+setzHTML($("#schriftliste"), SCHRIFTEN.map(s => `<article class="schrift" data-art="${s.art}"><p class="muster" data-css="font-family:'${s.name}',${s.ersatz.replace(/"/g, "'")}"></p><div><h3>${s.name}</h3><p class="kundenwort">Beim Kunden: ${WORTE.schrift[s.id]}</p>${s.text ? `<p>${s.text}</p>` : ""}<p><span data-css="color:var(--leise-h)">Passt zu:</span> ${s.gut}</p><div class="marken"><button type="button" data-als="hf" data-s="${s.id}">Als Überschrift</button><button type="button" data-als="tf" data-s="${s.id}">Als Fließtext</button><button type="button" data-als="paar" data-s="${s.id}">Paar mit ${finde(SCHRIFTEN, s.paar).name}</button></div></div></article>`).join(""));
 function zeichneSchriften() {
   const g = $("#pg").value, w = +$("#ps").value, t = $("#probe").value || "Lorem ipsum";
   $("#o-pg").textContent = g + " px"; $("#o-ps").textContent = w;
@@ -555,8 +572,8 @@ function zeichneRaster() {
   $("#o-rb").textContent = $("#rb").value + " %"; $("#o-ra").textContent = raum + " px"; $("#o-rs").textContent = o.sp;
   $("#rasterdemo").style.width = $("#rb").value + "%";
   rasterBau(demo, rasterId, o, raum);
-  $("#rastertext").innerHTML = `<h3>${r.name}</h3>${r.text ? `<p>${r.text}</p>` : ""}<dl><dt>Gut für</dt><dd>${r.gut}</dd>${r.nicht ? `<dt>Nicht für</dt><dd>${r.nicht}</dd>` : ""}</dl>`;
-  /*#werkstatt*/$("#rastercode").textContent = `/* Das umgebende Element braucht: container-type:inline-size */\n:root{--raum:${raum}px}\n${rasterCSS(rasterId, o)}`;/*#ende*/
+  $("#rastertext").innerHTML = `<h3>${r.name}</h3><p class="kundenwort">Beim Kunden: ${WORTE.raster[r.id]}</p>${r.text ? `<p>${r.text}</p>` : ""}<dl><dt>Gut für</dt><dd>${r.gut}</dd>${r.nicht ? `<dt>Nicht für</dt><dd>${r.nicht}</dd>` : ""}</dl>`;
+  $("#rastercode").textContent = `/* Das umgebende Element braucht: container-type:inline-size */\n:root{--raum:${raum}px}\n${rasterCSS(rasterId, o)}`;
   $$("[data-raster]").forEach(b => b.setAttribute("aria-pressed", b.dataset.raster === rasterId));
 }
 $("#rasterwahl").addEventListener("click", e => { const b = e.target.closest("[data-raster]"); if (b) { rasterId = b.dataset.raster; zeichneRaster(); } });
@@ -574,7 +591,7 @@ const DEMOS = {
   band: () => `<div class="mitte">${BAND}</div>`
 };
 const DEMOCSS = `.seite{height:290px;overflow:hidden}.mitte.mitte{height:290px;display:grid;place-content:center;justify-items:center;padding:20px;min-height:0}.mitte h1{font-size:3.4rem;text-align:center}.mitte .karte{width:230px}.mitte .bild{aspect-ratio:3/2}.mitte .kopf{background:none;border:0}.mitte .knopf{font-size:1.25rem}.mitte nav a{font:700 1.5rem var(--text)}.mitte .band{width:100cqi;font-size:2rem}.mitte.drei{grid-template-columns:repeat(3,96px);gap:12px;align-items:center}.drei .karte{width:auto}.drei .karte-text{padding:10px}.hero.mitte>.bild{position:absolute;width:190px;aspect-ratio:1;left:50%;top:50%;margin:-95px;border-radius:50%}.hero.mitte h1{position:relative}`;
-$("#effektliste").innerHTML = EFFEKTE.map(e => `<article class="effekt" data-id="${e.id}"><div class="feld" data-demo="${e.id}"></div><h3>${e.name}</h3>${""/*#werkstatt*/ + `<p>${e.text}</p><p class="tipp">${e.tipp}</p>`/*#ende*/}<div class="marken"><button type="button" data-fx="${e.id}" aria-label="${e.name} im Baukasten"></button>${""/*#werkstatt*/ + `<button type="button" data-code="${e.id}">Code ansehen</button>`/*#ende*/}</div></article>`).join("");
+$("#effektliste").innerHTML = EFFEKTE.map(e => `<article class="effekt" data-id="${e.id}"><div class="feld" data-demo="${e.id}"></div><h3>${e.name}</h3><p class="kundenwort">Beim Kunden: ${WORTE.effekt[e.id]}</p>${"" + `<p>${e.text}</p><p class="tipp">${e.tipp}</p>`}<div class="marken"><button type="button" data-fx="${e.id}" aria-label="${e.name} im Baukasten"></button>${"" + `<button type="button" data-code="${e.id}">Code ansehen</button>`}</div></article>`).join("");
 $$("[data-demo]").forEach(d => {
   const e = finde(EFFEKTE, d.dataset.demo), s = finde(STILE, {korn: "plakat", linie: "pop", marker: "bento"}[e.id]) || STILE.find(s => s.z.fx.includes(e.id)), v = schatten(d);
   const zs = pruefe({...s.z, st: s.id, he: "plakat", fx: [e.id], d: 20});
@@ -584,7 +601,7 @@ $$("[data-demo]").forEach(d => {
   v.effekte([e.id]);
   if (e.id === "einblenden") d.addEventListener("pointerenter", () => { $$(".karte", v.root).forEach(k => k.classList.remove("kommt")); v.effekte([e.id]); });
 });
-/*#werkstatt*/
+
 document.addEventListener("click", ev => {
   const b = ev.target.closest("[data-code]"); if (!b) return; const e = finde(EFFEKTE, b.dataset.code);
   $("#cd-titel").textContent = e.name; $("#cd-text").textContent = e.tipp;
@@ -594,15 +611,16 @@ document.addEventListener("click", ev => {
 $("#cd-zu").addEventListener("click", () => $("#codedialog").close());
 $("#codedialog").addEventListener("click", e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
 /*#ende*/
-/* ============================================================ SICHERHEIT */
 /*#werkstatt*/
+/* ============================================================ SICHERHEIT */
+
 const code = (art, c) => `<section class="halb ${art}"><h4>${esc(c.label)}</h4><pre tabindex="0">${esc(c.code)}</pre></section>`;
 const genau = e => `
 <section><h4>So erkennst du es</h4><p>${esc(e.symptom)}</p></section><section><h4>Warum die KI das tut</h4><p>${esc(e.why)}</p></section><section><h4>Was passieren kann</h4><p>${esc(e.risk)}</p></section>
 ${code("falsch", e.bad)}${code("richtig", e.good)}
 <section class="halb check"><h4>Schnelltest</h4><p>${esc(e.check)}</p></section><section class="halb"><h4>Satz für deinen Prompt</h4><p id="satz-${e.anchor}">${esc(e.prompt)}</p><div class="marken" data-css="margin-top:10px"><button type="button" data-kopiere="#satz-${e.anchor}">Kopieren</button></div></section>`;
-/*#ende*/
-setzHTML($("#hblist"), HANDBUCH.map(e => `<details class="hb" id="${e.anchor}"><summary><span>${esc(e.id.replace("—", " "))}</span><b>${esc(e.title)}</b><span>${e.zone}</span><span class="${e.sev}">${e.sev}</span></summary><div>${KUNDE ? `<section class="ganz"><h4>Was passieren kann</h4><p>${esc(e.risk)}</p></section>` : ""}${""/*#werkstatt*/ + genau(e)/*#ende*/}</div></details>`).join(""));
+
+setzHTML($("#hblist"), HANDBUCH.map(e => `<details class="hb" id="${e.anchor}"><summary><span>${esc(e.id.replace("—", " "))}</span><b>${esc(e.title)}</b><span>${e.zone}</span><span class="${e.sev}">${e.sev}</span></summary><div>${KUNDE ? `<section class="ganz"><h4>Was passieren kann</h4><p>${esc(e.risk)}</p></section>` : ""}${"" + genau(e)}</div></details>`).join(""));
 const volltext = HANDBUCH.map(e => Object.values(e).map(w => w.code || w).join(" ").toLowerCase());
 const gewaehlt = new Set();
 $("#funktionsfilter").innerHTML = FUNKTIONEN.map(f => `<button type="button" data-f="${f.id}" aria-pressed="false">${f.name}</button>`).join("");
@@ -616,7 +634,7 @@ $("#funktionsfilter").addEventListener("click", e => { const b = e.target.closes
 for (const i of ["hbsuche", "hbzone", "hbkritisch"]) $("#" + i).addEventListener("input", filtere);
 filtere();
 
-/*#werkstatt*/
+
 let haken = holeJSON("ki-sec-check-v1") || {};
 $("#ckliste").innerHTML = PRUEFLISTE.map(p => `<label class="ck"><input type="checkbox" data-n="${p.n}"><span>${p.t}</span><a href="#${p.f}">Erklärung</a></label>`).join("");
 function zaehle() { const n = $$("[data-n]").filter(b => b.checked).length; $("#ckn").textContent = n; $("#ckbar").style.cssText = `width:${n / 12 * 100}%;background:var(${n === 12 ? "--gut" : "--rot"})`; }
@@ -631,22 +649,23 @@ const text = w => typeof w === "string" ? w : "";
 var ABLAGEN = {webspace: "normaler Webspace", cloudflare: "Cloudflare, ohne PHP"};
 function pruefeBrief(b) { const l = leer(); return b ? {branche: finde(BRANCHEN, b.branche)?.id || "", wirkung: finde(WIRKUNGEN, b.wirkung)?.id || "", zweck: finde(ZIELE, b.zweck)?.id || "", slogan: text(b.slogan).slice(0, 60), logofarbe: b.logofarbe !== false, name: text(b.name), ziel: text(b.ziel), termin: text(b.termin), wer: text(b.wer), mail: text(b.mail), tel: text(b.tel), weg: ["kauf", "angebot"].includes(b.weg) ? b.weg : "", ablage: b.ablage in ABLAGEN ? b.ablage : l.ablage, funktionen: FUNKTIONEN.map(f => f.id).filter(f => (b.funktionen || l.funktionen).includes(f))} : l; }
 var brief = pruefeBrief(holeJSON("handbuch-briefing"));
-$("#b-funktionen").innerHTML = FUNKTIONEN.map(f => `<button type="button" data-funktion="${f.id}">${f.name}</button>`).join("");
+$("#b-funktionen").innerHTML = FUNKTIONEN.map(f => `<button type="button" data-funktion="${f.id}">${nenn("funktion", f)}</button>`).join("");
 
 /* ---------- Baukasten: Leiste am unteren Rand mit allem, was gewählt ist ---------- */
 function posten() {
   const p = ANBIETER.preise || {}, w = x => Number.isFinite(x) ? x : null, seiten = WEB.seiten.map(s => s.n);
-  if (brief.weg === "kauf") return [{name: `Fertige Webseite als Code, Stil ${finde(STILE, z.st).name}. Seiten: ${seiten.join(", ")}`, menge: 1, einzel: w(p.code)}];
-  return [{name: `Webseite im Stil ${finde(STILE, z.st).name}`, menge: 1, einzel: w(p.grund)}, {name: "Seiten: " + seiten.join(", "), menge: seiten.length, einzel: w(p.seite)}, {name: "Effekte: " + z.fx.map(f => finde(EFFEKTE, f).name).join(", "), menge: z.fx.length, einzel: w(p.effekt)},
+  if (brief.weg === "kauf") return [{name: `Fertige Webseite als Code, ${nenn("stil", finde(STILE, z.st))}. Seiten: ${seiten.join(", ")}`, menge: 1, einzel: w(p.code)}];
+  return [{name: KUNDE ? `Webseite, ${nenn("stil", finde(STILE, z.st))}` : `Webseite im Stil ${finde(STILE, z.st).name}`, menge: 1, einzel: w(p.grund)}, {name: "Seiten: " + seiten.join(", "), menge: seiten.length, einzel: w(p.seite)}, {name: (KUNDE ? "Bewegungen: " : "Effekte: ") + z.fx.map(f => nenn("effekt", finde(EFFEKTE, f))).join(KUNDE ? "; " : ", "), menge: z.fx.length, einzel: w(p.effekt)},
     ...brief.funktionen.map(f => ({name: finde(FUNKTIONEN, f).name, menge: 1, einzel: w(p.funktion?.[f])}))].filter(x => x.menge);
 }
 function preis() {
   const p = ANBIETER.preise; if (!Number.isFinite(brief.weg === "kauf" ? p?.code : p?.grund)) return null;
-  const liste = posten().map(x => ({name: /^(Seiten|Effekte):/.test(x.name) ? x.name.split(":")[0] + ": " + x.menge : x.name.split(",")[0], wert: x.einzel === null ? null : x.einzel * x.menge}));
+  const liste = posten().map(x => ({name: /^(Seiten|Effekte|Bewegungen):/.test(x.name) ? x.name.split(":")[0] + ": " + x.menge : x.name.split(",")[0], wert: x.einzel === null ? null : x.einzel * x.menge}));
   const geld = n => n.toLocaleString("de-DE", {style: "currency", currency: p.waehrung || "EUR", minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2});
   const offen = liste.some(x => x.wert === null), summe = liste.reduce((s, x) => s + (x.wert || 0), 0);
   return {kurz: (offen ? "ab " : "") + geld(summe), text: (offen ? "ab " : "") + geld(summe) + (p.hinweis ? " " + p.hinweis : "") + (brief.weg === "kauf" ? "" : ", unverbindlich"), posten: liste.map(x => [x.name, x.wert === null ? "auf Anfrage" : x.wert === 0 ? "enthalten" : geld(x.wert)])};
 }
+/*#werkstatt*/
 const klein = schatten($("#bau-vorschau")); $("#bau-vorschau").inert = true;
 function zeichneBau() {
   const s = finde(STILE, z.st), hf = finde(SCHRIFTEN, z.hf), tf = finde(SCHRIFTEN, z.tf), n = z.fx.length, p = preis();
@@ -667,41 +686,18 @@ $("#bau").addEventListener("click", e => {
   if (e.target.closest("a")) klappe(false);
 });
 addEventListener("keydown", e => { if (e.key === "Escape" && !$("#bau-inhalt").hidden) { klappe(false); $("#bau-auf").focus(); } });
-
+/*#ende*/
 /* Was zum Auftritt gesagt wurde, für Anfrage und Briefing */
 const auftritt = () => [brief.branche && "Branche: " + finde(BRANCHEN, brief.branche).name, brief.wirkung && "Wirkung: " + finde(WIRKUNGEN, brief.wirkung).name, brief.zweck && "Zweck: " + finde(ZIELE, brief.zweck).name, brief.slogan.trim() && "Slogan: " + brief.slogan.trim(), logo && "Logo: " + (bilderDabei ? "im Anhang" : "vorhanden, Datei folgt"), eigeneFotos().length && `Eigene Fotos: ${eigeneFotos().length}, ${!bilderDabei ? "Dateien folgen" : eigeneFotos().length > 14 ? "14 davon im Anhang" : "im Anhang"}`].filter(Boolean);
 const DIREKT = KUNDE && !!ANBIETER.server && /^http/.test(location.protocol); /* kann diese Seite selbst senden? */
 let bilderDabei = DIREKT, verkauf = null; /* verkauf: {preis, waehrung}, sobald der Server direkt verkaufen kann */
 const eigeneFotos = () => [...new Set(WEB.seiten.flatMap(s => s.teile.flatMap(t => Object.values(t.b))))].filter(id => EIGENE.has(id));
-const seitentext = () => punkte(WEB.seiten.map(s => `${s.n}: ${s.teile.map(t => finde(TEILE, t.t).name).join(", ")}`));
+const seitentext = () => punkte(WEB.seiten.map(s => `${s.n}: ${s.teile.map(t => nenn("teil", finde(TEILE, t.t))).join(", ")}`));
 const punkte = l => l.map(t => "• " + t).join("\n") || "• noch offen";
+/*#werkstatt*/
 function briefText(mit = DIREKT) {
   bilderDabei = mit;
   const s = finde(STILE, z.st), eigen = rezept(z) !== rezept(ausStil(z.st));
-  if (KUNDE) return `${brief.weg === "kauf" ? "Bestellung" : "Anfrage"}: ${brief.name || "Projekt ohne Namen"}
-
-Kontakt
-• Name: ${brief.wer || "noch offen"}
-• E-Mail: ${brief.mail || "noch offen"}${brief.tel ? `\n• Telefon: ${brief.tel}` : ""}${brief.weg === "kauf" ? `\n\nWunsch\n• Den Code der Webseite kaufen\n• Läuft auf: ${ABLAGEN[brief.ablage]}` : `
-
-Ziel
-${brief.ziel || "noch offen"}
-
-Wunschtermin
-${brief.termin || "noch offen"}`}${auftritt().length ? "\n\nAuftritt\n" + punkte(auftritt()) : ""}
-
-Seiten
-${seitentext()}
-${brief.weg === "kauf" ? "" : `
-Funktionen
-${punkte(brief.funktionen.map(f => finde(FUNKTIONEN, f).name))}
-`}
-Baukasten
-• Stil: ${s.name}${eigen ? ", angepasst" : ""}
-• Effekte: ${z.fx.map(f => finde(EFFEKTE, f).name).join(", ") || "keine"}
-${preis() ? `• ${brief.weg === "kauf" ? "Preis" : "Richtpreis"}: ${preis().text}\n` : ""}
-Entwurf
-${linkZum()}`;
   return `Briefing: ${brief.name || "Projekt ohne Namen"}
 
 Ziel
@@ -727,22 +723,13 @@ Gestaltung
 Vor dem Livegang prüfen
 ${punkte(risiken(brief.funktionen).map(e => `${e.title} (${e.id.replace("—", " ")})`))}`;
 }
+/*#ende*/
 /* Der Entwurf steckt als langer Code am Ende. Er bleibt vollständig im Text, zu sehen ist nur sein Anfang. */
 function zeigeBrief(t) { const i = t.search(/(#|entwurf-|rezept-)[\w.-]*~/), j = i < 0 ? t.length : t.slice(i).search(/\s|$/) + i, c = document.createElement("span"); c.className = "lang"; c.textContent = t.slice(i < 0 ? j : i, j); $("#btext").replaceChildren(t.slice(0, i < 0 ? j : i), c, t.slice(j)); }
-/* Kaufen oder anfragen: nur zeigen, was zum gewählten Weg gehört */
-function zeigeWeg() {
-  if (!KUNDE) return;
-  const kauf = brief.weg === "kauf", direkt = kauf && !!verkauf, p = ANBIETER.preise;
-  $$("[data-nur]").forEach(e => e.hidden = e.dataset.nur !== (kauf ? "kauf" : "angebot"));
-  $$('[name="weg"]').forEach(r => r.checked = r.value === (kauf ? "kauf" : "angebot"));
-  $("#kaufpreis").textContent = Number.isFinite(p?.code) ? p.code.toLocaleString("de-DE", {style: "currency", currency: p.waehrung || "EUR"}) + (p.hinweis ? " " + p.hinweis : "") : "";
-  $("#agb-zeile").hidden = !direkt;
-  $("#b-senden").textContent = direkt ? "Zahlungspflichtig bestellen" : kauf ? "Kauf anfragen" : "Angebot anfordern";
-  $("#b-was").textContent = direkt ? (verkauf.testbetrieb ? "Testbetrieb: Es wird nichts abgebucht. " : "") + "Du bezahlst auf der gesicherten Seite von Stripe. Danach startet hier der Download." : kauf ? "Noch unverbindlich. Du bekommst eine Rechnung und nach der Zahlung deine Webseite als ZIP-Datei." : "Unverbindlich und kostenlos.";
-}
 function zeichneBriefing() {
-  zeigeWeg(); $("#ablage").value = brief.ablage;
-  const t = briefText(); zeigeBrief(t); zeichneBau();
+  if (KUNDE) zeigeWeg();
+  $("#ablage").value = brief.ablage;
+  const t = briefText(); zeigeBrief(t); /*#werkstatt*/zeichneBau();/*#ende*/
   $$("[data-funktion]").forEach(b => b.setAttribute("aria-pressed", brief.funktionen.includes(b.dataset.funktion)));
 }
 function aendereBrief(teil) { brief = pruefeBrief({...brief, ...teil}); merke("handbuch-briefing", brief); if (["name", "slogan", "branche", "wirkung", "zweck", "logofarbe"].some(k => k in teil)) zeichneInhalt(); zeichneBriefing(); /*#werkstatt*/if (form === "KI-Prompt") zeichneCode();/*#ende*/ }
@@ -764,14 +751,16 @@ var logo = (l => l && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(l.url) && 
 const knoepfe = (ort, liste) => $(ort).innerHTML = liste.map(e => `<button type="button" data-wert="${e.id}">${e.name}</button>`).join("");
 knoepfe("#s-branche", BRANCHEN); knoepfe("#s-wirkung", WIRKUNGEN); knoepfe("#s-zweck", ZIELE);
 /* Stil-Rangliste: die Wirkung zählt mehr als die Branche. Ohne Angaben drei deutlich verschiedene Stile. */
-function vorschlaege() {
+function rangliste() {
   const punkteFuer = (liste, id, gewicht) => { const n = liste ? liste.indexOf(id) : -1; return n < 0 ? 0 : gewicht - n; };
-  const b = finde(BRANCHEN, brief.branche), w = finde(WIRKUNGEN, brief.wirkung), ziel = finde(ZIELE, brief.zweck);
-  const rang = b || w ? STILE.map(s => [s.id, punkteFuer(b?.stile, s.id, 5) + punkteFuer(w?.stile, s.id, 7)]).sort((x, y) => y[1] - x[1]).map(x => x[0]) : ["swiss", "organisch", "kino"];
-  return rang.slice(0, 3).map((id, n) => { const s = ausStil(id); if (ziel?.raster[n]) s.gr = ziel.raster[n]; return mitLogofarbe(s); });
+  const b = finde(BRANCHEN, brief.branche), w = finde(WIRKUNGEN, brief.wirkung);
+  return b || w ? STILE.map(s => [s.id, punkteFuer(b?.stile, s.id, 5) + punkteFuer(w?.stile, s.id, 7)]).sort((x, y) => y[1] - x[1]).map(x => x[0]) : ["swiss", "organisch", "kino", ...STILE.map(s => s.id).filter(id => !["swiss", "organisch", "kino"].includes(id))];
 }
+/*#werkstatt*/
+const vorschlaege = () => rangliste().slice(0, 3).map((id, n) => { const s = ausStil(id), ziel = finde(ZIELE, brief.zweck); if (ziel?.raster[n]) s.gr = ziel.raster[n]; return mitLogofarbe(s); });
 $("#entwuerfe").innerHTML = [1, 2, 3].map(n => `<article><button type="button" class="probe" data-entwurf="${n - 1}"><div></div></button><h3></h3></article>`).join("");
 const entwuerfe = $$("[data-entwurf]").map(b => { b.firstElementChild.inert = true; probenmass.observe(b); return {b, v: schatten(b.firstElementChild)}; });
+/*#ende*/
 let probenuhr;
 /* Übernimmt eine Webseite aus einem Link samt Name, Slogan und Branche */
 function oeffneWeb(w) { if (!w) return; WEB = w.web; seiteNr = 0; wahl = -1; aendereBrief({name: w.name, slogan: w.slogan, branche: w.branche}); fuelle(); }
@@ -783,21 +772,23 @@ function zeichneInhalt() {
   for (const k of ["branche", "wirkung", "zweck"]) $$(`#s-${k} button`).forEach(b => b.setAttribute("aria-pressed", b.dataset.wert === brief[k]));
   $("#s-slogan").placeholder = finde(BRANCHEN, brief.branche)?.slogan || "Ein kurzer Satz";
   $("#s-logobild").hidden = $("#s-logoweg").hidden = !logo; $("#s-logotext").textContent = logo ? "Anderes Logo" : "Logo auswählen";
-  $("#s-logobild").innerHTML = logo ? `<img src="${logo.url}" alt="Dein Logo">` : "";
+  $("#s-logobild").innerHTML = logo ? `<img src="${logo.url}" alt="Logo">` : "";
   $("#s-farbzeile").hidden = !logo?.farbe; $("#s-logofarbe").checked = brief.logofarbe;
-  maleEntwuerfe(); frischeProben(250); zeichne();
+  /*#werkstatt*/maleEntwuerfe();/*#ende*/ frischeProben(250); zeichne();
 }
+/*#werkstatt*/
 function maleEntwuerfe() {
   vorschlaege().forEach((s, n) => {
     const {b, v} = entwuerfe[n], name = finde(STILE, s.st).name;
     v.css.textContent = baueCSS(s); v.inhalt.innerHTML = baueSeite(s, INHALT, {kurz: true}); b.setAttribute("aria-label", `Entwurf ${name} übernehmen`); b.parentElement.lastElementChild.textContent = name;
   });
 }
+/*#ende*/
 /* Kleine Vorschauen ziehen nach, wenn eine Weile nichts mehr passiert. */
-function frischeProben(warte) { clearTimeout(probenuhr); probenuhr = setTimeout(() => { maleEntwuerfe(); proben.forEach(f => f()); }, warte); }
-$("#start").addEventListener("click", e => {
-  const w = e.target.closest("[data-wert]"), en = e.target.closest("[data-entwurf]");
-  if (en) { setze(vorschlaege()[en.dataset.entwurf]); merkeWahl(); zumStudio("Entwurf übernommen, jetzt kannst du ihn anpassen"); }
+function frischeProben(warte) { clearTimeout(probenuhr); probenuhr = setTimeout(() => { /*#werkstatt*/maleEntwuerfe();/*#ende*/ proben.forEach(f => f()); }, warte); }
+$(KUNDE ? "#ablauf" : "#start").addEventListener("click", e => {
+  const w = e.target.closest("[data-wert]");
+  /*#werkstatt*/const en = e.target.closest("[data-entwurf]"); if (en) { setze(vorschlaege()[en.dataset.entwurf]); merkeWahl(); zumStudio("Entwurf übernommen, jetzt kannst du ihn anpassen"); }/*#ende*/
   if (!w) return;
   const k = w.parentElement.id.slice(2), wert = brief[k] === w.dataset.wert ? "" : w.dataset.wert, teil = {[k]: wert};
   if (k === "zweck") { /* Der Zweck bringt passende Funktionen mit und nimmt die des vorigen wieder heraus. Die Seiten folgen in zeichneInhalt(). */
@@ -848,122 +839,13 @@ function liesLogo(b) {
   return {url: z2.toDataURL("image/png"), ton: hex(alle), farbe: bester[3] > alle[3] * .03 ? hex(bester) : null};
 }
 
-/* ---------- Anfragen, kaufen, abholen (Kundenfassung) ---------- */
-if (KUNDE) {
-  const BESTELLUNG = "handbuch-bestellung", knopf = $("#b-senden");
-  const fehler = (text, feld) => { const f = $("#b-fehler"); f.textContent = text; f.hidden = !text; const el = feld === "agb" ? $("#b-agb") : feld && $(EINGABEN[feld]); if (el) { el.setAttribute("aria-invalid", "true"); el.focus(); } };
-  const verweis = (text, ziel) => { const l = document.createElement("a"); l.href = ziel; l.target = "_blank"; l.rel = "noopener"; l.textContent = text; return l; };
-  $("#agb-text").append("Ich akzeptiere die ", verweis("Geschäftsbedingungen", ANBIETER.agb || "#"), " und möchte die Dateien sofort nach der Zahlung bekommen. Mir ist klar, dass mein ", verweis("Widerrufsrecht", ANBIETER.widerruf || "#"), " damit erlischt.");
-  $("#b-agb").addEventListener("change", e => { e.target.removeAttribute("aria-invalid"); fehler(""); });
-  if (ANBIETER.datenschutz) $("#b-hinweis").append(" Wie deine Angaben verarbeitet werden, steht in der ", verweis("Datenschutzerklärung", ANBIETER.datenschutz), ".");
-  $$('[name="weg"]').forEach(r => r.addEventListener("change", () => { fehler(""); $("#b-ersatz").hidden = true; aendereBrief({weg: r.value}); }));
-
-  /* Klappt der direkte Versand nicht, geht nichts verloren: Mailprogramm, Kopie oder Datei. */
-  function ersatz(grund) {
-    const e = $("#b-ersatz"), text = briefText(false); e.hidden = false;
-    e.innerHTML = `<p><b>${esc(grund)}</b> Deine Angaben sind noch da. ${ANBIETER.mail ? "Du kannst sie über dein Mailprogramm schicken." : "Du kannst sie kopieren oder als Datei sichern."}${logo || eigeneFotos().length ? " Logo und eigene Fotos hängst du bitte selbst an." : ""}</p><div class="knoepfe">${ANBIETER.mail ? `<a class="knopf" id="b-mail" target="_blank" rel="noopener">Im Mailprogramm öffnen</a>` : ""}<button type="button" class="knopf leer" id="b-kopie">Anfrage kopieren</button><button type="button" class="knopf leer" id="b-sichern">Als Datei sichern</button></div>`;
-    if (ANBIETER.mail) {
-      /* Der Entwurf ist für eine Mailadresse mit eingebautem Text meist zu lang. Dann kommt er über die Zwischenablage. */
-      const lang = encodeURIComponent(text).length > 1800;
-      $("#b-mail").href = `mailto:${ANBIETER.mail}?subject=${encodeURIComponent("Anfrage: " + (brief.name || "neue Webseite"))}&body=${encodeURIComponent(lang ? "Bitte hier einfügen, die Anfrage ist schon kopiert (Strg+V, auf dem Mac Cmd+V):\n\n" : text)}`;
-      if (lang) $("#b-mail").addEventListener("click", () => kopiere(text, "Kopiert. Füge den Text jetzt in die Mail ein."));
-    }
-    $("#b-kopie").addEventListener("click", () => kopiere(text));
-    $("#b-sichern").addEventListener("click", () => ladeText(text, "anfrage.txt"));
-    e.scrollIntoView({block: "nearest"});
-  }
-  function danke(nummer, kauf, ohneBilder) {
-    const d = $("#b-danke"); $("#bform").hidden = true; d.hidden = false;
-    d.innerHTML = `<h3>Danke, ${esc(brief.wer)}. Deine ${kauf ? "Kaufanfrage" : "Anfrage"} ist verschickt.</h3><p>${kauf ? "Die Rechnung" : "Das Angebot"} bekommst du an <b>${esc(brief.mail)}</b>. ${kauf ? "Nach der Zahlung kommt deine Webseite als ZIP-Datei. " : ""}Deine Vorgangsnummer ist <b>${esc(nummer)}</b>.</p>${ohneBilder ? `<p><b>${logo ? "Logo und Fotos waren" : "Deine Fotos waren"} zu groß und fehlen in der Anfrage.</b> Schick sie bitte einfach als Antwort auf die nächste Mail.</p>` : ""}<p>Dein Entwurf bleibt in diesem Browser gespeichert.</p><button type="button" class="knopf leer">Weitere Anfrage stellen</button>`;
-    $("button", d).addEventListener("click", () => { d.hidden = true; $("#bform").hidden = false; $("#b-name").focus(); });
-    d.focus({preventScroll: true}); d.scrollIntoView({block: "center"});
-  }
-
-  /* Alles, was zum Entwurf gehört: Kurzcode, Logo und eigene Fotos */
-  const entwurf = () => ({entwurf: linkZum().split("#").pop(), ton: logo?.ton || "", ablage: brief.ablage, logo, fotos: eigeneFotos()});
-  const ausText64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
-  async function sende(weg, felder, bilder) {
-    const {logo: l, fotos = []} = bilder || {}, f = new FormData(); f.append("felder", JSON.stringify(felder));
-    if (l) f.append("bild", new Blob([ausText64(l.url.split(",")[1])], {type: "image/png"}), "logo.png");
-    for (const id of fotos) if (EIGENE.has(id)) f.append("bild", EIGENE.get(id).blob, id + ".jpg");
-    /* Die eigene Kopfzeile kann keine fremde Seite mitschicken, ohne dass der Browser vorher beim Server nachfragt. */
-    return fetch(ANBIETER.server + weg, {method: "POST", headers: {"X-Baukasten": "1"}, body: f, signal: AbortSignal.timeout?.(90000)});
-  }
-  async function schicke(weg, felder, e) {
-    const auf = async mit => {
-      const r = await sende(weg, {...felder, wer: brief.wer, mail: brief.mail, weg: brief.weg, projekt: brief.name || "neue Webseite", text: briefText(!!mit), firma2: $("#b-firma2").value}, mit);
-      return {status: r.status, ...await r.json().catch(() => ({}))};
-    };
-    const bilder = e.logo || e.fotos.length ? e : null, r = await auf(bilder);
-    /* Sind die Bilder dem Server zu groß, geht eine Anfrage ohne sie hinaus. Eine Bestellung nie. */
-    return bilder && weg === "anfrage" && [400, 413].includes(r.status) ? {...await auf(null), ohneBilder: true} : r;
-  }
-  knopf.addEventListener("click", async () => {
-    fehler(""); $("#b-ersatz").hidden = true;
-    const kauf = brief.weg === "kauf", direkt = kauf && !!verkauf;
-    if (!brief.wer.trim()) return fehler("Bitte trage deinen Namen ein.", "wer");
-    if (!brief.mail.trim() || !$("#b-mail2").checkValidity()) return fehler(`Bitte prüfe deine E-Mail-Adresse, dorthin ${kauf ? "geht die Rechnung" : "kommt das Angebot"}.`, "mail");
-    if (direkt && !$("#b-agb").checked) return fehler("Bitte bestätige die Bedingungen.", "agb");
-    if (eigeneFotos().length > 24) return fehler("Bitte nimm höchstens 24 eigene Fotos.");
-    if (!DIREKT) return ersatz("Aus dieser Vorschau kann nichts direkt gesendet werden.");
-    knopf.disabled = true; knopf.textContent = direkt ? "Weiter zur Zahlung" : "Wird gesendet";
-    try {
-      await eigeneDa;
-      if (direkt) {
-        const {logo: l, fotos, ...felder} = entwurf(), r = await schicke("bestellen", {...felder, zustimmung: true}, {logo: l, fotos});
-        if (r.ok && (/^https:\/\/([\w-]+\.)*stripe\.com\//.test(r.url) || /^http:\/\/(localhost|127\.0\.0\.1):/.test(r.url))) { merke(BESTELLUNG, {sitzung: r.sitzung, nummer: r.nummer, url: r.url, zeit: Date.now()}); location.assign(r.url); return; }
-        if (r.status === 422) fehler(r.fehler, r.feld); else ersatz(r.fehler || "Die Bezahlung ist gerade nicht erreichbar.");
-      } else {
-        const r = await schicke("anfrage", {}, entwurf());
-        if (r.ok) danke(r.nummer, kauf, r.ohneBilder);
-        else if (r.status === 422) fehler(r.fehler, r.feld);
-        else ersatz(r.fehler || "Der direkte Versand ist gerade nicht erreichbar.");
-      }
-    } catch { ersatz("Der direkte Versand ist gerade nicht erreichbar."); }
-    knopf.disabled = false; zeigeWeg();
-  });
-
-  /* ---------- Bestellung abholen ---------- */
-  const kasten = $("#b-bestellung");
-  function zeigeKasten(titel, text, knoepfe) {
-    kasten.hidden = false; kasten.innerHTML = `<h3>${esc(titel)}</h3><p>${esc(text)}</p><div class="knoepfe"></div>`;
-    for (const [name, tu, voll] of knoepfe) { const b = document.createElement("button"); b.type = "button"; b.className = "knopf" + (voll ? "" : " leer"); b.textContent = name; b.addEventListener("click", tu); kasten.lastElementChild.append(b); }
-  }
-  const verwerfe = () => { localStorage.removeItem(BESTELLUNG); kasten.hidden = true; };
-  async function hole(b) {
-    zeigeKasten("Einen Moment", "Deine Zahlung wird geprüft.", []); kasten.scrollIntoView({block: "center", behavior: "instant"});
-    const nochmal = ["Noch einmal prüfen", () => hole(b), true];
-    try {
-      const a = await sende("abholen", {sitzung: b.sitzung}), r = a.ok ? {ok: true, nummer: a.headers.get("X-Nummer")} : await a.json();
-      if (r.nummer) b = {...b, nummer: r.nummer};
-      if (r.verfallen) return zeigeKasten(`Bestellung ${b.nummer || ""} ist abgelaufen`, "Es wurde nichts abgebucht. Dein Entwurf ist noch da, du kannst ihn neu bestellen.", [["Schließen", verwerfe]]);
-      if (!r.ok) return zeigeKasten(`Bestellung ${b.nummer || ""}`, r.fehler || "Der Server antwortet gerade nicht.", [...(r.offen && b.url ? [["Weiter zur Zahlung", () => location.assign(b.url), true], ["Bestellung verwerfen", verwerfe]] : [nochmal])]);
-      const zip = await a.blob(), los = () => lade(zip, "webseite.zip"); los();
-      merke(BESTELLUNG, {...b, geliefert: true});
-      zeigeKasten("Danke, deine Webseite ist fertig", `Bestellung ${b.nummer}. Die ZIP-Datei enthält ${+a.headers.get("X-Seiten")} Seiten mit allen Bildern und Schriften. Wie du sie online stellst, steht in der Datei LIESMICH.txt. Den Link zum Download bekommst du auch per E-Mail.`, [["ZIP noch einmal laden", los, true], ["Weiter am Entwurf arbeiten", () => { kasten.hidden = true; $("#studio").scrollIntoView(); }]]);
-      kasten.focus({preventScroll: true});
-    } catch { zeigeKasten(`Bestellung ${b.nummer || ""}`, "Der Server antwortet gerade nicht. Deine Bestellung ist gespeichert, den Link zum Download bekommst du auch per E-Mail.", [nochmal]); }
-  }
-  addEventListener("load", async () => {
-    if (!DIREKT) return;
-    const p = new URLSearchParams(location.search), bezahlt = p.get("bezahlt"), b = holeJSON(BESTELLUNG);
-    if (bezahlt || p.has("abgebrochen")) { p.delete("bezahlt"); p.delete("abgebrochen"); history.replaceState(null, "", location.pathname + (p.size ? "?" + p : "") + location.hash); }
-    /* Der Link aus der Bestätigung funktioniert in jedem Browser, auch ohne gemerkte Bestellung. */
-    if (bezahlt && /^cs_\w+$/.test(bezahlt) && b?.sitzung !== bezahlt) hole({sitzung: bezahlt, zeit: Date.now()});
-    else if (b?.sitzung && b.geliefert && !bezahlt) {
-      if (Date.now() - b.zeit > 30 * 864e5) verwerfe();
-      else zeigeKasten(`Deine Bestellung ${b.nummer}`, "Du kannst deine gekaufte Webseite 30 Tage lang noch einmal laden.", [["ZIP laden", () => hole(b), true], ["Ausblenden", () => { kasten.hidden = true; }]]);
-    } else if (b?.sitzung) hole(b);
-    try {
-      const r = await (await fetch(ANBIETER.server + "status")).json();
-      if (r.kauf && ANBIETER.agb && ANBIETER.widerruf) { verkauf = r; ANBIETER.preise = {...ANBIETER.preise, code: r.preis, waehrung: r.waehrung}; zeichneBriefing(); }
-    } catch {}
-  });
-}
-
+/*#kunde.js*/ /* hier setzt bauen.mjs js/kunde.js ein, damit es alles aus dieser Datei nutzen kann */
 /* ============================================================ RAHMEN DER SEITE */
+/* Eigene Hausfarbe statt Rot, dazu eine lesbare Fassung für Text auf hellem und dunklem Grund */
+if (/^#[0-9a-f]{6}$/i.test(ANBIETER.farbe || "")) { const f = ANBIETER.farbe.slice(1), dunkel = bisLesbar(f, ["121214", "1d1d20"], 4.5); vorlage(document).textContent = `:root{--rot:#${bisLesbar(f, ["ffffff"], 4.5)};--rot-text:#${bisLesbar(f, ["ffffff", "f1f1ef"], 4.5)}}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--rot-text:#${dunkel}}}:root[data-theme=dark]{--rot-text:#${dunkel}}`; }
 if (KUNDE) { const r = [["Impressum", ANBIETER.impressum], ["Datenschutz", ANBIETER.datenschutz]].filter(x => x[1]); r.forEach(([t, u], n) => { const l = document.createElement("a"); l.href = u; l.textContent = t; $("#recht").append(n ? ", " : "", l); }); $("#recht").hidden = !r.length; }
-$("#anbieter").textContent = KUNDE ? "Web-Baukasten" : "Werkstatt, nur für dich";
+if (KUNDE && ANBIETER.webseite) $("#marke").href = ANBIETER.webseite;
+$("#anbieter").textContent = "Webseite selbst gestalten"; /*#werkstatt*/$("#anbieter").textContent = "Werkstatt, nur für dich";/*#ende*/
 /*#werkstatt*/
 /* Schnittstelle für js/angebot.js */
 var WERKSTATT = {
@@ -989,14 +871,15 @@ $("#thema").addEventListener("click", () => {
 
 /* Parallax der Kapitelüberschriften, dazu eine leichte Reaktion auf die Maus */
 if (!RUHIG) {
-  const tief = $$(".tief"); let wartet = false;
-  const los = () => { wartet = false; for (const t of tief) { const r = t.getBoundingClientRect(); if (r.bottom < -200 || r.top > innerHeight + 200) continue; const p = t.closest(".auftakt") ? Math.min(1, scrollY / innerHeight) * -1 : (r.top + r.height / 2) / innerHeight - .5; t.style.setProperty("--t", (Math.max(-1, Math.min(1, p)) * Math.min(26, innerWidth / 55)).toFixed(1)); } };
+  let wartet = false;
+  const los = () => { wartet = false; for (const t of $$(".tief")) { const r = t.getBoundingClientRect(); if (r.bottom < -200 || r.top > innerHeight + 200) continue; const p = t.closest(".auftakt") ? Math.min(1, scrollY / innerHeight) * -1 : (r.top + r.height / 2) / innerHeight - .5; t.style.setProperty("--t", (Math.max(-1, Math.min(1, p)) * Math.min(26, innerWidth / 55)).toFixed(1)); } };
   addEventListener("scroll", () => { if (!wartet) { wartet = true; requestAnimationFrame(los); } }, {passive: true}); los();
-  addEventListener("pointermove", e => { if (e.pointerType === "mouse") { const x = ((e.clientX / innerWidth - .5) * 18 * Math.min(1, innerWidth / 1200)).toFixed(1); for (const t of tief) t.style.setProperty("--mx", x); } }, {passive: true});
+  addEventListener("pointermove", e => { if (e.pointerType === "mouse") { const x = ((e.clientX / innerWidth - .5) * 18 * Math.min(1, innerWidth / 1200)).toFixed(1); for (const t of $$(".tief")) t.style.setProperty("--mx", x); } }, {passive: true});
 }
+/*#werkstatt*/
 const kapitelwache = new IntersectionObserver(l => l.forEach(e => { if (e.isIntersecting) $$(".leiste nav a").forEach(a => { if (a.getAttribute("href") !== "#" + e.target.id) return a.removeAttribute("aria-current"); a.setAttribute("aria-current", "true"); a.parentElement.scrollLeft = a.offsetLeft - a.parentElement.offsetLeft - 60; }); }), {rootMargin: "-40% 0px -55% 0px"});
 $$("main>section[id]").forEach(s => kapitelwache.observe(s));
-
+/*#ende*/
 if (EINGEBETTET) document.addEventListener("click", e => {
   /* Ohne eigene Adresse würde ein Sprunglink die Seite verlassen. */
   const l = e.target.closest('a[href^="#"]'); if (!l) return;
@@ -1004,12 +887,13 @@ if (EINGEBETTET) document.addEventListener("click", e => {
 });
 function oeffneAnker() {
   const h = location.hash.slice(1), r = ausRezept(h);
-  if (/^(rezept|entwurf)-/.test(h)) { if (r) { oeffneWeb(ausWebCode(h)); setze(r); merkeWahl(); zumStudio("Entwurf aus dem Link geladen"); } else melde("Dieser Link enthält keinen gültigen Entwurf"); return; }
-  const d = /^f-\d\d$/.test(h) && document.getElementById(h);
-  if (d) { if (d.hidden) { gewaehlt.clear(); $$("[data-f]").forEach(b => b.setAttribute("aria-pressed", "false")); $("#hbsuche").value = $("#hbzone").value = ""; $("#hbkritisch").checked = false; filtere(); } d.open = true; d.scrollIntoView(); }
+  if (/^(rezept|entwurf)-/.test(h)) { if (r) { oeffneWeb(ausWebCode(h)); setze(r); merkeWahl(); zumStudio("Entwurf aus dem Link geladen"); } else melde("Dieser Link enthält keinen gültigen Entwurf"); if (!KUNDE || r) return; }
+  if (KUNDE) return aufSchritt(h);
+  /*#werkstatt*/  const d = /^f-\d\d$/.test(h) && document.getElementById(h);
+  if (d) { if (d.hidden) { gewaehlt.clear(); $$("[data-f]").forEach(b => b.setAttribute("aria-pressed", "false")); $("#hbsuche").value = $("#hbzone").value = ""; $("#hbkritisch").checked = false; filtere(); } d.open = true; d.scrollIntoView(); }/*#ende*/
 }
 addEventListener("hashchange", oeffneAnker);
 $$("#breiten button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.b === breite));
-zeichneSchriften(); zeichneRaster(); zeichneInhalt(); sichere(); zeichne(); passeAn(); oeffneAnker();
+/*#werkstatt*/zeichneSchriften(); zeichneRaster();/*#ende*/ zeichneInhalt(); sichere(); zeichne(); passeAn(); oeffneAnker();
 eigeneDa = ladeEigene();
 }
