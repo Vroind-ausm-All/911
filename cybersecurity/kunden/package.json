@@ -1,0 +1,12 @@
+{
+  "name": "web-baukasten",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "wrangler dev",
+    "hochladen": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "4.177.0"
+  }
+}

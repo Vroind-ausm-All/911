@@ -1,666 +1,3 @@
-<!DOCTYPE html>
-<html lang="de" class="kunde">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Web-Baukasten</title>
-<meta name="description" content="Stelle dir deine Webseite aus Stilen, Schriften, Rastern und Effekten zusammen und frage sie an.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23e2001a'/><circle cx='62' cy='40' r='24' fill='%23fff'/><path d='M14 72h72v12H14z' fill='%23fff'/></svg>">
-<link rel="preload" href="fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
-<style>
-:root{
-color-scheme:light;
---grund:#fff; --tinte-h:#111114; --leise-h:#5d5d63; --feld:#f1f1ef; --linie-h:#d4d4d0; --rot:#e2001a; --rot-text:#c40017; --gut:#0b7a4b;
-}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--grund:#121214;--tinte-h:#f3f3f0;--leise-h:#a8a8a6;--feld:#1d1d20;--linie-h:#3a3a3e;--rot-text:#ff6b78;--gut:#4fd39c}}
-:root[data-theme=dark]{color-scheme:dark;--grund:#121214;--tinte-h:#f3f3f0;--leise-h:#a8a8a6;--feld:#1d1d20;--linie-h:#3a3a3e;--rot-text:#ff6b78;--gut:#4fd39c}
-*{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
-html{scroll-behavior:smooth;scroll-padding-top:76px;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--grund);color:var(--tinte-h);font:400 17px/1.55 "Inter Tight",Helvetica,Arial,sans-serif;overflow-x:clip}
-h1,h2,h3{font-weight:700;letter-spacing:-.032em;line-height:1;margin:0;text-wrap:balance}
-h2{font-size:clamp(2.7rem,8vw,7rem)}
-h3{font-size:1.5rem;line-height:1.15;letter-spacing:-.02em}
-p{margin:0 0 1em;max-width:64ch;text-wrap:pretty}
-a{color:inherit;text-underline-offset:.2em}
-a:hover{color:var(--rot-text)}
-:focus-visible{outline:3px solid var(--rot);outline-offset:2px}
-.innen{width:100%;max-width:1560px;margin-inline:auto;padding-inline:clamp(16px,3.4vw,52px)}
-.klein{font-size:14px;color:var(--leise-h);margin:.8em 0 0}
-.schmal{max-width:56ch;font-size:1.15rem}
-.sprung{position:absolute;left:-999px;z-index:99;background:var(--tinte-h);color:var(--grund);padding:12px 18px}
-.sprung:focus{left:8px;top:8px}
-pre{margin:0;padding:18px;overflow:auto;background:var(--feld);font:400 13.5px/1.6 "JetBrains Mono",Menlo,Consolas,monospace;tab-size:2}
-code{font:.88em "JetBrains Mono",Menlo,Consolas,monospace;overflow-wrap:anywhere}
-
-
-.tief{position:relative;isolation:isolate;width:fit-content}
-.tief>span{display:block;translate:0 calc(var(--t,0)*1px)}
-.tief::before{content:attr(data-t);content:attr(data-t)/"";position:absolute;inset:0;z-index:-1;color:transparent;-webkit-text-stroke:1.3px var(--rot);translate:calc(.045em + var(--mx,0)*1px) calc(.05em - var(--t,0)*1.1px);text-wrap:balance}
-
-
-button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer}
-label,legend{font-size:15px;font-weight:600}
-select,input:is([type=text],[type=search],[type=email],[type=tel],[type=date]),textarea{display:block;width:100%;margin-top:6px;padding:0 12px;height:46px;font-size:16px;font-weight:400;background:var(--grund);border:1px solid var(--leise-h);border-radius:0;color:var(--tinte-h)}
-textarea{resize:vertical;height:auto!important;padding-block:10px!important}
-::placeholder{color:var(--leise-h);opacity:1}
-legend{padding:0}
-input[type=range]{display:block;width:100%;height:30px;margin:0;accent-color:var(--rot);cursor:pointer}
-input[type=checkbox]{width:20px;height:20px;accent-color:var(--rot);margin:0;flex:none}
-fieldset{border:0;margin:0;padding:0}
-.haken{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:400}
-.zug output{float:right;font-weight:400;color:var(--leise-h);font-variant-numeric:tabular-nums}
-.knopf{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border:1px solid var(--rot);font-weight:600;font-size:16px;text-decoration:none;color:#fff;background:linear-gradient(#111114,#111114) 0 100%/100% 0 no-repeat var(--rot);transition:background-size .3s ease}
-.knopf:hover{color:#fff;background-size:100% 100%}
-.knopf.leer{color:var(--tinte-h);border-color:currentColor;background:linear-gradient(var(--tinte-h),var(--tinte-h)) 0 100%/100% 0 no-repeat}
-.knopf.leer:hover{color:var(--grund);background-size:100% 100%}
-.knoepfe{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
-.marken{display:flex;flex-wrap:wrap;gap:8px}
-.marken button,.gruppe button,.werkzeuge button,.reiter button{min-height:40px;padding:0 13px;font-size:15px;background:transparent;border:1px solid var(--leise-h);transition:background-color .2s,color .2s}
-.gruppe{display:flex;flex-wrap:wrap}
-.gruppe button+button{margin-left:-1px}
-.marken button:hover,.gruppe button:hover,.werkzeuge button:hover,.reiter button:hover{background:var(--feld)}
-.marken button[aria-pressed=true],.gruppe button[aria-pressed=true],.werkzeuge button[aria-pressed=true],.reiter button[aria-selected=true]{background:var(--tinte-h);color:var(--grund);border-color:var(--tinte-h)}
-button:disabled{opacity:.4;cursor:default}
-
-
-.leiste{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:20px;min-height:60px;padding:0 clamp(16px,3.4vw,52px);background:var(--grund);border-bottom:1px solid var(--linie-h)}
-.marke{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.02em;text-decoration:none;white-space:nowrap}
-.marke i{width:16px;height:16px;background:var(--rot);transition:rotate .4s,border-radius .4s}
-.marke:hover i{rotate:90deg;border-radius:50%}
-.leiste nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
-.leiste nav a{flex:none;padding:18px 9px 15px;font-size:15.5px;text-decoration:none;border-bottom:3px solid transparent;transition:border-color .25s}
-.leiste nav a:hover,.leiste nav a[aria-current]{border-color:var(--rot);color:inherit}
-.rund{flex:none;width:44px;height:44px;display:grid;place-items:center;background:none;border:0}
-.rund:hover{color:var(--rot-text)}
-
-
-.auftakt{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(16px,1.6vw,24px);padding-block:clamp(30px,3vw,46px) clamp(24px,2.2vw,34px)}
-.auftakt h1{font-size:clamp(3rem,6.1vw,6.6rem);line-height:.98;letter-spacing:-.045em}
-.auftakt p{font-size:clamp(1.1rem,1.5vw,1.4rem);max-width:56ch;margin:0;line-height:1.45}
-
-
-.start{padding-bottom:clamp(32px,4vw,64px)}
-.fragen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px clamp(18px,2.4vw,40px);padding:26px 0 30px;border-top:3px solid var(--tinte-h)}
-.fragen legend{font-size:1.25rem;font-weight:700;letter-spacing:-.02em;margin-bottom:12px}
-.auftritt{display:grid;gap:12px;align-content:start}
-.auftritt legend{margin-bottom:12px}
-.logozeile{display:flex;align-items:center;gap:10px}
-.logozeile label{cursor:pointer}
-.unsichtbar{position:absolute;opacity:0;width:1px;height:1px}
-.logozeile:has(.unsichtbar:focus-visible) label{outline:3px solid var(--rot);outline-offset:2px}
-#s-logobild{height:46px;padding:5px 8px;background:repeating-conic-gradient(#e6e6e3 0 25%,#fff 0 50%) 0 0/14px 14px;border:1px solid var(--linie-h)}
-#s-logobild img{display:block;height:100%;max-width:110px;object-fit:contain}
-.auftritt .haken{min-height:32px}
-.entwuerfe{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2.4vw,36px)}
-.entwuerfe h3{margin-top:14px}
-.entwuerfe .probe::after{content:"Diesen Entwurf nehmen"}
-
-
-.studio{background:var(--feld)}
-.studio-netz{display:grid;grid-template-columns:330px minmax(0,1fr);gap:clamp(18px,2.4vw,36px);padding-block:clamp(18px,2.4vw,36px)}
-.regler{height:min(860px,calc(100vh - 110px));overflow-y:auto;scrollbar-gutter:stable;padding:6px 14px 0 6px;margin-left:-6px;position:sticky;top:78px}
-.regler fieldset{display:grid;gap:14px;padding-bottom:24px;margin-bottom:20px;border-bottom:1px solid var(--linie-h)}
-.regler fieldset:last-child{border:0;margin:0}
-.regler legend{font-size:1.25rem;font-weight:700;letter-spacing:-.02em;padding:0;margin-bottom:12px}
-.stilwahl{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-.stilwahl button{aspect-ratio:1;border:0;padding:0;font-size:23px;line-height:1;position:relative;overflow:hidden;transition:translate .2s;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tinte-h) 22%,transparent)}
-.stilwahl button:hover{translate:0 -3px}
-.stilwahl button[aria-pressed=true]{outline:3px solid var(--rot);outline-offset:2px}
-.stilwahl button i{position:absolute;right:0;bottom:0;width:34%;height:34%}
-.stilname{grid-column:1/-1;margin:2px 0 0;font-size:15px;line-height:1.4}
-.farben{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.farben div{display:grid;grid-template-columns:44px 1fr;gap:4px 8px}
-.farben span{grid-column:1/-1;font-size:15px;font-weight:600}
-.farben input[type=color]{width:44px;height:44px;padding:0;border:1px solid var(--leise-h);background:none;cursor:pointer}
-.farben input[type=color]::-webkit-color-swatch-wrapper{padding:0}
-.farben input[type=color]::-webkit-color-swatch{border:0}
-.farben input[type=text]{margin:0;padding:0 8px;font-size:15px}
-.kontraste{list-style:none;margin:0;padding:0;font-size:15px}
-.kontraste li{display:grid;grid-template-columns:1fr auto auto;gap:12px;padding:5px 0}
-.kontraste b{font-variant-numeric:tabular-nums}
-.kontraste .ja{color:var(--gut)}.kontraste .nein{color:var(--rot-text);font-weight:600}
-.werkzeuge{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-.luecke{flex:1}
-.rahmen{position:relative;height:min(800px,calc(100vh - 190px));min-height:460px;overflow:hidden;background:var(--linie-h)}
-#vorschau{position:absolute;top:0;left:0;transform-origin:0 0;overflow:auto;overscroll-behavior:contain;background:var(--grund)}
-
-.seitenwahl{margin-bottom:20px}
-.seitenwahl button{flex:1;min-height:46px;font-weight:600;font-size:16px}
-.gruppe button[aria-selected=true]{background:var(--tinte-h);color:var(--grund);border-color:var(--tinte-h)}
-.tafel>section{padding-bottom:22px}
-.tafel>section h3{font-size:1.25rem;margin-bottom:10px;overflow-wrap:anywhere}
-.zeilen{list-style:none;margin:0 0 12px;padding:0}
-.zeilen li{border-bottom:1px solid var(--linie-h)}
-.zeilen li[draggable]{cursor:grab}
-.zeilen .ziel{box-shadow:inset 0 3px var(--rot)}.zeilen .ziel.danach{box-shadow:inset 0 -3px var(--rot)}
-.zeile{display:flex;align-items:stretch;min-height:46px}
-.zeile button{border:0;background:none;padding:0}
-.zeile .wahl{flex:1;padding:0 10px;text-align:left;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.zeile .wahl:hover{background:var(--linie-h)}
-.zeile .wahl:is([aria-current=true],[aria-expanded=true]){font-weight:700;box-shadow:inset 4px 0 var(--rot)}
-.zeile [data-tat]{flex:none;width:38px;display:grid;place-items:center}
-.zeile [data-tat]:not(:disabled):hover{color:var(--rot-text);background:var(--linie-h)}
-.zeile svg{width:17px;fill:none;stroke:currentColor;stroke-width:2}
-.einstellung{display:grid;gap:14px;padding:8px 10px 18px}
-.einstellung summary{cursor:pointer;font-size:15px;font-weight:600;padding:6px 0}
-.einstellung details label{display:block;margin-top:10px;font-weight:400;overflow-wrap:anywhere}
-.feldname{display:block;font-size:15px;font-weight:600;margin-bottom:6px}
-.gruende{display:flex;gap:10px}
-.gruende button{width:44px;height:44px;padding:0;border:1px solid var(--leise-h)}
-.gruende button[aria-pressed=true]{outline:3px solid var(--rot);outline-offset:2px}
-.zaehler{display:flex;align-items:center;width:fit-content;border:1px solid var(--leise-h);background:var(--grund)}
-.zaehler button{width:44px;height:44px;border:0;background:none;font-size:21px;line-height:1}
-.zaehler button:not(:disabled):hover{background:var(--linie-h)}
-.zaehler output{min-width:38px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
-#seite-neu>summary{list-style:none;cursor:pointer}#seite-neu>summary::-webkit-details-marker{display:none}
-#seite-neu .marken{padding-top:12px}
-.seitenreiter{display:flex;overflow-x:auto;scrollbar-width:thin}
-.seitenreiter button{flex:none;min-height:44px;padding:0 16px;border:0;background:none;font-size:16px;white-space:nowrap}
-.seitenreiter button:hover{background:var(--linie-h)}
-.seitenreiter button[aria-selected=true]{background:var(--grund);font-weight:700;box-shadow:inset 0 3px var(--rot)}
-.buehne.voll{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;padding:12px;background:var(--feld)}
-.buehne.voll .rahmen{flex:1;height:auto;min-height:0}
-.buehne.voll .klein{display:none}
-.fest,.fest body{overflow:hidden}
-.dialogkopf{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
-#teildialog,#fotodialog{width:min(1120px,calc(100vw - 24px))}
-.teilwahl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:22px 16px}
-.teilwahl button{padding:0;border:0;background:none;text-align:left}
-.teilwahl b{display:block;padding-top:8px}
-.teilbild{display:block;position:relative;aspect-ratio:3/2;overflow:hidden;border:1px solid var(--linie-h)}
-.teilbild>div{position:absolute;top:0;left:0;width:1100px;transform-origin:0 0;pointer-events:none}
-.teilwahl button:hover .teilbild{outline:3px solid var(--rot)}
-.teilwahl button:hover b{color:var(--rot-text)}
-.fotokopf{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 28px;align-items:end;margin-bottom:18px}
-.fotokopf div{position:relative}
-.knopf:has(+.unsichtbar:focus-visible){outline:3px solid var(--rot);outline-offset:2px}
-label.knopf{cursor:pointer}
-.fotowahl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:16px}
-.fotowahl button{display:block;padding:0;border:0;background:var(--feld);aspect-ratio:3/2;overflow:hidden}
-.fotowahl :is(img,span,svg){display:block;width:100%;height:100%;object-fit:cover;transition:scale .3s}
-.fotowahl button:hover img{scale:1.05}
-.fotowahl button[aria-pressed=true]{outline:4px solid var(--rot);outline-offset:1px}
-#btext .lang{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:#5d5d63;overflow-wrap:anywhere}
-
-.wege{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.wege legend{grid-column:1/-1}
-.wege label{position:relative;padding:20px;border:1px solid var(--leise-h);font-weight:400;font-size:16px;line-height:1.45;cursor:pointer}
-.wege input{position:absolute;opacity:0}
-.wege b{display:block;font-size:1.3rem;letter-spacing:-.02em;margin-bottom:6px}
-.wege i{display:block;font-style:normal;color:#ff6b78}
-.wege label:hover{border-color:var(--tinte-h)}
-.wege label:has(:checked){box-shadow:inset 0 0 0 3px var(--rot);border-color:var(--rot)}
-.wege label:has(:focus-visible){outline:3px solid #fff;outline-offset:2px}
-#agb-zeile{align-items:flex-start;font-size:16px}
-.export{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:clamp(24px,4vw,64px);padding-block:clamp(28px,4vw,60px)}
-.export h2{font-size:clamp(2.2rem,4vw,3.6rem);margin-bottom:.4em}
-.reiter{display:flex;flex-wrap:wrap}
-.reiter button+button{margin-left:-1px}
-.codefeld pre{height:330px;background:#111114;color:#f3f3f0}
-
-
-.kapitel{padding-block:clamp(64px,9vw,140px) 0}
-.kapitel>header{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px;align-items:end;margin-bottom:clamp(28px,4vw,56px)}
-.kapitel>header h2{grid-column:1/8}
-.kapitel>header p{grid-column:8/-1;margin:0;font-size:1.12rem}
-
-.stilliste{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(36px,4vw,60px) clamp(18px,2.4vw,36px)}
-.stil h3{font-size:1.9rem;margin:18px 0 8px}
-.stil p{margin-bottom:12px}
-.stil dl,.rasterinfo dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0;font-size:16px}
-dt{color:var(--leise-h)}dd{margin:0}
-.probe{display:block;width:100%;padding:0;position:relative;aspect-ratio:4/3;overflow:hidden;border:1px solid var(--linie-h);background:var(--feld);text-align:left}
-.probe>div{position:absolute;top:0;left:0;width:1200px;transform-origin:0 0;transition:translate 2.4s cubic-bezier(.4,0,.2,1);pointer-events:none}
-.probe:hover>div,.probe:focus-visible>div{translate:0 calc(var(--fahrt,0)*-1px)}
-.probe::after{content:"In den Baukasten";position:absolute;left:0;bottom:0;padding:12px 18px;background:var(--rot);color:#fff;font-weight:600;font-size:16px;translate:0 100%;transition:translate .3s}
-.probe:hover::after,.probe:focus-visible::after{translate:0 0}
-@media (hover:none){.probe::after{translate:0 0}}
-
-.probenleiste{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:end;padding:16px 0;border-block:1px solid var(--linie-h)}
-.probenleiste>label{flex:1 1 150px}
-.probenleiste>.breit{flex:3 1 260px}
-.probenleiste>.haken{flex:0 0 auto}
-#schriften .probenleiste{position:sticky;top:60px;z-index:20;background:var(--grund)}
-.schrift{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px 36px;align-items:center;padding:24px 0;border-bottom:1px solid var(--linie-h)}
-.schrift .muster{overflow-wrap:anywhere;line-height:1.12;margin:0;max-width:none}
-.schrift p{margin:0 0 6px;font-size:16px}
-.schrift h3{font-size:1.15rem;margin-bottom:6px}
-.schrift .marken{margin-top:10px}
-
-.werkbank{display:grid;grid-template-columns:230px minmax(0,1fr);gap:clamp(18px,2.4vw,36px)}
-.rasterwahl{display:grid;align-content:start}
-.rasterwahl button{display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center;min-height:58px;padding:6px 8px;text-align:left;background:none;border:0;border-bottom:1px solid var(--linie-h);font-weight:600;font-size:16px}
-.rasterwahl button:hover{background:var(--feld)}
-.rasterwahl button[aria-pressed=true]{background:var(--feld);box-shadow:inset 0 0 0 3px var(--rot)}
-.rasterwahl span{position:relative;width:64px;height:44px;overflow:hidden}
-.rasterwahl span div{position:absolute;top:0;left:0;width:900px;transform-origin:0 0;transform:scale(.0711)}
-.rasterbuehne{background:var(--feld);padding:clamp(10px,1.6vw,24px);margin-block:18px;min-height:460px}
-#rasterdemo{margin-inline:auto;transition:width .15s}
-.rasterinfo{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:36px}
-.rasterinfo pre{max-height:260px}
-
-.effektliste{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:36px clamp(18px,2.4vw,36px)}
-.effekt{display:flex;flex-direction:column}
-.effekt .feld{height:290px;overflow:hidden;position:relative;border:1px solid var(--linie-h)}
-.effekt h3{margin:16px 0 6px}
-.effekt p{margin:0 0 8px;font-size:16px}
-.effekt .tipp{color:var(--leise-h)}
-.effekt .marken{margin-top:auto;padding-top:8px}
-
-
-.sicherheit{margin-top:clamp(72px,10vw,150px)}
-.signal{background:#e2001a;color:#fff;padding-block:clamp(48px,7vw,110px)}
-.signal .tief::before{-webkit-text-stroke-color:#fff}
-.signal p{font-size:clamp(1.1rem,1.5vw,1.35rem);margin:clamp(24px,3vw,44px) 0 24px;max-width:60ch}
-.signal .marken button{border-color:#fff}
-.signal .marken button:hover{background:#b80015}
-.signal .marken button[aria-pressed=true]{background:#fff;color:#111114;border-color:#fff}
-.signal :focus-visible{outline-color:#fff}
-#handbuch{border-top:0}
-#hbzahl{min-height:44px;display:grid;align-items:center;font-variant-numeric:tabular-nums}
-.hb{border-bottom:1px solid var(--linie-h)}
-.hb summary{display:grid;grid-template-columns:62px minmax(0,1fr) 110px 90px 24px;gap:16px;align-items:center;padding:18px 0;cursor:pointer;list-style:none}
-.hb summary::-webkit-details-marker{display:none}
-.hb summary b{font-size:clamp(1.15rem,1.7vw,1.5rem);letter-spacing:-.02em;line-height:1.2;transition:translate .25s}
-.hb summary:hover b{translate:8px 0;color:var(--rot-text)}
-.hb summary>span{font-size:15px;color:var(--leise-h)}
-.hb .kritisch{color:var(--rot-text);font-weight:600}
-.hb summary::after{content:"";width:16px;height:16px;background:linear-gradient(currentColor,currentColor) 50%/100% 2px no-repeat,linear-gradient(currentColor,currentColor) 50%/2px 100% no-repeat}
-.hb[open] summary::after{background-size:100% 2px,0 0}
-.hb>div{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:22px 28px;padding:6px 0 36px}
-.hb section{grid-column:span 2}
-.hb section.halb{grid-column:span 3}
-.hb h4{margin:0 0 6px;font-size:16px}
-.hb section p{margin:0;font-size:16px}
-.hb .falsch h4{color:var(--rot-text)}.hb .richtig h4{color:var(--gut)}
-.hb .check p{overflow-wrap:anywhere}
-.pruefung{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(24px,4vw,64px);padding-block:clamp(48px,6vw,90px)}
-.stand{margin:16px 0 8px}.stand b{font-size:4.5rem;line-height:1;letter-spacing:-.05em}
-.balken{height:8px;background:var(--feld)}.balken i{display:block;height:100%;width:0;background:var(--rot);transition:width .4s}
-.pruefung .knopf{margin-top:18px}
-.ck{display:grid;grid-template-columns:20px 1fr auto;gap:16px;align-items:center;min-height:54px;padding:8px 0;border-bottom:1px solid var(--linie-h);font-weight:400;font-size:17px}
-.ck:has(:checked) span{color:var(--leise-h);text-decoration:line-through}
-.promptliste{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-block:18px}
-.promptliste article{display:flex;flex-direction:column;gap:10px;padding:22px;background:var(--feld)}
-.promptliste p{margin:0;font-size:16px}
-.promptliste .marken{margin-top:auto}
-
-
-.briefing{margin-top:clamp(64px,8vw,120px);padding-block:clamp(56px,7vw,110px);background:#111114;color:#f3f3f0;--tinte-h:#f3f3f0;--grund:#111114;--leise-h:#a8a8a6;--feld:#1d1d20;--linie-h:#3a3a3e;color-scheme:dark}
-.briefing .schmal{margin:clamp(20px,3vw,40px) 0}
-.briefing-netz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:start}
-#bform{display:grid;gap:22px}
-#bform legend{margin-bottom:8px}
-.blatt pre{background:#fff;color:#111114;padding:clamp(18px,2.4vw,36px);font:400 15.5px/1.55 "Inter Tight",Helvetica,Arial,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;max-height:640px}
-.schluss{display:flex;flex-wrap:wrap;gap:8px 40px;justify-content:space-between;padding-block:28px;font-size:15px}
-.schluss p{margin:0}
-
-dialog{width:min(860px,calc(100vw - 24px));max-height:88vh;padding:clamp(18px,3vw,36px);border:0;background:var(--grund);color:var(--tinte-h)}
-dialog::backdrop{background:rgb(0 0 0/.6)}
-dialog pre{max-height:46vh;margin-top:12px}
-dialog p{margin:10px 0 0}
-#meldung{position:fixed;left:50%;bottom:88px;z-index:80;translate:-50% 90px;visibility:hidden;padding:13px 20px;background:var(--rot);color:#fff;font-weight:600;transition:translate .3s,visibility .3s;pointer-events:none}
-#meldung.da{translate:-50% 0;visibility:visible}
-
-
-.kontakt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;padding-top:22px;border-top:1px solid var(--linie-h)}
-.falle{position:absolute;left:-9999px}
-[aria-invalid=true]{border:2px solid #ff6b78!important}
-#b-fehler{margin:0;color:#ff6b78;font-weight:600}
-.knopf.gross{min-height:58px;padding:0 30px;font-size:19px}
-#bform .klein,#bform .knoepfe{margin-top:0}
-.ersatz{padding:18px 20px;border:2px solid var(--rot)}
-.ersatz p{margin:0}.ersatz .knoepfe{margin-top:14px!important}
-.danke{padding:clamp(22px,3vw,40px);border:2px solid var(--rot);outline:0}
-#b-bestellung{margin-bottom:clamp(24px,3vw,44px)}
-.danke h3{font-size:clamp(1.6rem,2.6vw,2.4rem);margin-bottom:16px}
-.blatt h3{margin-bottom:12px}
-
-
-.angebot{padding-bottom:clamp(56px,7vw,110px)}
-.angebot-netz{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,64px);align-items:start}
-.angebot-form{display:grid;gap:22px}
-.angebot-form .knoepfe{margin:0}
-.angebot-form legend{margin-bottom:8px}
-.zwei{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.posten{display:grid;grid-template-columns:minmax(0,1fr) 54px 92px 44px;gap:6px;margin-bottom:6px}
-.posten input{margin:0!important}
-.posten input:not(:first-child){text-align:right}
-#a-mehr{margin-top:8px}
-.angebot-blatt>.knoepfe{margin:0}
-#a-fehlt{margin-bottom:16px}
-#blatt{background:#fff;color:#111114;padding:clamp(20px,4vw,56px);border:1px solid var(--linie-h);font-size:16px}
-#blatt h3{font-size:clamp(2rem,4vw,3.4rem);line-height:1;letter-spacing:-.04em;margin:clamp(28px,4vw,56px) 0 24px;overflow-wrap:anywhere}
-#blatt h3::before{content:"";display:block;width:34px;height:34px;background:var(--rot);margin-bottom:18px}
-#blatt dl{display:grid;grid-template-columns:auto 1fr;gap:4px 24px;margin:0 0 26px}
-#blatt dt{color:#5d5d63}
-#a-bild{position:relative;aspect-ratio:16/8;overflow:hidden;border:1px solid #d4d4d0;margin-bottom:26px}
-#a-vorschau{position:absolute;top:0;left:0;width:1200px;transform-origin:0 0;pointer-events:none}
-#blatt table{width:100%;border-collapse:collapse;margin:20px 0}
-#blatt :is(th,td){padding:10px 0;text-align:left;vertical-align:top;border-bottom:1px solid #d4d4d0}
-#blatt :is(th,td)+:is(th,td){text-align:right;padding-left:16px;white-space:nowrap;font-variant-numeric:tabular-nums}
-#blatt tfoot td{border:0;padding-block:6px}
-#blatt tfoot tr:first-child td{padding-top:14px}
-#blatt .summe td{font-size:1.5rem;font-weight:700;letter-spacing:-.02em}
-.mehrzeilig{white-space:pre-line}
-@media print{
-@page{margin:16mm}
-.druckt :is(.sprung,.leiste,.bau,.schluss,#meldung,main>:not(#angebot),.angebot>header,.angebot-form,.angebot-blatt>:not(#blatt)){display:none!important}
-.druckt body{padding:0;background:#fff}
-.druckt :is(.angebot,.angebot-netz){display:block;padding:0;max-width:none}
-.druckt #blatt{border:0;padding:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}
-.druckt #a-bild{width:178mm;aspect-ratio:auto;height:56mm;contain:strict;margin-bottom:6mm;print-color-adjust:exact;-webkit-print-color-adjust:exact}
-.druckt #a-vorschau{height:128mm;overflow:hidden;contain:strict;transform:scale(.5606)!important}
-.druckt #blatt{font-size:14px}
-.druckt #blatt h3{font-size:40px;margin:6mm 0 5mm}
-.druckt #blatt dl{grid-template-columns:auto 1fr auto 1fr;margin-bottom:6mm}
-.druckt #blatt :is(th,td){padding-block:7px}
-.druckt #blatt tfoot{display:table-row-group;break-inside:avoid}
-.druckt #blatt :is(tr,p){break-inside:avoid}
-}
-
-
-body{padding-bottom:70px}
-html{scroll-padding-bottom:80px}
-.bau{position:fixed;inset:auto 0 0;z-index:60;background:var(--grund);border-top:3px solid var(--rot)}
-.bau-leiste{display:flex;align-items:center;gap:12px;min-height:67px}
-.bau-leiste .knopf{white-space:nowrap}
-#bau-auf{display:flex;align-items:center;gap:12px;margin-right:auto;min-height:48px;padding:0;border:0;background:none;text-align:left;font-size:17px}
-#bau-auf::before{content:"";flex:none;width:12px;height:12px;border:solid currentColor;border-width:2.5px 0 0 2.5px;rotate:45deg;translate:0 3px;margin:0 4px;transition:rotate .25s,translate .25s}
-#bau-auf[aria-expanded=true]::before{rotate:225deg;translate:0 -3px}
-#bau-auf:hover b{color:var(--rot-text)}
-#bau-kurz{color:var(--leise-h)}
-#bau-preis{font-weight:700;font-size:1.35rem;letter-spacing:-.02em;white-space:nowrap;margin-right:8px}
-.bau-inhalt{max-height:calc(100dvh - 140px);overflow-y:auto;border-bottom:1px solid var(--linie-h)}
-.bau-netz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:clamp(20px,4vw,64px);padding-block:22px;align-items:start}
-.bau-liste dl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0;margin:0}
-.bau-liste dd{padding-right:20px!important}
-.bau-liste dt{padding-right:20px!important}
-.bau-liste dl>*{display:flex;align-items:center;min-height:50px;border-bottom:1px solid var(--linie-h);margin:0 0 -1px;padding-block:5px}
-.bau-liste table{width:100%;margin-top:16px;border-collapse:collapse;font-size:16px}
-.bau-liste :is(td,th){padding:4px 0;text-align:left}
-.bau-liste :is(td,th):last-child{text-align:right;font-variant-numeric:tabular-nums}
-.bau-liste th{padding-top:10px;font-size:1.1rem}
-.marken button[data-weg]{display:inline-flex;align-items:center;gap:9px}
-.bau-bild{position:relative;aspect-ratio:4/3;overflow:hidden;border:1px solid var(--linie-h)}
-#bau-vorschau{position:absolute;top:0;left:0;width:1200px;transform-origin:0 0;pointer-events:none}
-.effekt .feld{cursor:pointer}
-.effekt .feld::after{content:"In den Baukasten";position:absolute;left:0;bottom:0;z-index:5;padding:11px 16px;background:#111114;color:#fff;font-weight:600;font-size:16px;translate:0 101%;transition:translate .25s;pointer-events:none}
-.effekt .feld:hover::after{translate:0 0}
-.effekt.drin .feld{outline:4px solid var(--rot);outline-offset:-1px}
-.effekt.drin .feld::after{content:"Im Baukasten";background:var(--rot);translate:0 0}
-.hb section.ganz{grid-column:1/5}
-.kunde .regler output{display:none}
-.kunde .rasterinfo{align-items:end}
-
-
-.nur-studio :is(.leiste,.auftakt,.kapitel,.sicherheit,.briefing,.schluss){display:none}
-.kunde.nur-studio .briefing{display:block;margin-top:0}
-
-@media(max-width:1080px){
-.studio-netz{grid-template-columns:minmax(0,1fr)}
-.buehne{order:-1;position:sticky;top:60px;z-index:10;background:var(--feld);padding-block:8px}
-.buehne .klein{display:none}
-.werkzeuge{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-bottom:8px}
-.werkzeuge>*{flex:none}
-.regler{position:static;height:auto;overflow:visible;padding:0;margin:0}
-#regler{columns:2 300px;column-gap:32px}
-.regler fieldset{break-inside:avoid}
-.buehne.voll{position:fixed;inset:0;z-index:70}.buehne.voll .rahmen{height:auto}
-.rahmen{height:46vh;min-height:260px}
-.stilwahl{grid-template-columns:repeat(5,minmax(0,64px))}
-.fragen{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@media(max-width:820px){
-.leiste{flex-wrap:wrap;gap:0;padding-block:0}
-.leiste .rund{margin-left:auto}
-.leiste nav{order:3;width:100%;margin:0 -9px}
-.leiste nav a{padding:9px 9px 8px}
-.buehne{top:88px}
-html{scroll-padding-top:92px}
-.kapitel>header{display:block}.kapitel>header p{margin-top:18px}
-.export,.stilliste,.pruefung,.promptliste,.briefing-netz,.angebot-netz,.rasterinfo,.schrift,.werkbank{grid-template-columns:minmax(0,1fr)}
-.schrift .muster{font-size:min(var(--gr),13vw)!important}
-.rasterwahl{display:flex;overflow-x:auto;gap:8px}
-.rasterwahl button{flex:none;grid-template-columns:64px;gap:4px;font-size:14px;border:0}
-#schriften .probenleiste{position:static}
-.hb summary{grid-template-columns:minmax(0,1fr) 24px;gap:4px 14px}
-.hb summary b{grid-row:1;grid-column:1}
-.hb summary::after{grid-row:1;grid-column:2}
-.hb summary>span{grid-column:1}
-.hb summary>span:nth-of-type(2){display:none}
-.hb section,.hb section.halb,.hb section.ganz{grid-column:1/-1}
-.rahmen{height:38vh}
-#bau-auf{flex-direction:column;align-items:flex-start;gap:0;font-size:15.5px;line-height:1.25;justify-content:center}
-#bau-auf::before{display:none}
-.bau-leiste{gap:8px}
-.bau-leiste .knopf{padding:0 12px;font-size:15px}
-#bau-preis{font-size:1.05rem;margin:0}
-.bau-netz{grid-template-columns:minmax(0,1fr)}
-.bau-bild{display:none}
-.kontakt,.zwei,.fragen,.wege,.fotokopf{grid-template-columns:minmax(0,1fr)}
-.entwuerfe{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-16px;padding-inline:16px;scroll-padding:16px}
-.entwuerfe article{flex:0 0 82%;scroll-snap-align:start}
-}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,::before,::after{transition:none!important;animation:none!important}}
-</style>
-</head>
-<body>
-<a class="sprung" href="#start">Direkt zum Schnellstart</a>
-
-<header class="leiste">
-  <a class="marke" href="#anfang"><i></i><span id="markenname">Web-Baukasten</span></a>
-  <nav aria-label="Kapitel">
-    <a href="#start">Start</a><a href="#studio">Baukasten</a><a href="#stile">Stile</a><a href="#schriften">Schriften</a><a href="#raster">Raster</a><a href="#effekte">Effekte</a><a href="#sicherheit">Sicherheit</a><a href="#briefing">Kaufen oder anfragen</a>
-  </nav>
-  <button id="thema" type="button" class="rund" aria-label="Helles oder dunkles Farbschema"><svg viewBox="0 0 20 20" width="18" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
-</header>
-
-<main id="anfang">
-<section class="auftakt innen">
-  <h1 class="tief" data-t="Aussuchen. Bauen. Mitnehmen."><span>Aussuchen. Bauen. Mitnehmen.</span></h1>
-  <p>Drei Fragen, drei Entwürfe. Such dir einen aus, bau deine ganze Webseite daraus und kauf den Code oder hol dir ein Angebot.</p>
-</section>
-
-<section id="start" class="innen start" aria-label="Schnellstart">
-  <div class="fragen">
-    <fieldset><legend>Was machst du?</legend><div class="marken" id="s-branche"></div></fieldset>
-    <fieldset><legend>Wie soll es wirken?</legend><div class="marken" id="s-wirkung"></div></fieldset>
-    <fieldset><legend>Was soll die Seite bringen?</legend><div class="marken" id="s-zweck"></div></fieldset>
-    <fieldset class="auftritt"><legend>Dein Auftritt</legend>
-      <label>Name<input type="text" id="s-name" maxlength="80" autocomplete="organization" placeholder="Bäckerei Lorem"></label>
-      <label>Slogan<input type="text" id="s-slogan" maxlength="60" autocomplete="off" placeholder="Ein kurzer Satz"></label>
-      <div class="logozeile"><label class="knopf leer" for="s-logo" id="s-logotext">Logo auswählen</label><input type="file" id="s-logo" class="unsichtbar" accept="image/png,image/jpeg,image/webp,image/svg+xml">
-        <span id="s-logobild" hidden></span><button type="button" class="rund" id="s-logoweg" aria-label="Logo entfernen" hidden><svg viewBox="0 0 10 10" width="12" aria-hidden="true"><path d="M1 1l8 8M9 1 1 9" stroke="currentColor" stroke-width="1.6"/></svg></button></div>
-      <label class="haken" id="s-farbzeile" hidden><input type="checkbox" id="s-logofarbe"> Farbe aus dem Logo verwenden</label>
-    </fieldset>
-  </div>
-  <div id="entwuerfe" class="entwuerfe"></div>
-  <p class="klein">Texte und Fotos sind Platzhalter, du ersetzt sie gleich im Baukasten. Dein Logo und deine Fotos bleiben in diesem Browser, bis du sie selbst abschickst.</p>
-</section>
-
-<section id="studio" class="studio" aria-label="Studio">
-  <div class="innen studio-netz">
-    <div class="regler">
-    <div class="gruppe seitenwahl" role="tablist" aria-label="Werkzeug"><button type="button" role="tab" data-tafel="aufbau" aria-selected="true">Aufbau</button><button type="button" role="tab" data-tafel="regler" aria-selected="false">Gestaltung</button></div>
-    <div id="aufbau" class="tafel" role="tabpanel" aria-label="Aufbau">
-      <section><h3>Seiten</h3><ul id="seitenliste" class="zeilen"></ul>
-        <details id="seite-neu"><summary class="knopf leer">Seite hinzufügen</summary><div class="marken" id="seitenvorlagen"></div></details></section>
-      <section><h3 id="teiletitel"></h3><ul id="teileliste" class="zeilen"></ul>
-        <button type="button" class="knopf" id="teil-neu">Abschnitt hinzufügen</button></section>
-      <button type="button" class="knopf leer" id="web-neu">Aufbau zurücksetzen</button>
-    </div>
-    <form id="regler" class="tafel" autocomplete="off" role="tabpanel" aria-label="Gestaltung" hidden>
-      <fieldset><legend>Stil</legend><div id="w-stil" class="stilwahl"></div></fieldset>
-      <fieldset><legend>Schrift</legend>
-        <label>Überschriften<select id="w-hf"></select></label>
-        <label>Fließtext<select id="w-tf"></select></label>
-        <label class="zug">Stärke <output id="o-w"></output><input type="range" id="w-w" min="100" max="900" step="50"></label>
-        <label class="zug">Textgröße <output id="o-b"></output><input type="range" id="w-b" min="14" max="21" step="1"></label>
-        <label class="zug">Größensprung <output id="o-q"></output><input type="range" id="w-q" min="1.15" max="1.6" step="0.01"></label>
-        <label class="haken"><input type="checkbox" id="w-up"> Überschriften in Großbuchstaben</label>
-      </fieldset>
-      <fieldset><legend>Farben</legend>
-        <div class="farben" id="w-farben"></div>
-        <ul id="kontraste" class="kontraste"></ul>
-        <button type="button" id="reparieren" class="knopf leer" hidden>Kontrast automatisch anheben</button>
-      </fieldset>
-      <fieldset><legend>Aufbau</legend>
-        <label>Kopfbereich<select id="w-he"></select></label>
-        <label>Raster<select id="w-gr"></select></label>
-        <label class="zug" id="l-sp">Spalten <output id="o-sp"></output><input type="range" id="w-sp" min="2" max="4" step="1"></label>
-        <label class="zug">Abstand <output id="o-d"></output><input type="range" id="w-d" min="8" max="44" step="2"></label>
-        <label class="zug">Rundung <output id="o-r"></output><input type="range" id="w-r" min="0" max="48" step="2"></label>
-        <label class="zug">Rahmen <output id="o-bw"></output><input type="range" id="w-bw" min="0" max="6" step="1"></label>
-        <label>Schatten<select id="w-sh"></select></label>
-      </fieldset>
-      <fieldset><legend>Fotos</legend><div id="w-fo" class="marken"></div></fieldset>
-      <fieldset><legend>Effekte</legend><div id="w-fx" class="marken"></div></fieldset>
-    </form></div>
-
-    <div class="buehne">
-      <div class="werkzeuge" role="toolbar" aria-label="Vorschau">
-        <div class="gruppe" id="breiten">
-          <button type="button" data-b="1200" aria-pressed="true">Desktop</button><button type="button" data-b="768" aria-pressed="false">Tablet</button><button type="button" data-b="390" aria-pressed="false">Handy</button>
-        </div>
-        <button type="button" id="probelauf" aria-pressed="false">Vorschau</button>
-        <button type="button" id="gross" aria-pressed="false">Groß</button>
-        <button type="button" id="linien" aria-pressed="false">Rasterlinien</button>
-        <span class="luecke"></span>
-        <button type="button" id="zurueck">Rückgängig</button>
-        <button type="button" id="vor">Wiederholen</button>
-        <button type="button" id="zufall">Zufall</button>
-        <button type="button" id="reset">Stil zurücksetzen</button>
-      </div>
-      <div class="seitenreiter" id="seitenreiter" role="tablist" aria-label="Seiten deiner Webseite"></div>
-      <div class="rahmen" id="rahmen"><div id="vorschau" tabindex="0" role="region" aria-label="Vorschau der Webseite"></div></div>
-      <p class="klein">Text anklicken und tippen. Foto anklicken und tauschen.</p>
-    </div>
-  </div>
-
-  
-</section>
-
-<section id="stile" class="innen kapitel">
-  <header><h2 class="tief" data-t="Stile"><span>Stile</span></h2><p>Zehn Richtungen als Ausgangspunkt. Ein Klick legt den Stil in deinen Baukasten. Was du vorher selbst gewählt hast, bleibt erhalten.</p></header>
-  <div id="stilliste" class="stilliste"></div>
-</section>
-
-<section id="schriften" class="innen kapitel">
-  <header><h2 class="tief" data-t="Schriften"><span>Schriften</span></h2><p>Sechzehn Schriften zur Auswahl. Tippe deinen Firmennamen ein und vergleiche.</p></header>
-  <div class="probenleiste">
-    <label class="breit">Dein Text<input type="text" id="probe" value="Lorem ipsum dolor sit" maxlength="80"></label>
-    <label class="zug">Größe <output id="o-pg"></output><input type="range" id="pg" min="18" max="110" value="58"></label>
-    <label class="zug">Stärke <output id="o-ps"></output><input type="range" id="ps" min="100" max="900" step="50" value="600"></label>
-    <div class="gruppe" id="schriftart"></div>
-  </div>
-  <div id="schriftliste" class="schriftliste"></div>
-</section>
-
-<section id="raster" class="innen kapitel">
-  <header><h2 class="tief" data-t="Raster"><span>Raster</span></h2><p>Wie ordnet man sechs Inhalte an? Wähle ein Raster und zieh die Breite kleiner, dann siehst du, wie es auf Tablet und Handy umbricht.</p></header>
-  <div class="werkbank">
-    <div id="rasterwahl" class="rasterwahl"></div>
-    <div class="rasterfeld">
-      <div class="probenleiste">
-        <label class="zug">Breite <output id="o-rb"></output><input type="range" id="rb" min="30" max="100" value="100"></label>
-        <label class="zug">Abstand <output id="o-ra"></output><input type="range" id="ra" min="4" max="48" step="2" value="20"></label>
-        <label class="zug" id="l-rs">Spalten <output id="o-rs"></output><input type="range" id="rs" min="2" max="4" value="3"></label>
-      </div>
-      <div class="rasterbuehne"><div id="rasterdemo"></div></div>
-      <div class="rasterinfo"><div id="rastertext"></div>
-        <div>
-        <div class="knoepfe"><button type="button" class="knopf" id="raster-nutzen">In den Baukasten</button></div></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="effekte" class="innen kapitel">
-  <header><h2 class="tief" data-t="Effekte"><span>Effekte</span></h2><p>Klick an, was dir gefällt. Der Effekt landet in deinem Baukasten und ist sofort auf deiner Seite zu sehen.</p></header>
-  <div id="effektliste" class="effektliste"></div>
-</section>
-
-<section id="sicherheit" class="sicherheit">
-  <div class="signal"><div class="innen">
-    <h2 class="tief" data-t="KI baut. Du haftest."><span>KI baut. Du haftest.</span></h2>
-    <p>Generierter Code sieht oft fertig aus und lässt trotzdem Türen offen. Diese 18 Fehler kommen besonders oft vor. Wähle, was deine Seite können soll, und frag bei jedem Angebot nach, wie sie dort gelöst sind.</p>
-    <div id="funktionsfilter" class="marken"></div>
-  </div></div>
-  <div class="innen">
-    <div class="probenleiste" id="handbuch">
-      <label class="breit">Suche<input type="search" id="hbsuche" placeholder="xss, cors, upload"></label>
-      <label>Bereich<select id="hbzone"><option value="">Alle</option><option>Eingang</option><option>Grenze</option><option>Ausgang</option><option>Lieferkette</option><option>Betrieb</option></select></label>
-      <label class="haken"><input type="checkbox" id="hbkritisch"> Nur kritische</label>
-      <output id="hbzahl"></output>
-    </div>
-    <div id="hblist"></div>
-    <p id="hbleer" hidden>Kein Eintrag passt zu dieser Auswahl. Nimm einen Filter heraus.</p>
-
-    
-  </div>
-</section>
-
-<section id="briefing" class="briefing">
-  <div class="innen">
-    <h2 class="tief" data-t="Fertig? Dann los."><span>Fertig? Dann los.</span></h2>
-    <p class="schmal">Kauf deine Webseite als fertigen Code oder lass sie dir fertig einrichten. Dein Entwurf kommt in beiden Fällen automatisch mit.</p>
-    <div id="b-bestellung" class="danke" tabindex="-1" hidden></div>
-    <div class="briefing-netz">
-      <form id="bform" autocomplete="off">
-        <fieldset class="wege"><legend>Wie soll es weitergehen?</legend>
-          <label><input type="radio" name="weg" value="kauf"><span><b>Code kaufen<i id="kaufpreis"></i></b>Du bekommst alle Seiten als ZIP und stellst sie selbst online. Kontaktformular, Fotos und Schriften sind dabei.</span></label>
-          <label><input type="radio" name="weg" value="angebot"><span><b>Angebot anfordern</b>Du bekommst ein Angebot für die fertig eingerichtete Seite, mit deinen Inhalten und Funktionen.</span></label></fieldset>
-        <label>Name des Projekts<input type="text" id="b-name" maxlength="80" placeholder="Bäckerei Lorem"></label>
-        <label data-nur="angebot">Was soll die Seite erreichen?<textarea id="b-ziel" rows="3" maxlength="600" placeholder="Neue Kundschaft aus der Umgebung findet Öffnungszeiten und bestellt vor."></textarea></label>
-        <fieldset data-nur="angebot"><legend>Was soll die Seite können?</legend><div class="marken" id="b-funktionen"></div></fieldset>
-        <label data-nur="angebot">Wunschtermin<input type="text" id="b-termin" maxlength="60" placeholder="Im Frühjahr"></label>
-        <div class="kontakt"><label>Dein Name<input type="text" id="b-wer" maxlength="80" autocomplete="name" aria-describedby="b-fehler"></label>
-        <label>E-Mail<input type="email" id="b-mail2" maxlength="120" autocomplete="email" aria-describedby="b-fehler"></label>
-        <label>Telefon, wenn du magst<input type="tel" id="b-tel" maxlength="40" autocomplete="tel"></label>
-        <label class="falle" aria-hidden="true">Firma 2<input type="text" id="b-firma2" tabindex="-1" autocomplete="off"></label></div>
-        <p class="klein" data-nur="kauf">Shop, Login, Terminbuchung und andere Funktionen sind im Code nicht enthalten. Dafür ist das Angebot da.</p>
-        <label class="haken" id="agb-zeile" hidden><input type="checkbox" id="b-agb"><span id="agb-text"></span></label>
-        <p id="b-fehler" role="alert" hidden></p>
-        <div class="knoepfe"><button type="button" class="knopf gross" id="b-senden">Angebot anfordern</button></div>
-        <p class="klein" id="b-hinweis"><span id="b-was"></span></p>
-        <div id="b-ersatz" class="ersatz" hidden></div>
-        <button type="button" class="knopf leer" id="b-leeren">Angaben leeren</button>
-      </form>
-      <div id="b-danke" class="danke" tabindex="-1" hidden></div>
-      <div class="blatt"><h3>Das geht an mich</h3><pre id="btext" tabindex="0"></pre>
-        <div class="knoepfe"><button type="button" class="knopf leer" data-kopiere="#btext">Anfrage kopieren</button><button type="button" class="knopf leer" id="b-laden">Als Datei laden</button></div>
-        <p class="klein">Alles bleibt in diesem Browser, bis du es selbst verschickst.</p></div>
-    </div>
-  </div>
-</section>
-
-
-</main>
-
-<footer class="innen schluss"><p id="anbieter"></p><p>Schriften unter der <a href="fonts/LIZENZEN.txt">SIL Open Font License</a>. Kein Tracking, keine Cookies, keine fremden Server.</p><p id="recht" hidden></p></footer>
-
-<aside id="bau" class="bau" aria-label="Dein Baukasten">
-  <div id="bau-inhalt" class="bau-inhalt" hidden><div class="innen bau-netz"><div id="bau-liste" class="bau-liste"></div><div class="bau-bild" id="bau-bild"><div id="bau-vorschau"></div></div></div></div>
-  <div class="innen bau-leiste">
-    <button type="button" id="bau-auf" aria-expanded="false" aria-controls="bau-inhalt"><b>Dein Baukasten</b><span id="bau-kurz"></span></button>
-    <output id="bau-preis"></output>
-    <button type="button" class="knopf leer" id="bau-ansehen">Ansehen</button><a class="knopf" href="#briefing">Fertig</a>
-  </div>
-</aside>
-
-
-<dialog id="teildialog" aria-labelledby="td-titel"><div class="dialogkopf"><h3 id="td-titel">Abschnitt hinzufügen</h3><button type="button" class="knopf leer" data-zu>Schließen</button></div><div id="teilwahl" class="teilwahl"></div></dialog>
-<dialog id="fotodialog" aria-labelledby="fd-titel"><div class="dialogkopf"><h3 id="fd-titel">Foto aussuchen</h3><button type="button" class="knopf leer" data-zu>Schließen</button></div>
-  <div class="fotokopf"><div><label class="knopf" for="foto-datei">Eigenes Foto hochladen</label><input type="file" id="foto-datei" class="unsichtbar" accept="image/png,image/jpeg,image/webp"></div>
-  <label>Was ist zu sehen?<input type="text" id="foto-alt" maxlength="140" placeholder="Hilft Menschen, die das Bild nicht sehen"></label></div>
-  <div class="marken" id="fotothemen"></div><div id="fotowahl" class="fotowahl"></div></dialog>
-<div id="meldung" role="status"></div>
-
-<script src="config.js"></script>
-<script>
 const SCHRIFTEN = [
 {id:"intertight",  name:"Inter Tight",      datei:"inter-tight",      min:100,max:900, art:"Grotesk", ersatz:"Helvetica, Arial, sans-serif",  gut:"Agenturen, Technik, Verwaltung", paar:"newsreader"},
 {id:"archivo",     name:"Archivo",          datei:"archivo",          min:100,max:900, art:"Grotesk", ersatz:"Arial, sans-serif",  gut:"Handwerk, Sport, Veranstaltungen", paar:"sourceserif"},
@@ -868,11 +205,7 @@ const VORLAGEN = {
 "Karriere":   ["titel","textbild","ablauf","kontakt"],
 "Kontakt":    ["titel","kontakt","zeiten"]
 };
-</script>
-<script>
 const HANDBUCH=[{"id":"F—01","anchor":"f-01","zone":"Ausgang","sev":"kritisch","title":"API-Key liegt im Frontend","risk":"Jeder Besucher kann den Schlüssel im Quelltext lesen. Fremde Nutzung läuft auf deine Rechnung und in deinem Namen — bei Zahlungs- oder Mail-Schlüsseln auch gegen deine Kunden."},{"id":"F—02","anchor":"f-02","zone":"Grenze","sev":"kritisch","title":"Datenbank ohne Row Level Security","risk":"Der anon-Key ist öffentlich. Ohne Policies liest jeder Fremde jede Zeile jeder Tabelle — und schreibt sie im Zweifel auch. Das ist der wohl häufigste Totalschaden bei schnell gebauten Apps."},{"id":"F—03","anchor":"f-03","zone":"Ausgang","sev":"kritisch","title":"innerHTML mit Fremddaten (XSS)","risk":"Fremdes JavaScript läuft im Kontext deiner Domain: Session-Cookie stehlen, Formulare umleiten, Inhalte fälschen. Bei gespeicherten Daten trifft es jeden Besucher der Seite."},{"id":"F—04","anchor":"f-04","zone":"Eingang","sev":"kritisch","title":"SQL per String zusammengebaut","risk":"Angreifende lesen fremde Tabellen aus, umgehen Logins oder löschen Daten. Ein einziges Anführungszeichen im falschen Feld genügt."},{"id":"F—05","anchor":"f-05","zone":"Grenze","sev":"kritisch","title":"Route prüft die Session, nicht den Besitz","risk":"Kunde A liest die Rechnungen, Nachrichten und Dateien von Kunde B, indem er eine Zahl in der URL ändert. Meldepflichtiger Datenschutzvorfall statt Bugfix."},{"id":"F—06","anchor":"f-06","zone":"Grenze","sev":"hoch","title":"Nur der Client validiert","risk":"Ein direkter Request mit curl umgeht das Formular vollständig: Preis 0.01, Menge -5, role: \"admin\". Verstecken ist keine Zugriffskontrolle."},{"id":"F—07","anchor":"f-07","zone":"Betrieb","sev":"kritisch","title":"Passwörter mit SHA oder MD5","risk":"Schnelle Hashes lassen sich milliardenfach pro Sekunde durchprobieren. Nach einem Datenbankleck sind die Passwörter praktisch sofort bekannt — und werden anderswo weiterverwendet."},{"id":"F—08","anchor":"f-08","zone":"Grenze","sev":"hoch","title":"Token im localStorage, Cookie ohne Flags","risk":"Jedes eingeschleuste Script liest localStorage aus (siehe F—03) und übernimmt die Sitzung. Ohne Secure reist das Cookie über unverschlüsselte Verbindungen, ohne SameSite hilft es bei CSRF."},{"id":"F—09","anchor":"f-09","zone":"Grenze","sev":"hoch","title":"CORS als Wildcard mit Credentials","risk":"Fremde Seiten lesen im Namen eingeloggter Nutzer deine API. Der zurückgespiegelte Origin ist die gefährlichste Variante, weil er mit Credentials funktioniert."},{"id":"F—10","anchor":"f-10","zone":"Lieferkette","sev":"hoch","title":"Halluzinierte Pakete installieren","risk":"Angreifende registrieren die immer gleichen halluzinierten Namen. Das Installations-Script läuft mit deinen Rechten und liest Umgebungsvariablen, SSH-Schlüssel und Tokens aus."},{"id":"F—11","anchor":"f-11","zone":"Lieferkette","sev":"mittel","title":"Veraltete Versionen aus dem Trainingsstand","risk":"Bekannte, öffentlich dokumentierte Schwachstellen laufen ab Tag eins in Produktion. Ein CDN-Script ohne Hash wird zum Fernzugriff auf jede Seite, sobald das CDN kompromittiert ist."},{"id":"F—12","anchor":"f-12","zone":"Betrieb","sev":"mittel","title":"Keine Security-Header, keine CSP","risk":"Ohne CSP wird aus einer kleinen XSS-Lücke voller Schaden. Ohne Frame-Schutz lässt sich die Seite in fremde Oberflächen einbetten und anklickbar machen."},{"id":"F—13","anchor":"f-13","zone":"Betrieb","sev":"mittel","title":"Debug-Modus und sprechende Fehler","risk":"Fehlermeldungen verraten Pfade, Bibliotheksversionen, Tabellennamen und manchmal Zugangsdaten — die Landkarte für den nächsten Schritt. Ein committetes Secret gilt als kompromittiert, auch nach dem Löschen."},{"id":"F—14","anchor":"f-14","zone":"Grenze","sev":"hoch","title":"Kein Rate Limit — auch nicht am KI-Endpunkt","risk":"Passwörter werden durchprobiert, Formulare zum Spam-Versand benutzt. Am KI-Endpunkt entsteht direkter finanzieller Schaden: fremde Anfragen auf deiner Abrechnung, rund um die Uhr."},{"id":"F—15","anchor":"f-15","zone":"Eingang","sev":"hoch","title":"Prompt Injection im eigenen KI-Feature","risk":"Fremder Text übernimmt die Steuerung: Systemprompt und Kontext werden ausgeplaudert, Werkzeuge missbraucht, Daten exfiltriert. Wird die Antwort als HTML gerendert, ist es zusätzlich XSS."},{"id":"F—16","anchor":"f-16","zone":"Eingang","sev":"hoch","title":"SSRF: Server lädt beliebige URLs","risk":"Der Server holt interne Adressen ab: Metadaten-Dienste der Cloud mit temporären Zugangsdaten, Admin-Oberflächen im internen Netz, localhost-Dienste ohne Login."},{"id":"F—17","anchor":"f-17","zone":"Eingang","sev":"hoch","title":"Datei-Upload ohne Prüfung","risk":"Ein Name wie ../../.env schreibt außerhalb des Zielordners. Eine hochgeladene HTML- oder SVG-Datei wird unter deiner Domain ausgeliefert und führt fremdes JavaScript aus."},{"id":"F—18","anchor":"f-18","zone":"Grenze","sev":"mittel","title":"Zustandsändernde Requests ohne CSRF-Schutz","risk":"Ein Besuch auf einer fremden Seite löst im Hintergrund Aktionen im eingeloggten Konto aus: E-Mail-Adresse ändern, Zahlung auslösen, Konto löschen."}];
-</script>
-<script>
 const FOTOS = [
 {"id": "teller-pasta", "b": ["gastro"], "d": "Koch richtet Pasta auf einem Teller an", "von": "KI-erzeugt, dsh-design-photos von OrderG-X", "quelle": "https://www.npmjs.com/package/dsh-design-photos"},
 {"id": "gastraum", "b": ["gastro"], "d": "Leerer Gastraum mit Holztischen und warmem Licht", "von": "KI-erzeugt, dsh-design-photos von OrderG-X", "quelle": "https://www.npmjs.com/package/dsh-design-photos"},
@@ -935,8 +268,6 @@ const FOTOS = [
 {"id": "buecher", "b": ["verein", "alle"], "d": "Gestapelte Bücher am Fenster", "von": "KI-erzeugt, dsh-design-photos von OrderG-X", "quelle": "https://www.npmjs.com/package/dsh-design-photos"},
 {"id": "studio", "b": ["verein"], "d": "Trainingsraum mit Gewichten", "von": "KI-erzeugt, dsh-design-photos von OrderG-X", "quelle": "https://www.npmjs.com/package/dsh-design-photos"}
 ];
-</script>
-<script>
 const finde = (liste, id) => liste.find(e => e.id === id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 
@@ -1180,8 +511,6 @@ const KARTEN = [
 ];
 const BAND = `<div class="band"><div>${`<span>Lorem ipsum</span><span>Dolor sit amet</span><span>Consetetur</span><span>Sadipscing elitr</span>`.repeat(6)}</div></div>`;
 const risiken = funktionen => [...new Set([...funktionen.flatMap(id => finde(FUNKTIONEN, id)?.f || []), ...IMMER])].sort().map(a => HANDBUCH.find(e => e.anchor === a));
-</script>
-<script>
 const LOREM = ["Lorem ipsum", "Ut labore", "Magna aliquyam", "Diam voluptua", "Vero eos", "Takimata", "Sanctus est", "Kasd gubergren", "Stet clita", "Dolor sit", "Nonumy eirmod", "Erat sed"];
 const SATZ = ["Dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt.", "At vero eos et accusam et justo duo dolores et ea rebum.", "Stet clita kasd gubergren, no sea takimata sanctus est.", "Consetetur sadipscing elitr, sed diam nonumy eirmod.", "Et accusam et justo duo dolores, stet clita kasd gubergren.", "Sanctus est lorem ipsum dolor sit amet, sed diam erat."];
 const ABSATZ = "Consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum.";
@@ -1329,7 +658,7 @@ css: `.lesen p+p{margin-top:1em}.lesen div{max-width:40em}
 <div>${c.h2(c.b ? "Schreib uns" : "Consetetur")}
 ${c.el("p", "p", SATZ[1])}${c.v ? "" : `
 ${c.el("p", "p2", "Musterstraße 1\n12345 Musterstadt\nTelefon 01234 567890")}`}</div>
-<form action="kontakt.php" method="post">
+<form action="${c.m.ablage === "cloudflare" ? "api/kontakt" : "kontakt.php"}" method="post">
 <label>Name<input name="name" autocomplete="name" required maxlength="80"></label>
 <label>E-Mail<input type="email" name="mail" autocomplete="email" required maxlength="120"></label>
 <label>Nachricht<textarea name="nachricht" rows="5" required maxlength="4000"></textarea></label>
@@ -1509,9 +838,6 @@ ${teile.join("\n")}
 <footer class="fuss"><span>${esc(m.name || "Lorem ipsum")}</span><span><a href="${edit || kurz ? "#" : "impressum.html"}">Impressum</a> <a href="${edit || kurz ? "#" : "datenschutz.html"}">Datenschutz</a></span></footer>
 </div>`;
 }
-</script>
-
-<script>
 {
 const KUNDE = document.documentElement.classList.contains("kunde");
 const $ = (s, c = document) => c.querySelector(s), $$ = (s, c = document) => [...c.querySelectorAll(s)];
@@ -1523,11 +849,14 @@ const hole = k => { try { return localStorage.getItem(k); } catch { return null;
 const holeJSON = k => { try { return JSON.parse(hole(k)); } catch { return null; } };
 
 FOTOWEG = id => EIGENE.get(id)?.url || quelle(`fotos/klein/${id}.webp`);
-const holeDatei = async p => { try { const r = await fetch(quelle(p)); return r.ok ? new Uint8Array(await r.arrayBuffer()) : null; } catch { return null; } };
 
-const stil = document.createElement("style");
-stil.textContent = schriftCSS(SCHRIFTEN).replace(/url\("([^"]+)"\)/g, (_, p) => `url("${quelle(p)}")`);
-document.head.append(stil);
+
+
+function vorlage(wurzel) { const blatt = new CSSStyleSheet(); wurzel.adoptedStyleSheets = [...wurzel.adoptedStyleSheets, blatt]; return {set textContent(t) { blatt.replaceSync(t); }}; }
+
+function setzHTML(el, html) { el.innerHTML = html; for (const e of el.querySelectorAll("[data-css]")) { e.style.cssText = e.dataset.css; e.removeAttribute("data-css"); } }
+
+vorlage(document).textContent = schriftCSS(SCHRIFTEN).replace(/url\("([^"]+)"\)/g, (_, p) => `url("${quelle(p)}")`);
 
 let meldungsuhr;
 function melde(text) {
@@ -1555,8 +884,8 @@ const wechsle = (l, w) => l.includes(w) ? l.filter(x => x !== w) : [...l, w];
 
 
 function schatten(host) {
-const root = host.attachShadow({mode: "open"}), css = document.createElement("style"), inhalt = document.createElement("div");
-root.append(css, inhalt);
+const root = host.attachShadow({mode: "open"}), css = vorlage(root), inhalt = document.createElement("div");
+root.append(inhalt);
 root.addEventListener("click", e => { if (e.target.closest("a")) e.preventDefault(); });
 root.addEventListener("submit", e => e.preventDefault());
 let stop;
@@ -1596,7 +925,7 @@ $("#w-hf").innerHTML = $("#w-tf").innerHTML = nachArt;
 $("#w-he").innerHTML = optionen(KOPFBEREICHE);
 $("#w-gr").innerHTML = optionen(RASTER);
 $("#w-sh").innerHTML = Object.entries(SCHATTEN).map(([id, s]) => `<option value="${id}">${s.name}</option>`).join("");
-$("#w-stil").innerHTML = STILE.map(s => `<button type="button" data-stil="${s.id}" aria-label="${s.name}" title="${s.name}" style="background:#${s.z.p};color:#${s.z.i};font-family:'${finde(SCHRIFTEN, s.z.hf).name}';font-weight:${staerke(finde(SCHRIFTEN, s.z.hf), s.z.w)}">Aa<i style="background:#${s.z.a}"></i></button>`).join("") + `<p class="stilname" id="stilname"></p>`;
+setzHTML($("#w-stil"), STILE.map(s => `<button type="button" data-stil="${s.id}" aria-label="${s.name}" title="${s.name}" data-css="background:#${s.z.p};color:#${s.z.i};font-family:'${finde(SCHRIFTEN, s.z.hf).name}';font-weight:${staerke(finde(SCHRIFTEN, s.z.hf), s.z.w)}">Aa<i data-css="background:#${s.z.a}"></i></button>`).join("") + `<p class="stilname" id="stilname"></p>`);
 $("#w-farben").innerHTML = [["p", "Grund"], ["i", "Text"], ["a", "Akzent"], ["f", "Karten"]].map(([k, n]) => `<div><span>${n}</span><input type="color" id="w-${k}" aria-label="${n} wählen"><input type="text" id="h-${k}" maxlength="7" spellcheck="false" aria-label="${n} als Hexwert"></div>`).join("");
 $("#w-fo").innerHTML = FOTOSTILE.map(f => `<button type="button" data-fo="${f.id}">${f.name}</button>`).join("");
 $("#w-fo").addEventListener("click", e => { const b = e.target.closest("[data-fo]"); if (b) setze({fo: b.dataset.fo}); });
@@ -1767,7 +1096,7 @@ const art = finde(TEILE, t.t), anzahl = art.n && (t.n || art.n[1]), ziele = [[""
 const links = edit ? $$("a[data-t]", $$("[data-teil]", buehne.root)[i] || buehne.inhalt) : [];
 return `<div class="einstellung">
 ${art.v ? auswahl("Variante", 'data-e="v"', art.v.map((n, k) => [k, n]), t.v) : ""}${t.t === "kopfbild" ? auswahl("Aufbau", 'data-kopf="1"', KOPFBEREICHE.map(k => [k.id, k.name]), z.he) : ""}
-<div><span class="feldname">Untergrund</span><div class="gruende">${GRUENDE.map((n, k) => `<button type="button" data-grund="${k}" aria-pressed="${k === t.g}" title="${n}" aria-label="Untergrund ${n}" style="background:#${z["pfia"[k]]}"></button>`).join("")}</div></div>
+<div><span class="feldname">Untergrund</span><div class="gruende">${GRUENDE.map((n, k) => `<button type="button" data-grund="${k}" aria-pressed="${k === t.g}" title="${n}" aria-label="Untergrund ${n}" data-css="background:#${z["pfia"[k]]}"></button>`).join("")}</div></div>
 ${art.n ? `<div><span class="feldname">Anzahl</span><div class="zaehler"><button type="button" data-zahl="-1" aria-label="Weniger"${anzahl <= art.n[0] ? " disabled" : ""}>−</button><output>${anzahl}</output><button type="button" data-zahl="1" aria-label="Mehr"${anzahl >= art.n[2] ? " disabled" : ""}>+</button></div></div>` : ""}
 ${links.length ? `<details><summary>Links</summary>${links.map(a => auswahl(`„${esc(a.textContent || "leer")}“${a.closest(".karte") ? ` bei „${esc($("h3", a.closest(".karte"))?.textContent || "")}“` : ""} führt zu`, `data-ziel="${a.dataset.t}"`, ziele, t.l[a.dataset.t] ?? "")).join("")}</details>` : ""}
 </div>`;
@@ -1782,7 +1111,7 @@ const offen = !!$("#teileliste details[open]"), aktiv = document.activeElement?.
 const merker = aktiv && [["i", "tat"], ["grund"], ["zahl"], ["e"], ["ziel"], ["kopf"], ["nr"]].map(l => l.every(k => k in aktiv.dataset) && l.map(k => `[data-${k}="${aktiv.dataset[k]}"]`).join("")).find(Boolean), inSeiten = aktiv?.closest?.("#seitenliste");
 $("#seitenliste").innerHTML = WEB.seiten.map((s, i) => `<li data-zeile="${i}"${i ? ' draggable="true"' : ""}><div class="zeile"><button type="button" class="wahl" data-nr="${i}" aria-current="${i === seiteNr}">${esc(s.n)}</button>${i === seiteNr && i ? taste("hoch", i, i === 1) + taste("runter", i, i === sn - 1) + taste("weg", i) : ""}</div>${i === seiteNr ? `<div class="einstellung"><label>Name der Seite<input type="text" id="seitenname" maxlength="30" value="${esc(s.n)}"></label></div>` : ""}</li>`).join("");
 $("#teiletitel").textContent = "Abschnitte auf „" + seite().n + "“";
-$("#teileliste").innerHTML = seite().teile.map((t, i) => `<li data-zeile="${i}" draggable="true"${i === wahl ? ' class="gewaehlt"' : ""}><div class="zeile"><button type="button" class="wahl" data-teilwahl="${i}" aria-expanded="${i === wahl}">${finde(TEILE, t.t).name}</button>${i === wahl ? ["hoch", "runter", "doppelt", "weg"].map(a => taste(a, i, {hoch: i === 0, runter: i === tn - 1, doppelt: tn >= HOECHSTENS.teile, weg: tn === 1}[a])).join("") : ""}</div>${i === wahl ? einstellungen(t, i) : ""}</li>`).join("");
+setzHTML($("#teileliste"), seite().teile.map((t, i) => `<li data-zeile="${i}" draggable="true"${i === wahl ? ' class="gewaehlt"' : ""}><div class="zeile"><button type="button" class="wahl" data-teilwahl="${i}" aria-expanded="${i === wahl}">${finde(TEILE, t.t).name}</button>${i === wahl ? ["hoch", "runter", "doppelt", "weg"].map(a => taste(a, i, {hoch: i === 0, runter: i === tn - 1, doppelt: tn >= HOECHSTENS.teile, weg: tn === 1}[a])).join("") : ""}</div>${i === wahl ? einstellungen(t, i) : ""}</li>`).join(""));
 if (offen && $("#teileliste details")) $("#teileliste details").open = true;
 if (merker) ($((inSeiten ? "#seitenliste " : "#teileliste ") + merker) || $(`${inSeiten ? "#seitenliste" : "#teileliste"} .gewaehlt .wahl, #seitenliste [aria-current=true]`))?.focus({preventScroll: true});
 }
@@ -1909,9 +1238,9 @@ const t = seite().teile[fotoZiel.i], k = fotoZiel.k, jetzt = fotoVon(z, INHALT, 
 const themen = [EIGENE.size && [MEINE, "Meine Fotos"], ...BRANCHEN.filter(b => FOTOS.some(f => f.b.includes(b.id))).map(b => [b.id, b.name]), FOTOS.some(f => f.b.includes("alle")) && ["alle", "Allgemein"], [GRAFIK, "Grafik"]].filter(Boolean);
 $("#fotothemen").innerHTML = themen.map(([id, n]) => `<button type="button" data-thema="${id}" aria-pressed="${id === thema}">${n}</button>`).join("");
 const kachel = (id, innen, name) => `<button type="button" data-foto="${id}" aria-pressed="${id === jetzt}" aria-label="${esc(name)}">${innen}</button>`;
-$("#fotowahl").innerHTML = thema === MEINE ? [...EIGENE].map(([id, f], n) => kachel(id, `<img src="${f.url}" alt="">`, `Eigenes Foto ${n + 1}`)).join("")
-: thema === GRAFIK ? [0, 1, 2, 3, 4, 5, 6].map(n => kachel("motiv-" + n, `<span style="--akzent:#${z.a};--tinte:#${z.i};--papier:#${z.p};background:#${z.f}">${motiv(n)}</span>`, `Grafik ${n + 1}`)).join("")
-: FOTOS.filter(f => f.b.includes(thema)).map(f => kachel(f.id, `<img src="${quelle(`fotos/klein/${f.id}.webp`)}" alt="" loading="lazy">`, f.d)).join("");
+setzHTML($("#fotowahl"), thema === MEINE ? [...EIGENE].map(([id, f], n) => kachel(id, `<img src="${f.url}" alt="">`, `Eigenes Foto ${n + 1}`)).join("")
+: thema === GRAFIK ? [0, 1, 2, 3, 4, 5, 6].map(n => kachel("motiv-" + n, `<span data-css="--akzent:#${z.a};--tinte:#${z.i};--papier:#${z.p};background:#${z.f}">${motiv(n)}</span>`, `Grafik ${n + 1}`)).join("")
+: FOTOS.filter(f => f.b.includes(thema)).map(f => kachel(f.id, `<img src="${quelle(`fotos/klein/${f.id}.webp`)}" alt="" loading="lazy">`, f.d)).join(""));
 $("#foto-alt").value = t.x["a" + k] ?? finde(FOTOS, jetzt)?.d ?? ""; $("#foto-alt").disabled = /^motiv/.test(jetzt);
 }
 
@@ -1939,7 +1268,7 @@ const m = Math.min(1, kante / Math.max(b.naturalWidth, b.naturalHeight)); c.widt
 const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(b, 0, 0, c.width, c.height);
 blob = await new Promise(ok => c.toBlob(ok, "image/jpeg", guete)); if (!blob) throw new Error("leer"); if (blob.size < 380e3) break;
 }
-EIGENE.set(id, {blob, url: URL.createObjectURL(blob)}); await lager("readwrite", s => s.put({id, blob}));
+EIGENE.set(id, {blob, url: URL.createObjectURL(blob)}); const daten = await blob.arrayBuffer(); await lager("readwrite", s => s.put({id, daten}));
 } finally { URL.revokeObjectURL(url); }
 }
 
@@ -1949,8 +1278,9 @@ o.onsuccess = () => { try { const t = o.result.transaction("fotos", art), r = tu
 } catch { ok(null); } });
 async function ladeEigene() {
 const da = await lager("readonly", s => s.getAll()) || [], gebraucht = JSON.stringify([WEB, holeJSON("handbuch-bestellung")]);
-for (const {id, blob} of da) {
-if (!FOTOKENNUNG.test(id) || !(blob instanceof Blob)) continue;
+for (const {id, daten, blob: alt} of da) {
+if (!FOTOKENNUNG.test(id) || !(daten || alt)) continue;
+const blob = alt || new Blob([daten], {type: "image/jpeg"});
 if (gebraucht.includes(id)) EIGENE.set(id, {blob, url: URL.createObjectURL(blob)}); else lager("readwrite", s => s.delete(id));
 }
 if (EIGENE.size) { zeichne(); frischeProben(0); }
@@ -1980,7 +1310,7 @@ $$(".probe[data-stil]").forEach(p => probenwache.observe(p));
 
 let art = "Alle";
 $("#schriftart").innerHTML = ["Alle", ...new Set(SCHRIFTEN.map(s => s.art))].map(a => `<button type="button">${a}</button>`).join("");
-$("#schriftliste").innerHTML = SCHRIFTEN.map(s => `<article class="schrift" data-art="${s.art}"><p class="muster" style="font-family:'${s.name}',${s.ersatz.replace(/"/g, "'")}"></p><div><h3>${s.name}</h3>${s.text ? `<p>${s.text}</p>` : ""}<p><span style="color:var(--leise-h)">Passt zu:</span> ${s.gut}</p><div class="marken"><button type="button" data-als="hf" data-s="${s.id}">Als Überschrift</button><button type="button" data-als="tf" data-s="${s.id}">Als Fließtext</button><button type="button" data-als="paar" data-s="${s.id}">Paar mit ${finde(SCHRIFTEN, s.paar).name}</button></div></div></article>`).join("");
+setzHTML($("#schriftliste"), SCHRIFTEN.map(s => `<article class="schrift" data-art="${s.art}"><p class="muster" data-css="font-family:'${s.name}',${s.ersatz.replace(/"/g, "'")}"></p><div><h3>${s.name}</h3>${s.text ? `<p>${s.text}</p>` : ""}<p><span data-css="color:var(--leise-h)">Passt zu:</span> ${s.gut}</p><div class="marken"><button type="button" data-als="hf" data-s="${s.id}">Als Überschrift</button><button type="button" data-als="tf" data-s="${s.id}">Als Fließtext</button><button type="button" data-als="paar" data-s="${s.id}">Paar mit ${finde(SCHRIFTEN, s.paar).name}</button></div></div></article>`).join(""));
 function zeichneSchriften() {
 const g = $("#pg").value, w = +$("#ps").value, t = $("#probe").value || "Lorem ipsum";
 $("#o-pg").textContent = g + " px"; $("#o-ps").textContent = w;
@@ -2026,7 +1356,7 @@ $("#raster-nutzen").addEventListener("click", () => { waehle({gr: rasterId, sp: 
 
 const DEMOS = {
 karte: () => `<div class="mitte"><article class="karte">${bild(1)}<div class="karte-text"><h3>Lorem ipsum</h3><a class="verweis" href="#">Dolor sit</a></div></article></div>`,
-links: () => `<div class="mitte"><header class="kopf"><nav style="display:flex"><a href="#">Lorem</a><a href="#">Ipsum</a><a href="#">Dolor</a></nav></header></div>`,
+links: () => `<div class="mitte"><header class="kopf"><nav data-css="display:flex"><a href="#">Lorem</a><a href="#">Ipsum</a><a href="#">Dolor</a></nav></header></div>`,
 knopf: () => `<div class="mitte"><a class="knopf" href="#">Lorem ipsum</a></div>`,
 titel: () => `<div class="mitte"><h1 data-text="Lorem ipsum"><span>Lorem ipsum</span></h1></div>`,
 flaeche: () => `<section class="hero mitte"><h1 data-text="Lorem ipsum"><span>Lorem ipsum</span></h1></section>`,
@@ -2039,7 +1369,7 @@ $$("[data-demo]").forEach(d => {
 const e = finde(EFFEKTE, d.dataset.demo), s = finde(STILE, {korn: "plakat", linie: "pop", marker: "bento"}[e.id]) || STILE.find(s => s.z.fx.includes(e.id)), v = schatten(d);
 const zs = pruefe({...s.z, st: s.id, he: "plakat", fx: [e.id], d: 20});
 v.css.textContent = baueCSS(zs) + (e.id === "parallax" ? ".hero .bild{display:block}.hero .bild path,.hero .bild circle{fill:var(--akzent)}" : "") + DEMOCSS;
-v.inhalt.innerHTML = `<div class="seite">${DEMOS[e.demo](e)}</div>`;
+setzHTML(v.inhalt, `<div class="seite">${DEMOS[e.demo](e)}</div>`);
 $$("a", v.root).forEach(a => a.tabIndex = -1);
 v.effekte([e.id]);
 if (e.id === "einblenden") d.addEventListener("pointerenter", () => { $$(".karte", v.root).forEach(k => k.classList.remove("kommt")); v.effekte([e.id]); });
@@ -2047,7 +1377,7 @@ if (e.id === "einblenden") d.addEventListener("pointerenter", () => { $$(".karte
 
 
 
-$("#hblist").innerHTML = HANDBUCH.map(e => `<details class="hb" id="${e.anchor}"><summary><span>${esc(e.id.replace("—", " "))}</span><b>${esc(e.title)}</b><span>${e.zone}</span><span class="${e.sev}">${e.sev}</span></summary><div>${KUNDE ? `<section class="ganz"><h4>Was passieren kann</h4><p>${esc(e.risk)}</p></section>` : ""}${""}</div></details>`).join("");
+setzHTML($("#hblist"), HANDBUCH.map(e => `<details class="hb" id="${e.anchor}"><summary><span>${esc(e.id.replace("—", " "))}</span><b>${esc(e.title)}</b><span>${e.zone}</span><span class="${e.sev}">${e.sev}</span></summary><div>${KUNDE ? `<section class="ganz"><h4>Was passieren kann</h4><p>${esc(e.risk)}</p></section>` : ""}${""}</div></details>`).join(""));
 const volltext = HANDBUCH.map(e => Object.values(e).map(w => w.code || w).join(" ").toLowerCase());
 const gewaehlt = new Set();
 $("#funktionsfilter").innerHTML = FUNKTIONEN.map(f => `<button type="button" data-f="${f.id}" aria-pressed="false">${f.name}</button>`).join("");
@@ -2065,7 +1395,8 @@ filtere();
 
 const leer = () => ({branche: "", wirkung: "", zweck: "", slogan: "", logofarbe: true, name: "", ziel: "", termin: "", wer: "", mail: "", tel: "", weg: "", funktionen: ["kontakt"]});
 const text = w => typeof w === "string" ? w : "";
-function pruefeBrief(b) { const l = leer(); return b ? {branche: finde(BRANCHEN, b.branche)?.id || "", wirkung: finde(WIRKUNGEN, b.wirkung)?.id || "", zweck: finde(ZIELE, b.zweck)?.id || "", slogan: text(b.slogan).slice(0, 60), logofarbe: b.logofarbe !== false, name: text(b.name), ziel: text(b.ziel), termin: text(b.termin), wer: text(b.wer), mail: text(b.mail), tel: text(b.tel), weg: ["kauf", "angebot"].includes(b.weg) ? b.weg : "", funktionen: FUNKTIONEN.map(f => f.id).filter(f => (b.funktionen || l.funktionen).includes(f))} : l; }
+var ABLAGEN = {webspace: "normaler Webspace", cloudflare: "Cloudflare, ohne PHP"};
+function pruefeBrief(b) { const l = leer(); return b ? {branche: finde(BRANCHEN, b.branche)?.id || "", wirkung: finde(WIRKUNGEN, b.wirkung)?.id || "", zweck: finde(ZIELE, b.zweck)?.id || "", slogan: text(b.slogan).slice(0, 60), logofarbe: b.logofarbe !== false, name: text(b.name), ziel: text(b.ziel), termin: text(b.termin), wer: text(b.wer), mail: text(b.mail), tel: text(b.tel), weg: ["kauf", "angebot"].includes(b.weg) ? b.weg : "", ablage: b.ablage in ABLAGEN ? b.ablage : l.ablage, funktionen: FUNKTIONEN.map(f => f.id).filter(f => (b.funktionen || l.funktionen).includes(f))} : l; }
 var brief = pruefeBrief(holeJSON("handbuch-briefing"));
 $("#b-funktionen").innerHTML = FUNKTIONEN.map(f => `<button type="button" data-funktion="${f.id}">${f.name}</button>`).join("");
 
@@ -2106,7 +1437,7 @@ addEventListener("keydown", e => { if (e.key === "Escape" && !$("#bau-inhalt").h
 
 
 const auftritt = () => [brief.branche && "Branche: " + finde(BRANCHEN, brief.branche).name, brief.wirkung && "Wirkung: " + finde(WIRKUNGEN, brief.wirkung).name, brief.zweck && "Zweck: " + finde(ZIELE, brief.zweck).name, brief.slogan.trim() && "Slogan: " + brief.slogan.trim(), logo && "Logo: " + (bilderDabei ? "im Anhang" : "vorhanden, Datei folgt"), eigeneFotos().length && `Eigene Fotos: ${eigeneFotos().length}, ${!bilderDabei ? "Dateien folgen" : eigeneFotos().length > 14 ? "14 davon im Anhang" : "im Anhang"}`].filter(Boolean);
-const DIREKT = KUNDE && !!ANBIETER.versand && /^http/.test(location.protocol); 
+const DIREKT = KUNDE && !!ANBIETER.server && /^http/.test(location.protocol); 
 let bilderDabei = DIREKT, verkauf = null; 
 const eigeneFotos = () => [...new Set(WEB.seiten.flatMap(s => s.teile.flatMap(t => Object.values(t.b))))].filter(id => EIGENE.has(id));
 const seitentext = () => punkte(WEB.seiten.map(s => `${s.n}: ${s.teile.map(t => finde(TEILE, t.t).name).join(", ")}`));
@@ -2118,7 +1449,7 @@ if (KUNDE) return `${brief.weg === "kauf" ? "Bestellung" : "Anfrage"}: ${brief.n
 
 Kontakt
 • Name: ${brief.wer || "noch offen"}
-• E-Mail: ${brief.mail || "noch offen"}${brief.tel ? `\n• Telefon: ${brief.tel}` : ""}${brief.weg === "kauf" ? "\n\nWunsch\nDen Code der Webseite kaufen" : `
+• E-Mail: ${brief.mail || "noch offen"}${brief.tel ? `\n• Telefon: ${brief.tel}` : ""}${brief.weg === "kauf" ? `\n\nWunsch\n• Den Code der Webseite kaufen\n• Läuft auf: ${ABLAGEN[brief.ablage]}` : `
 
 Ziel
 ${brief.ziel || "noch offen"}
@@ -2174,14 +1505,15 @@ $$('[name="weg"]').forEach(r => r.checked = r.value === (kauf ? "kauf" : "angebo
 $("#kaufpreis").textContent = Number.isFinite(p?.code) ? p.code.toLocaleString("de-DE", {style: "currency", currency: p.waehrung || "EUR"}) + (p.hinweis ? " " + p.hinweis : "") : "";
 $("#agb-zeile").hidden = !direkt;
 $("#b-senden").textContent = direkt ? "Zahlungspflichtig bestellen" : kauf ? "Kauf anfragen" : "Angebot anfordern";
-$("#b-was").textContent = direkt ? "Du bezahlst auf der gesicherten Seite von Stripe. Danach startet hier der Download." : kauf ? "Noch unverbindlich. Du bekommst eine Rechnung und nach der Zahlung deine Webseite als ZIP-Datei." : "Unverbindlich und kostenlos.";
+$("#b-was").textContent = direkt ? (verkauf.testbetrieb ? "Testbetrieb: Es wird nichts abgebucht. " : "") + "Du bezahlst auf der gesicherten Seite von Stripe. Danach startet hier der Download." : kauf ? "Noch unverbindlich. Du bekommst eine Rechnung und nach der Zahlung deine Webseite als ZIP-Datei." : "Unverbindlich und kostenlos.";
 }
 function zeichneBriefing() {
-zeigeWeg();
+zeigeWeg(); $("#ablage").value = brief.ablage;
 const t = briefText(); zeigeBrief(t); zeichneBau();
 $$("[data-funktion]").forEach(b => b.setAttribute("aria-pressed", brief.funktionen.includes(b.dataset.funktion)));
 }
 function aendereBrief(teil) { brief = pruefeBrief({...brief, ...teil}); merke("handbuch-briefing", brief); if (["name", "slogan", "branche", "wirkung", "zweck", "logofarbe"].some(k => k in teil)) zeichneInhalt(); zeichneBriefing();  }
+$("#ablage").addEventListener("change", e => aendereBrief({ablage: e.target.value}));
 const EINGABEN = {name: "#b-name", slogan: "#s-slogan", ziel: "#b-ziel", termin: "#b-termin", ...(KUNDE && {wer: "#b-wer", mail: "#b-mail2", tel: "#b-tel"})};
 const fuelle = () => { for (const k in EINGABEN) $(EINGABEN[k]).value = brief[k]; $("#s-name").value = brief.name; };
 for (const k in EINGABEN) $(EINGABEN[k]).addEventListener("input", e => { e.target.removeAttribute("aria-invalid"); aendereBrief({[k]: e.target.value}); if (k === "name") $("#s-name").value = brief.name; });
@@ -2314,20 +1646,24 @@ $("button", d).addEventListener("click", () => { d.hidden = true; $("#bform").hi
 d.focus({preventScroll: true}); d.scrollIntoView({block: "center"});
 }
 
-const alsText64 = blob => new Promise((ok, weg) => { const l = new FileReader(); l.onload = () => ok(l.result.split(",")[1]); l.onerror = weg; l.readAsDataURL(blob); });
-async function anhaenge() {
-const liste = await Promise.all(eigeneFotos().slice(0, 14).map(async id => ({name: id + ".jpg", daten: await alsText64(EIGENE.get(id).blob)})));
-if (logo) liste.unshift({name: "logo.png", daten: logo.url.split(",")[1]});
-return liste;
-}
 
-async function schicke(adresse, felder) {
+const entwurf = () => ({entwurf: linkZum().split("#").pop(), ton: logo?.ton || "", ablage: brief.ablage, logo, fotos: eigeneFotos()});
+const ausText64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+async function sende(weg, felder, bilder) {
+const {logo: l, fotos = []} = bilder || {}, f = new FormData(); f.append("felder", JSON.stringify(felder));
+if (l) f.append("bild", new Blob([ausText64(l.url.split(",")[1])], {type: "image/png"}), "logo.png");
+for (const id of fotos) if (EIGENE.has(id)) f.append("bild", EIGENE.get(id).blob, id + ".jpg");
+
+return fetch(ANBIETER.server + weg, {method: "POST", headers: {"X-Baukasten": "1"}, body: f, signal: AbortSignal.timeout?.(90000)});
+}
+async function schicke(weg, felder, e) {
 const auf = async mit => {
-const r = await fetch(adresse, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({...felder, wer: brief.wer, mail: brief.mail, weg: brief.weg, projekt: brief.name || "neue Webseite", text: briefText(mit.length > 0), firma2: $("#b-firma2").value, anhaenge: mit}), signal: AbortSignal.timeout?.(60000)});
+const r = await sende(weg, {...felder, wer: brief.wer, mail: brief.mail, weg: brief.weg, projekt: brief.name || "neue Webseite", text: briefText(!!mit), firma2: $("#b-firma2").value}, mit);
 return {status: r.status, ...await r.json().catch(() => ({}))};
 };
-const bilder = await anhaenge(), r = await auf(bilder);
-return bilder.length && [400, 413].includes(r.status) ? {...await auf([]), ohneBilder: true} : r;
+const bilder = e.logo || e.fotos.length ? e : null, r = await auf(bilder);
+
+return bilder && weg === "anfrage" && [400, 413].includes(r.status) ? {...await auf(null), ohneBilder: true} : r;
 }
 knopf.addEventListener("click", async () => {
 fehler(""); $("#b-ersatz").hidden = true;
@@ -2335,22 +1671,24 @@ const kauf = brief.weg === "kauf", direkt = kauf && !!verkauf;
 if (!brief.wer.trim()) return fehler("Bitte trage deinen Namen ein.", "wer");
 if (!brief.mail.trim() || !$("#b-mail2").checkValidity()) return fehler(`Bitte prüfe deine E-Mail-Adresse, dorthin ${kauf ? "geht die Rechnung" : "kommt das Angebot"}.`, "mail");
 if (direkt && !$("#b-agb").checked) return fehler("Bitte bestätige die Bedingungen.", "agb");
+if (eigeneFotos().length > 24) return fehler("Bitte nimm höchstens 24 eigene Fotos.");
 if (!DIREKT) return ersatz("Aus dieser Vorschau kann nichts direkt gesendet werden.");
 knopf.disabled = true; knopf.textContent = direkt ? "Weiter zur Zahlung" : "Wird gesendet";
 try {
 await eigeneDa;
 if (direkt) {
-const auftrag = {z, web: WEB, m: {name: INHALT.name, slogan: INHALT.slogan, branche: INHALT.branche}, logo, zeit: Date.now()};
+const auftrag = {...entwurf(), zeit: Date.now()};
 merke(BESTELLUNG, auftrag);
-if (holeJSON(BESTELLUNG)?.zeit !== auftrag.zeit) { ersatz("Dein Browser merkt sich nichts, vielleicht ist es ein privates Fenster. Der Kauf braucht das für den Download."); }
+const gesichert = auftrag.fotos.length ? await lager("readonly", s => s.getAllKeys()) || [] : [];
+if (holeJSON(BESTELLUNG)?.zeit !== auftrag.zeit || !auftrag.fotos.every(f => gesichert.includes(f))) { localStorage.removeItem(BESTELLUNG); ersatz("Dein Browser merkt sich nichts, vielleicht ist es ein privates Fenster. Der Kauf braucht das für den Download."); }
 else {
-const r = await schicke(ANBIETER.kauf, {aktion: "bestellen", zustimmung: true});
-if (r.ok && /^https?:$/.test(new URL(r.url).protocol)) { merke(BESTELLUNG, {...auftrag, sitzung: r.sitzung, nummer: r.nummer, url: r.url}); location.assign(r.url); return; }
+const r = await schicke("bestellen", {entwurf: auftrag.entwurf, ton: auftrag.ton, ablage: auftrag.ablage, zustimmung: true}, auftrag);
+if (r.ok && (/^https:\/\/([\w-]+\.)*stripe\.com\//.test(r.url) || /^http:\/\/(localhost|127\.0\.0\.1):/.test(r.url))) { merke(BESTELLUNG, {...auftrag, sitzung: r.sitzung, nummer: r.nummer, url: r.url}); location.assign(r.url); return; }
 localStorage.removeItem(BESTELLUNG);
 if (r.status === 422) fehler(r.fehler, r.feld); else ersatz(r.fehler || "Die Bezahlung ist gerade nicht erreichbar.");
 }
 } else {
-const r = await schicke(ANBIETER.versand, {});
+const r = await schicke("anfrage", {}, entwurf());
 if (r.ok) danke(r.nummer, kauf, r.ohneBilder);
 else if (r.status === 422) fehler(r.fehler, r.feld);
 else ersatz(r.fehler || "Der direkte Versand ist gerade nicht erreichbar.");
@@ -2370,14 +1708,14 @@ async function hole(b) {
 zeigeKasten("Einen Moment", "Deine Zahlung wird geprüft.", []); kasten.scrollIntoView({block: "center", behavior: "instant"});
 const nochmal = ["Noch einmal prüfen", () => hole(b), true];
 try {
-const a = await fetch(ANBIETER.kauf, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({aktion: "abholen", sitzung: b.sitzung}), signal: AbortSignal.timeout?.(40000)}), r = await a.json();
+await eigeneDa;
+if (b.fotos?.some(id => !EIGENE.has(id))) return zeigeKasten(`Bestellung ${b.nummer}`, "Dieser Browser hat deine eigenen Fotos inzwischen gelöscht. Melde dich kurz mit der Bestellnummer, dann bekommst du deine Webseite zugeschickt.", []);
+const a = await sende("abholen", {sitzung: b.sitzung, entwurf: b.entwurf, ton: b.ton, ablage: b.ablage}, b), r = a.ok ? {ok: true} : await a.json();
 if (r.verfallen) return zeigeKasten(`Bestellung ${b.nummer} ist abgelaufen`, "Es wurde nichts abgebucht. Dein Entwurf ist noch da, du kannst ihn neu bestellen.", [["Schließen", verwerfe]]);
 if (!r.ok) return zeigeKasten(`Bestellung ${b.nummer}`, r.fehler || "Der Server antwortet gerade nicht.", [...(r.offen ? [["Weiter zur Zahlung", () => location.assign(b.url), true], ["Bestellung verwerfen", verwerfe]] : [nochmal])]);
-await eigeneDa;
-const fertig = await new Function(r.code)()({z: pruefe(b.z), web: pruefeWeb(b.web), m: {...b.m, logo: b.logo}, hole: holeDatei, fotos: EIGENE});
-const los = () => lade(fertig.blob, "webseite.zip"); los();
+const zip = await a.blob(), los = () => lade(zip, "webseite.zip"); los();
 merke(BESTELLUNG, {...b, geliefert: true});
-zeigeKasten("Danke, deine Webseite ist fertig", `Bestellung ${b.nummer}. Die ZIP-Datei enthält ${fertig.seiten} Seiten mit allen Bildern und Schriften. Wie du sie online stellst, steht in der Datei LIESMICH.txt.${fertig.fehlt.length ? ` Diese Dateien fehlen noch, bitte melde dich: ${fertig.fehlt.join(", ")}.` : ""}`, [["ZIP noch einmal laden", los, true], ["Weiter am Entwurf arbeiten", () => { kasten.hidden = true; $("#studio").scrollIntoView(); }]]);
+zeigeKasten("Danke, deine Webseite ist fertig", `Bestellung ${b.nummer}. Die ZIP-Datei enthält ${+a.headers.get("X-Seiten")} Seiten mit allen Bildern und Schriften. Wie du sie online stellst, steht in der Datei LIESMICH.txt.`, [["ZIP noch einmal laden", los, true], ["Weiter am Entwurf arbeiten", () => { kasten.hidden = true; $("#studio").scrollIntoView(); }]]);
 kasten.focus({preventScroll: true});
 } catch { zeigeKasten(`Bestellung ${b.nummer}`, "Der Server antwortet gerade nicht. Deine Bestellung ist gespeichert.", [nochmal]); }
 }
@@ -2390,10 +1728,9 @@ if (Date.now() - b.zeit > 30 * 864e5) verwerfe();
 else zeigeKasten(`Deine Bestellung ${b.nummer}`, "Du kannst deine gekaufte Webseite 30 Tage lang noch einmal laden.", [["ZIP laden", () => hole(b), true], ["Ausblenden", () => { kasten.hidden = true; }]]);
 } else if (b?.sitzung) hole(b);
 else if (bezahlt) zeigeKasten("Deine Bestellung liegt in einem anderen Browser", "Öffne diese Seite in dem Browser, in dem du bestellt hast. Dort startet der Download. Geht das nicht, melde dich kurz, dann bekommst du die Dateien.", []);
-if (!ANBIETER.kauf) return;
 try {
-const r = await (await fetch(ANBIETER.kauf)).json();
-if (r.bereit && ANBIETER.agb && ANBIETER.widerruf) { verkauf = r; ANBIETER.preise = {...ANBIETER.preise, code: r.preis, waehrung: r.waehrung}; zeichneBriefing(); }
+const r = await (await fetch(ANBIETER.server + "status")).json();
+if (r.kauf && ANBIETER.agb && ANBIETER.widerruf) { verkauf = r; ANBIETER.preise = {...ANBIETER.preise, code: r.preis, waehrung: r.waehrung}; zeichneBriefing(); }
 } catch {}
 });
 }
@@ -2438,7 +1775,3 @@ $$("#breiten button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.b =
 zeichneSchriften(); zeichneRaster(); zeichneInhalt(); sichere(); zeichne(); passeAn(); oeffneAnker();
 eigeneDa = ladeEigene();
 }
-</script>
-
-</body>
-</html>

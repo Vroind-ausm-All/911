@@ -107,7 +107,7 @@ button:disabled{opacity:.4;cursor:default}
 .farben input[type=color]{width:44px;height:44px;padding:0;border:1px solid var(--leise-h);background:none;cursor:pointer}
 .farben input[type=color]::-webkit-color-swatch-wrapper{padding:0}
 .farben input[type=color]::-webkit-color-swatch{border:0}
-.farben input[type=text]{margin:0;padding:0 8px;font-size:15px}
+.farben input[type=text]{margin:0;padding:0 8px;font-size:16px}
 .kontraste{list-style:none;margin:0;padding:0;font-size:15px}
 .kontraste li{display:grid;grid-template-columns:1fr auto auto;gap:12px;padding:5px 0}
 .kontraste b{font-variant-numeric:tabular-nums}
@@ -156,6 +156,7 @@ button:disabled{opacity:.4;cursor:default}
 .buehne.voll .klein{display:none}
 .fest,.fest body{overflow:hidden}
 .dialogkopf{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+.dialogkopf .knopf{flex:none}
 #teildialog,#fotodialog{width:min(1120px,calc(100vw - 24px))}
 .teilwahl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:22px 16px}
 .teilwahl button{padding:0;border:0;background:none;text-align:left}
@@ -409,8 +410,15 @@ html{scroll-padding-bottom:80px}
   .leiste .rund{margin-left:auto}
   .leiste nav{order:3;width:100%;margin:0 -9px}
   .leiste nav a{padding:9px 9px 8px}
-  .buehne{top:88px}
-  html{scroll-padding-top:92px}
+  /* Am Handy zählt jede Zeile: Die Kopfleiste scrollt mit, die Vorschau bleibt klein oben stehen. */
+  .leiste{position:static}
+  .buehne{top:0}
+  html{scroll-padding-top:12px}
+  .regler{--frei:calc(34svh + 118px)}
+  .regler :is(button,input,select,textarea,summary){scroll-margin:var(--frei) 0 84px}
+  /* Tastatur offen: Vorschau und untere Leiste machen Platz, sonst läge das Eingabefeld darunter. */
+  .studio-netz:has(.regler :is(input[type=text],textarea):focus) .buehne{position:static}
+  body:has(:is(input[type=text],input[type=email],input[type=tel],textarea):focus) .bau{display:none}
   .kapitel>header{display:block}.kapitel>header p{margin-top:18px}
   .export,.stilliste,.pruefung,.promptliste,.briefing-netz,.angebot-netz,.rasterinfo,.schrift,.werkbank{grid-template-columns:minmax(0,1fr)}
   .schrift .muster{font-size:min(var(--gr),13vw)!important}
@@ -423,7 +431,7 @@ html{scroll-padding-bottom:80px}
   .hb summary>span{grid-column:1}
   .hb summary>span:nth-of-type(2){display:none}
   .hb section,.hb section.halb,.hb section.ganz{grid-column:1/-1}
-  .rahmen{height:38vh}
+  .rahmen{height:34svh;min-height:190px}
   #bau-auf{flex-direction:column;align-items:flex-start;gap:0;font-size:15.5px;line-height:1.25;justify-content:center}
   #bau-auf::before{display:none}
   .bau-leiste{gap:8px}
@@ -436,3 +444,6 @@ html{scroll-padding-bottom:80px}
   .entwuerfe article{flex:0 0 82%;scroll-snap-align:start}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,::before,::after{transition:none!important;animation:none!important}}
+.altbrowser{position:fixed;inset:0 0 auto;z-index:99;margin:0;padding:16px 24px;background:#e2001a;color:#fff;font:600 17px/1.4 Arial,sans-serif}
+.altbrowser[hidden]{display:none}
+@media(max-width:360px){#bau-kurz{display:none}}

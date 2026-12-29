@@ -1,1 +1,3 @@
-cybersecurity/kunden/empfaenger.php
+node_modules/
+.wrangler/
+.dev.vars

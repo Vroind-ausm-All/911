@@ -1,7 +1,4 @@
-<?php
-/* Automatisch erzeugt mit node bauen.mjs. Enthält den Generator, deshalb nur über kaufen.php erreichbar. */
-if (!function_exists('stripe')) { http_response_code(404); exit; }
-return <<<'ENDE_DES_MODULS'
+/* Automatisch erzeugt mit node bauen.mjs, nicht von Hand ändern. */
 /* ============================================================
    DESIGN-DATEN: Schriften, Raster, Effekte, Stile
    Ein neuer Eintrag hier erscheint automatisch im Studio und im Handbuch.
@@ -689,7 +686,7 @@ ${reihe(c.n, i => `      <details${c.edit ? " open" : ""}><summary>${c.el("span"
     <div>${c.h2(c.b ? "Schreib uns" : "Consetetur")}
     ${c.el("p", "p", SATZ[1])}${c.v ? "" : `
     ${c.el("p", "p2", "Musterstraße 1\n12345 Musterstadt\nTelefon 01234 567890")}`}</div>
-    <form action="kontakt.php" method="post">
+    <form action="${c.m.ablage === "cloudflare" ? "api/kontakt" : "kontakt.php"}" method="post">
       <label>Name<input name="name" autocomplete="name" required maxlength="80"></label>
       <label>E-Mail<input type="email" name="mail" autocomplete="email" required maxlength="120"></label>
       <label>Nachricht<textarea name="nachricht" rows="5" required maxlength="4000"></textarea></label>
@@ -895,8 +892,8 @@ const baueZip = (() => {
 
 /* ============================================================
    EXPORT: die fertige Webseite als Dateien
-   Läuft in der Werkstatt und nach bezahltem Kauf. Die Kundenfassung enthält diese Datei nicht,
-   der Server gibt sie erst heraus, wenn die Zahlung bestätigt ist (kunden/kaufen.php).
+   Läuft in der Werkstatt und nach bezahltem Kauf auf dem Server (kunden/server/). Die Kundenfassung enthält
+   diese Datei nicht, dort kommt nur das fertige ZIP an.
    ============================================================ */
 const KOPFZEILEN = titel => `<!DOCTYPE html>
 <html lang="de">
@@ -925,7 +922,7 @@ const baueHTML = (z, nr = 0, web = WEB, m = INHALT) => mitExportwegen(n => {
 /* Impressum, Datenschutz und Dank nach dem Absenden: gleicher Rahmen, einfacher Text */
 const NEBENSEITEN = {
   "impressum.html": ["Impressum", "Hier gehört dein Impressum hin. Ersetze diesen Text vor der Veröffentlichung."],
-  "datenschutz.html": ["Datenschutz", "Hier gehört deine Datenschutzerklärung hin. Ersetze diesen Text vor der Veröffentlichung.\nZu dieser Seite gilt: Schriften und Bilder liegen auf dem eigenen Server. Es gibt keine Cookies und keine Aufrufe fremder Server. Das Kontaktformular schickt eine E-Mail und speichert nichts."],
+  "datenschutz.html": ["Datenschutz", "Hier gehört deine Datenschutzerklärung hin. Ersetze diesen Text vor der Veröffentlichung.\nZu dieser Seite gilt: Schriften und Bilder gehören zur Seite selbst. Es gibt keine Cookies und keine Aufrufe fremder Server. Das Kontaktformular schickt eine E-Mail und speichert nichts."],
   "danke.html": ["Danke", "Deine Nachricht ist angekommen. Wir melden uns bald."]
 };
 const nebenseite = (z, web, m, [titel, text]) => mitExportwegen(n => {
@@ -975,17 +972,75 @@ if (!$ok) zurueck(502, 'Die Nachricht konnte nicht gesendet werden. Bitte versuc
 header('Location: danke.html', true, 303);
 `;
 
+/* Dasselbe Formular ohne PHP, für Cloudflare Workers */
+const KONTAKTWORKER = `/* Kontaktformular: schickt eine Mail und speichert nichts.
+   Die Adressen EMPFAENGER und ABSENDER werden bei Cloudflare als Geheimnis hinterlegt, siehe LIESMICH.txt. */
+const zeile = (w, max) => [...(typeof w === "string" ? w : "").replace(/[\\p{C}\\s]+/gu, " ").trim()].slice(0, max).join("");
+const istMail = w => w.length <= 120 && /^[^\\s@<>",;:()]+@[^\\s@<>",;:()]+\\.[a-z]{2,63}$/i.test(w);
+const KOPF = {"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'"};
+const hinweis = (status, text) => new Response(\`<!DOCTYPE html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nachricht nicht gesendet</title><p>\${text}</p><p>Mit der Zurück-Taste kommst du wieder zum Formular.</p></html>\`, {status, headers: {...KOPF, "Content-Type": "text/html; charset=utf-8"}});
+const weiter = (anfrage, ziel) => new Response(null, {status: 303, headers: {...KOPF, Location: new URL(ziel, anfrage.url).href}});
+
+export default {
+  async fetch(anfrage, umgebung) {
+    try {
+      const adresse = new URL(anfrage.url);
+      if (adresse.pathname !== "/api/kontakt") return hinweis(404, "Diese Seite gibt es nicht.");
+      if (anfrage.method !== "POST") return weiter(anfrage, "/");
+      if (anfrage.headers.get("Origin") !== adresse.origin) return hinweis(403, "Diese Nachricht kommt nicht von dieser Webseite.");
+      if (!(await umgebung.BREMSE.limit({key: anfrage.headers.get("CF-Connecting-IP") || ""})).success) return hinweis(429, "Das waren viele Nachrichten kurz hintereinander. Bitte warte eine Minute.");
+      if (!(+anfrage.headers.get("Content-Length") <= 60000)) return hinweis(413, "Die Nachricht ist zu lang.");
+      const f = await anfrage.formData();
+      if (f.get("firma2")) return weiter(anfrage, "/danke");
+      const name = zeile(f.get("name"), 80), mail = zeile(f.get("mail"), 121);
+      const text = String(f.get("nachricht") || "").replace(/\\r\\n/g, "\\n").replace(/[^\\P{C}\\n]/gu, "").trim();
+      if (!name || !istMail(mail) || !text || text.length > 4000) return hinweis(422, "Bitte fülle alle Felder aus und prüfe deine E-Mail-Adresse.");
+      if (!umgebung.EMPFAENGER || !umgebung.ABSENDER) return hinweis(503, "Das Formular ist noch nicht eingerichtet.");
+      await umgebung.MAIL.send({to: umgebung.EMPFAENGER, from: {name: "Webseite", email: umgebung.ABSENDER}, replyTo: mail, subject: \`Nachricht von \${name}\`, text: \`Name: \${name}\\nE-Mail: \${mail}\\n\\n\${text}\\n\`});
+      return weiter(anfrage, "/danke");
+    } catch (fehler) {
+      console.error("Kontaktformular:", fehler?.name || "Fehler");
+      return hinweis(502, "Die Nachricht konnte nicht gesendet werden. Bitte versuche es später noch einmal.");
+    }
+  }
+};
+`;
+/* Sicherheitsangaben, die nur der Server mitschicken kann */
+const SICHERKOPF = {
+  "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'",
+  "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "X-Frame-Options": "SAMEORIGIN",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()", "Cross-Origin-Opener-Policy": "same-origin", "Strict-Transport-Security": "max-age=31536000"
+};
+const HEADERS = `/*\n${Object.entries(SICHERKOPF).map(([k, w]) => `  ${k}: ${w}`).join("\n")}\n`;
+const HTACCESS = `# Sicherheitsangaben für jede Seite. Meldet dein Webspace einen Fehler 500, lösche diese Datei.\n<IfModule mod_headers.c>\n${Object.entries(SICHERKOPF).map(([k, w]) => `  Header always set ${k} "${w}"`).join("\n")}\n</IfModule>\n`;
+const wranglerDatei = (m, formular) => JSON.stringify({
+  name: (m.name || "").toLowerCase().replace(/[äöüß]/g, b => ({ä: "ae", ö: "oe", ü: "ue", ß: "ss"})[b]).normalize("NFD").replace(/\p{M}/gu, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50).replace(/-$/, "") || "meine-webseite",
+  compatibility_date: "2026-12-01", preview_urls: false,
+  assets: {directory: "./webseite", ...(formular && {binding: "ASSETS", run_worker_first: ["/api/*"]})},
+  ...(formular && {main: "server/kontakt.js", send_email: [{name: "MAIL"}], ratelimits: [{name: "BREMSE", namespace_id: "9113", simple: {limit: 5, period: 60}}]})
+}, null, 2) + "\n";
+
 /* Welche Fotos kommen auf der Webseite vor? */
 const benutzteFotos = (z, web, m) => [...new Set(web.seiten.flatMap((_, nr) => [...mitExportwegen(n => baueSeite(z, n, {web, nr}), m).matchAll(/src="bilder\/([\w-]+)\.(?:webp|jpg)"/g)].map(t => t[1])))].filter(id => id !== "logo");
 
 function liesmich(z, web, m) {
   const formular = web.seiten.some(s => s.teile.some(t => t.t === "kontakt"));
+  const wolke = m.ablage === "cloudflare";
   return `${m.name || "Deine Webseite"}
 
 So geht die Seite online
-1. Alles in diesem Ordner auf deinen Webspace laden, am besten per SFTP.
-2. impressum.html und datenschutz.html mit deinen Angaben füllen. Beides ist für geschäftliche Seiten Pflicht.
-${formular ? "3. In kontakt.php oben zwei E-Mail-Adressen eintragen. Danach das Formular einmal selbst ausprobieren.\n" : ""}
+1. ${wolke ? "Im Ordner webseite " : ""}impressum.html und datenschutz.html mit deinen Angaben füllen. Beides ist für geschäftliche Seiten Pflicht.
+${wolke ? `2. Node.js installieren (nodejs.org) und in diesem Ordner ein Terminal öffnen.
+3. "npx wrangler@4 login" eingeben und dich bei Cloudflare anmelden.
+4. "npx wrangler@4 deploy" eingeben. Danach steht die Adresse deiner Seite da.
+5. Deine eigene Domain verbindest du bei Cloudflare unter Workers, Settings, Domains.
+${formular ? `6. Für das Kontaktformular bei Cloudflare unter Email deine Domain einrichten und deine Adresse bestätigen. Dann:
+   "npx wrangler@4 secret put EMPFAENGER"   hierhin gehen die Nachrichten, die bestätigte Adresse
+   "npx wrangler@4 secret put ABSENDER"     eine Adresse deiner eigenen Domain
+   Danach das Formular einmal selbst ausprobieren.
+` : ""}` : `2. Alles in diesem Ordner auf deinen Webspace laden, am besten per SFTP. Dazu gehört auch die Datei .htaccess, manche Programme blenden sie aus.
+3. Beim Anbieter das kostenlose SSL-Zertifikat einschalten, damit die Seite mit https:// läuft.
+${formular ? "4. In kontakt.php oben zwei E-Mail-Adressen eintragen. Danach das Formular einmal selbst ausprobieren.\n" : ""}`}
 Texte ändern
 Jede Seite ist eine HTML-Datei. Öffne sie in einem Texteditor und ersetze den Text zwischen den Marken.
 
@@ -1000,7 +1055,8 @@ Der Code gehört dir. Die Schriften stehen unter der SIL Open Font License, sieh
 Die Platzhalterfotos sind mit CC0 freigegeben, siehe bilder/NACHWEIS.txt.
 `;
 }
-/* Alle Dateien der Webseite. hole(pfad) liefert ein Uint8Array oder null. */
+/* Alle Dateien der Webseite. hole(pfad) liefert ein Uint8Array oder null. m.ablage: "webspace" (mit PHP) oder "cloudflare" (ohne)
+   EIGENE wird nur vor dem ersten Warten gelesen. Auf dem Server laufen mehrere Bestellungen zugleich. */
 async function packe({z, web, m, hole}) {
   const enc = new TextEncoder(), aus = [], fehlt = [], namen = [...dateien(web).values()];
   const text = (name, t) => aus.push({name, daten: enc.encode(t)});
@@ -1008,7 +1064,9 @@ async function packe({z, web, m, hole}) {
   for (const n in NEBENSEITEN) if (n !== "danke.html" || web.seiten.some(s => s.teile.some(t => t.t === "kontakt"))) text(n, nebenseite(z, web, m, NEBENSEITEN[n]));
   text("style.css", startCSS(z, web));
   if (brauchtJS(z)) text("script.js", baueJS(z));
-  if (web.seiten.some(s => s.teile.some(t => t.t === "kontakt"))) text("kontakt.php", KONTAKTPHP);
+  const wolke = m.ablage === "cloudflare", formular = web.seiten.some(s => s.teile.some(t => t.t === "kontakt"));
+  if (wolke) text("_headers", HEADERS); else text(".htaccess", HTACCESS);
+  if (formular && !wolke) text("kontakt.php", KONTAKTPHP);
   text("LIESMICH.txt", liesmich(z, web, m));
   const fotos = benutzteFotos(z, web, m), nachweis = [];
   await Promise.all(fotos.map(async id => {
@@ -1018,13 +1076,28 @@ async function packe({z, web, m, hole}) {
     if (d) aus.push({name: `bilder/${id}.webp`, daten: d}); else fehlt.push(id);
     const f = finde(FOTOS, id); nachweis.push(`${id}.webp: ${f.d}. Herkunft: ${f.von || "unbekannt"}. ${f.quelle}`);
   }));
-  if (m.logo) aus.push({name: "bilder/logo.png", daten: Uint8Array.from(atob(m.logo.url.split(",")[1]), c => c.charCodeAt(0))});
+  if (m.logo) aus.push({name: "bilder/logo.png", daten: m.logo.daten || Uint8Array.from(atob(m.logo.url.split(",")[1]), c => c.charCodeAt(0))});
   if (nachweis.length) text("bilder/NACHWEIS.txt", "Platzhalterfotos, freigegeben mit CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/deed.de)\nEine Nennung ist nicht nötig. Manche Bilder sind mit KI erzeugt oder vergrößert. Für abgebildete Marken, Bauwerke und Personen können eigene Rechte gelten.\n\n" + nachweis.sort().join("\n") + "\n");
   const schriften = [...benutzt(z).flatMap(s => [s.datei, ...(s.kursiv ? [s.datei + "-kursiv"] : [])].map(d => `fonts/${d}.woff2`)), "fonts/LIZENZEN.txt"];
   await Promise.all(schriften.map(async p => { const d = await hole(p); d ? aus.push({name: p, daten: d}) : fehlt.push(p); }));
+  if (wolke) { for (const d of aus) if (d.name !== "LIESMICH.txt") d.name = "webseite/" + d.name; text("wrangler.json", wranglerDatei(m, formular)); if (formular) text("server/kontakt.js", KONTAKTWORKER); }
   aus.sort((a, b) => a.name.includes("/") - b.name.includes("/") || a.name.localeCompare(b.name));
   return {dateien: aus, fehlt};
 }
 
-return async ({z, web, m, hole, fotos}) => { fotos.forEach((f, id) => EIGENE.set(id, f)); const {dateien, fehlt} = await packe({z, web, m, hole}); return {blob: baueZip(dateien), fehlt, seiten: web.seiten.length}; };
-ENDE_DES_MODULS;
+
+/* Liest den Kurzcode eines Entwurfs. Übrig bleibt nur, was der Baukasten kennt. */
+export function pruefeEntwurf(code) {
+  const z = ausRezept(code), w = ausWebCode(code);
+  return z && w ? {z, web: w.web, name: w.name, slogan: w.slogan, branche: w.branche} : null;
+}
+/* Mehrere Bestellungen können zugleich laufen. EIGENE ist deshalb nur gefüllt, solange packe() ohne Pause arbeitet. */
+export async function baueWebseite({z, web, name, slogan, branche, ziel, logo, fotos, hole}) {
+  let lauf;
+  try {
+    fotos.forEach((d, id) => EIGENE.set(id, {blob: new Blob([d])}));
+    lauf = packe({z, web, m: {name, slogan, branche, ablage: ziel, logo: logo && {url: "bilder/logo.png", ton: logo.ton, daten: logo.daten}}, hole});
+  } finally { EIGENE.clear(); }
+  const {dateien: liste, fehlt} = await lauf;
+  return {blob: baueZip(liste), fehlt, seiten: web.seiten.length};
+}

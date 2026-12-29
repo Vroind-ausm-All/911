@@ -152,7 +152,7 @@ ${reihe(c.n, i => `      <details${c.edit ? " open" : ""}><summary>${c.el("span"
     <div>${c.h2(c.b ? "Schreib uns" : "Consetetur")}
     ${c.el("p", "p", SATZ[1])}${c.v ? "" : `
     ${c.el("p", "p2", "Musterstraße 1\n12345 Musterstadt\nTelefon 01234 567890")}`}</div>
-    <form action="kontakt.php" method="post">
+    <form action="${c.m.ablage === "cloudflare" ? "api/kontakt" : "kontakt.php"}" method="post">
       <label>Name<input name="name" autocomplete="name" required maxlength="80"></label>
       <label>E-Mail<input type="email" name="mail" autocomplete="email" required maxlength="120"></label>
       <label>Nachricht<textarea name="nachricht" rows="5" required maxlength="4000"></textarea></label>

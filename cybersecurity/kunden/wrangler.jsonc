@@ -1,0 +1,21 @@
+{
+  // Einrichtung für Cloudflare Workers. Adressen und Schlüssel gehören NICHT hierher, siehe README.
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "web-baukasten",
+  "main": "server/server.js",
+  "compatibility_date": "2026-12-01",
+  "keep_names": false,
+  "preview_urls": false,
+  "assets": {"directory": "./seite", "binding": "ASSETS", "run_worker_first": ["/api/*", "/.well-known/security.txt"]},
+  "send_email": [{"name": "MAIL"}],
+  // Je Anschluss und Weg 6 Anfragen in der Minute, insgesamt 60
+  "ratelimits": [
+    {"name": "BREMSE", "namespace_id": "9111", "simple": {"limit": 6, "period": 60}},
+    {"name": "BREMSE_GESAMT", "namespace_id": "9112", "simple": {"limit": 60, "period": 60}}
+  ],
+  "vars": {
+    "PREIS": "",        // Endpreis für den Code, z. B. "149.00". Leer: kein Sofortkauf
+    "WAEHRUNG": "EUR",  // EUR oder CHF
+    "SICHERHEITSKONTAKT": ""  // z. B. "mailto:sicherheit@example.com", ergibt /.well-known/security.txt
+  }
+}

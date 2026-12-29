@@ -8,17 +8,20 @@ const ANBIETER = {
   widerruf: "",     // Link zu deiner Widerrufsbelehrung, nötig für den direkten Verkauf
   adresse: "",      // für das Angebot, Zeilen mit \n trennen: "Musterweg 1\n12345 Musterstadt"
 
-  /* So kommen Anfragen zu dir. versand braucht Webspace mit PHP und die Datei empfaenger.php.
+  /* So kommen Anfragen zu dir. server ist das Programm in kunden/server/, leer heißt: nur über das Mailprogramm.
      mail ist der Ersatzweg über das Mailprogramm und steht sichtbar im Quelltext der Seite. */
-  versand: "anfrage.php",
-  kauf: "kaufen.php",   // direkter Verkauf, Preis und Schlüssel stehen in empfaenger.php
+  server: "/api/",
   mail: "",         // z. B. "hallo@example.com"
+
+  /* Eigene Webseiten, die den Baukasten einbetten dürfen, mit Leerzeichen getrennt: "https://www.example.com".
+     Danach einmal node cybersecurity/bauen.mjs ausführen. */
+  einbetten: "",
 
   /* Ein Richtpreis erscheint, sobald bei grund eine Zahl steht.
      null heißt: Preis auf Anfrage. 0 heißt: im Grundpreis enthalten. */
   preise: {
     waehrung: "EUR",
-    code: null,    // fertiger Code zum Selbsteinbauen. Beim direkten Verkauf gilt der Preis aus empfaenger.php
+    code: null,    // fertiger Code zum Selbsteinbauen. Beim direkten Verkauf gilt PREIS aus wrangler.jsonc
     grund: null,   // Webseite mit Stil, Schriften und Raster
     seite: null,   // je Unterseite
     effekt: null,  // je Effekt

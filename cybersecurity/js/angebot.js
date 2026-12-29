@@ -24,9 +24,10 @@ function lies(text) {
   const block = n => { const t = (teile[n] || []).join("\n").trim(); return t === "noch offen" ? "" : t; };
   const paare = n => Object.fromEntries(punkte(n).map(z => { const i = z.indexOf(": "); return [z.slice(0, i), z.slice(i + 2)]; })), kontakt = paare("Kontakt"), auf = paare("Auftritt");
   const code = text.match(/(?:entwurf|rezept)-[\w.~-]+/)?.[0];
-  return {code, web: code && ausWebCode(code), art: teile.art || "angebot", projekt: teile.projekt === "Projekt ohne Namen" ? "" : teile.projekt || "", kunde: kontakt.Name || "", mail: kontakt["E-Mail"] || "",
+  return {code, web: code && ausWebCode(code), art: teile.art || "angebot", ablage: teile.art === "kauf" ? /Cloudflare/.test(teile.Wunsch) ? "cloudflare" : "webspace" : "", projekt: teile.projekt === "Projekt ohne Namen" ? "" : teile.projekt || "", kunde: kontakt.Name || "", mail: kontakt["E-Mail"] || "",
     slogan: auf.Slogan || "", branche: auf.Branche || "", vorgang: block("Vorgang").split("\n")[0], ziel: block("Ziel"), termin: block("Wunschtermin"), seiten: "Seiten" in teile ? punkte("Seiten").map(s => s.split(": ")[0]) : null, funktionen: "Funktionen" in teile ? punkte("Funktionen") : null};
 }
+$(".angebot-form").addEventListener("submit", e => e.preventDefault());
 $("#a-lesen").addEventListener("click", () => {
   const q = lies($("#a-quelle").value), r = q.code && ausRezept(q.code);
   if (!r) return W.melde("Darin steckt kein gültiger Entwurf");
@@ -65,11 +66,11 @@ function rechne() {
 const wert = p => p.einzel === null ? "noch offen" : p.einzel === 0 ? "enthalten" : geld(p.einzel * p.menge);
 function zeichne() {
   const r = rechne(), z = W.z(), abs = [ANBIETER.name, ...(ANBIETER.adresse || "").split("\n"), ANBIETER.webseite, ANBIETER.mail].filter(Boolean);
-  $("#a-kopf").innerHTML = `<div>${abs.map(esc).join("<br>") || "Deine Angaben aus kunden/config.js"}</div><h3>Angebot${a.projekt ? "<br>" + esc(a.projekt) : ""}</h3><dl><dt>Für</dt><dd>${esc(a.kunde) || "noch offen"}</dd><dt>Nummer</dt><dd>${esc(a.nummer) || "noch offen"}</dd><dt>Datum</dt><dd>${datum(a.datum)}</dd><dt>Gültig bis</dt><dd>${datum(a.bis)}</dd></dl>`;
+  $("#a-kopf").innerHTML = `<div>${abs.map(esc).join("<br>") || "Deine Angaben aus kunden/seite/config.js"}</div><h3>Angebot${a.projekt ? "<br>" + esc(a.projekt) : ""}</h3><dl><dt>Für</dt><dd>${esc(a.kunde) || "noch offen"}</dd><dt>Nummer</dt><dd>${esc(a.nummer) || "noch offen"}</dd><dt>Datum</dt><dd>${datum(a.datum)}</dd><dt>Gültig bis</dt><dd>${datum(a.bis)}</dd></dl>`;
   $("#a-rumpf").innerHTML = `<p>Hallo${a.kunde ? " " + esc(a.kunde) : ""},<br>${esc(a.text)}</p><table><thead><tr><th>Leistung</th><th>Menge</th><th>Preis</th></tr></thead><tbody>${a.posten.map(p => `<tr><td>${esc(p.name)}</td><td>${p.menge}</td><td>${wert(p)}</td></tr>`).join("")}</tbody><tfoot>${r.satz ? `<tr><td>Zwischensumme</td><td></td><td>${geld(r.netto)}</td></tr><tr><td>MwSt. ${esc(a.steuer)} %</td><td></td><td>${geld(r.steuer)}</td></tr>` : ""}<tr class="summe"><td>Gesamt</td><td></td><td>${geld(r.summe)}</td></tr></tfoot></table>${a.schluss ? `<p class="mehrzeilig">${esc(a.schluss)}</p>` : ""}`;
   vorschau.css.textContent = baueCSS(z); vorschau.inhalt.innerHTML = W.kurz();
   $("#a-vorschau").style.transform = `scale(${$("#a-bild").clientWidth / 1200})`;
-  const fehlt = [!a.posten.length && "Positionen", r.offen && `Preis oder Name bei ${r.offen} ${r.offen === 1 ? "Position" : "Positionen"}`, !a.kunde && "Name", !ANBIETER.name && "dein Name in kunden/config.js"].filter(Boolean);
+  const fehlt = [!a.posten.length && "Positionen", r.offen && `Preis oder Name bei ${r.offen} ${r.offen === 1 ? "Position" : "Positionen"}`, !a.kunde && "Name", !ANBIETER.name && "dein Name in kunden/seite/config.js"].filter(Boolean);
   $("#a-fehlt").textContent = fehlt.length ? "Es fehlt noch: " + fehlt.join(", ") + "." : "Das Angebot ist vollständig.";
   const zu = !a.posten.length || r.offen > 0; $("#a-druck").disabled = $("#a-kopie").disabled = zu;
   const mail = !zu && /^[^\s@?&]+@[^\s@?&]+$/.test(a.mail); $("#a-mailen").hidden = !mail;

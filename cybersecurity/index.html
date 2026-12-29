@@ -113,9 +113,10 @@
         <button type="button" class="knopf" id="paket">Starter-Paket als ZIP</button>
         <button type="button" class="knopf leer" id="link">Link zum Entwurf kopieren</button>
       </div>
+      <label class="schmal">Wo soll die Seite laufen?<select id="ablage"><option value="webspace">Normaler Webspace, z. B. Ionos, Strato, Hostpoint</option><option value="cloudflare">Cloudflare, ganz ohne PHP</option></select></label>
       <p id="paket-info" class="klein" role="status"></p>
       <p class="klein">Kundenanfrage bekommen? <a href="#angebot">Hier wird daraus ein Angebot</a>.</p>
-      <p class="klein">Diese Seite ist deine Werkstatt und zeigt den Code. Für Kunden gibt es die <a href="kunden/index.html">Kundenfassung</a>.</p>
+      <p class="klein">Diese Seite ist deine Werkstatt und zeigt den Code. Für Kunden gibt es die <a href="kunden/seite/index.html">Kundenfassung</a>.</p>
     </div>
     <div class="codefeld">
       <div class="reiter" role="tablist" aria-label="Exportformat" id="reiter"></div>
@@ -217,6 +218,7 @@
         <label data-nur="angebot">Was soll die Seite erreichen?<textarea id="b-ziel" rows="3" maxlength="600" placeholder="Neue Kundschaft aus der Umgebung findet Öffnungszeiten und bestellt vor."></textarea></label>
         <fieldset data-nur="angebot"><legend>Was soll die Seite können?</legend><div class="marken" id="b-funktionen"></div></fieldset>
         <label data-nur="angebot">Wunschtermin<input type="text" id="b-termin" maxlength="60" placeholder="Im Frühjahr"></label>
+        <!--#kunde<label data-nur="kauf">Wo soll die Seite laufen?<select id="ablage"><option value="webspace">Normaler Webspace, z. B. Ionos, Strato, Hostpoint</option><option value="cloudflare">Cloudflare, ganz ohne PHP</option></select></label>#ende-->
         <!--#kunde<div class="kontakt"><label>Dein Name<input type="text" id="b-wer" maxlength="80" autocomplete="name" aria-describedby="b-fehler"></label>
         <label>E-Mail<input type="email" id="b-mail2" maxlength="120" autocomplete="email" aria-describedby="b-fehler"></label>
         <label>Telefon, wenn du magst<input type="tel" id="b-tel" maxlength="40" autocomplete="tel"></label>
@@ -241,7 +243,7 @@
 <section id="angebot" class="innen kapitel angebot">
   <header><h2 class="tief" data-t="Angebot"><span>Angebot</span></h2><p>Füge die Mail einer Kundin oder eines Kunden ein. Der Entwurf öffnet sich im Studio, und die Positionen stehen mit deinen Preisen schon im Angebot.</p></header>
   <div class="angebot-netz">
-    <form class="angebot-form" autocomplete="off" onsubmit="return false">
+    <form class="angebot-form" autocomplete="off">
       <label>Anfrage<textarea id="a-quelle" rows="5" placeholder="Ganze Mail oder nur den Entwurfslink einfügen"></textarea></label>
       <div class="knoepfe"><button type="button" class="knopf" id="a-lesen">Anfrage übernehmen</button><button type="button" class="knopf leer" id="a-studio">Aus dem Studio übernehmen</button></div>
       <div><label class="knopf leer" for="a-bilder">Bilder aus der Mail laden</label><input type="file" id="a-bilder" class="unsichtbar" multiple accept="image/png,image/jpeg"><p class="klein">Speichere die Anhänge der Mail und wähle sie hier aus. Sie landen von selbst an der richtigen Stelle.</p></div>
@@ -282,7 +284,10 @@
   <div class="marken" id="fotothemen"></div><div id="fotowahl" class="fotowahl"></div></dialog>
 <div id="meldung" role="status"></div>
 
-<script src="kunden/config.js"></script>
+<!--#kunde<noscript><p class="altbrowser">Der Baukasten braucht JavaScript. Schalte es bitte in deinem Browser ein.</p></noscript>
+<p class="altbrowser" id="altbrowser" hidden>Dein Browser ist zu alt für den Baukasten. Aktualisiere ihn oder nimm eine neue Fassung von Chrome, Safari, Firefox, Edge oder Samsung Internet.</p>
+<script src="alt.js"></script>#ende-->
+<script src="kunden/seite/config.js"></script>
 <script src="js/daten.js"></script>
 <script src="js/sicherheit.js"></script>
 <script src="js/fotos.js"></script>
