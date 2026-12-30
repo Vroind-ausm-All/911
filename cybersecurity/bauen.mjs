@@ -24,6 +24,9 @@ const schriften = Object.fromEntries(readdirSync(ort("fonts/")).filter(n => !kun
 /* Fotos für die Einzeldatei: nur die kleinen, sonst wird sie zu schwer zum Verschicken. */
 if (existsSync(ort("fotos/klein/"))) for (const n of readdirSync(ort("fotos/klein/"))) schriften["fotos/klein/" + n] = "data:image/webp;base64," + readFileSync(ort("fotos/klein/" + n)).toString("base64");
 
+/* Zeichen und Schriften von Querstrich, nur für die Kundenfassung */
+if (kunde) for (const n of readdirSync(ort("marke/")).filter(n => /\.(webp|woff2)$/.test(n))) schriften["marke/" + n] = `data:${n.endsWith(".woff2") ? "font/woff2" : "image/webp"};base64,` + readFileSync(ort("marke/" + n)).toString("base64");
+
 const ohneWerkstatt = t => t.replace(/\/\*#werkstatt\*\/[\s\S]*?\/\*#ende\*\//g, "").replace(/<!--#werkstatt-->[\s\S]*?<!--#ende-->/g, "");
 const knapp = t => t.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^[ \t]+/gm, "").trim();
 function quelltext(p) {
@@ -46,8 +49,8 @@ const ALT = `/* Läuft auch in sehr alten Browsern und erkennt, ob der Baukasten
 const app = [];
 let css = "";
 html = html
-  .replace(/<link rel="preload"[^>]*>\n/, ganz => art ? "" : ganz)
-  .replace(/(?:<link rel="stylesheet" href="[^"]+">\n)+/, l => { css = [...l.matchAll(/href="([^"]+)"/g)].map(x => quelltext(x[1])).join("\n"); return art ? `<style>\n${css}\n</style>\n` : '<link rel="stylesheet" href="app.css?MARKE">\n'; })
+  .replace(/<link rel="preload"[^>]*>\n/g, ganz => art ? "" : ganz)
+  .replace(/(?:<link rel="stylesheet" href="[^"]+">\n)+/, l => { css = [...l.matchAll(/href="([^"]+)"/g)].map(x => quelltext(x[1])).join("\n").replace(/\.\.\/(marke\/[\w.-]+)/g, (_, p) => art ? schriften[p] : p); return art ? `<style>\n${css}\n</style>\n` : '<link rel="stylesheet" href="app.css?MARKE">\n'; })
   .replace(/<script src="([^"]+)"><\/script>/g, (ganz, p) => {
     if (p === "kunden/seite/config.js") return !art ? '<script src="config.js"></script>' : `<script>\n${text(p)}</script>\n<script>window.DATEIEN=${JSON.stringify(schriften)}</script>`;
     if (p === "alt.js") return art ? `<script>\n${ALT}</script>` : ganz;
@@ -78,18 +81,24 @@ ${quellen}
 /* Liest den Kurzcode eines Entwurfs. Übrig bleibt nur, was der Baukasten kennt. */
 export function pruefeEntwurf(code) {
   const z = ausRezept(code), w = ausWebCode(code);
-  return z && w ? {z, web: w.web, name: w.name, slogan: w.slogan, branche: w.branche} : null;
+  return z && w ? {z, web: w.web, name: w.name, slogan: w.slogan, branche: w.branche, a: w.a} : null;
 }
 /* Mehrere Bestellungen können zugleich laufen. EIGENE ist deshalb nur gefüllt, solange packe() ohne Pause arbeitet. */
-export async function baueWebseite({z, web, name, slogan, branche, ziel, logo, fotos, hole}) {
+export async function baueWebseite({z, web, name, slogan, branche, a, ziel, logo, fotos, hole}) {
   let lauf;
   try {
     fotos.forEach((d, id) => EIGENE.set(id, {blob: new Blob([d])}));
-    lauf = packe({z, web, m: {name, slogan, branche, ablage: ziel, logo: logo && {url: "bilder/logo.png", ton: logo.ton, daten: logo.daten}}, hole});
+    lauf = packe({z, web, m: {name, slogan, branche, a, ablage: ziel, logo: logo && {url: "bilder/logo.png", ton: logo.ton, daten: logo.daten}}, hole});
   } finally { EIGENE.clear(); }
   const {dateien: liste, fehlt} = await lauf;
   return {blob: baueZip(liste), fehlt, seiten: web.seiten.length};
 }
+/* Dieselbe Webseite für diesen Server: Dateiname → Text. fotos sind nur die Kennungen der eigenen Fotos. */
+export function baueOnline({z, web, name, slogan, branche, a, logo, fotos, url, wirt}) {
+  try { fotos.forEach(id => EIGENE.set(id, {})); return packeOnline(z, web, {name, slogan, branche, a, url, wirt, ablage: "cloudflare", logo: logo && {url: "bilder/logo.png", ton: logo.ton}}); }
+  finally { EIGENE.clear(); }
+}
+export {FEHLT, SICHERKOPF, alsAdresse, fehlendeAngaben};
 `);
   const einbetten = vm.runInNewContext(text("kunden/seite/config.js") + ";ANBIETER.einbetten || ''").split(/\s+/).filter(Boolean);
   if (einbetten.some(e => !/^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(e))) { console.error("Abgebrochen: einbetten in config.js braucht Adressen wie https://www.example.com"); process.exit(1); }
@@ -99,10 +108,10 @@ export async function baueWebseite({z, web, name, slogan, branche, ziel, logo, f
     "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()", "Cross-Origin-Opener-Policy": "same-origin", "Cross-Origin-Resource-Policy": "same-origin",
     ...(!einbetten.length && {"X-Frame-Options": "SAMEORIGIN"})
   };
-  writeFileSync(ort("kunden/seite/_headers"), `/*\n${Object.entries(kopf).map(([k, w]) => `  ${k}: ${w}`).join("\n")}\n/fonts/*\n  Cache-Control: public, max-age=604800\n/fotos/*\n  Cache-Control: public, max-age=604800\n`);
+  writeFileSync(ort("kunden/seite/_headers"), `/*\n${Object.entries(kopf).map(([k, w]) => `  ${k}: ${w}`).join("\n")}\n/fonts/*\n  Cache-Control: public, max-age=604800\n/marke/*\n  Cache-Control: public, max-age=604800\n/fotos/*\n  Cache-Control: public, max-age=604800\n`);
   writeFileSync(ort("kunden/seite/app.js"), js + "\n"); writeFileSync(ort("kunden/seite/app.css"), css + "\n"); writeFileSync(ort("kunden/seite/alt.js"), ALT);
   /* Schriften und Fotos liegen einzeln daneben, so lädt die Seite schneller und der Browser merkt sie sich. */
-  for (const o of ["fonts", "fotos/klein", "fotos/gross"]) { mkdirSync(ort(`kunden/seite/${o}/`), {recursive: true}); for (const n of readdirSync(ort(o + "/"))) copyFileSync(ort(`${o}/${n}`), ort(`kunden/seite/${o}/${n}`)); }
+  for (const o of ["fonts", "marke", "fotos/klein", "fotos/gross"]) { mkdirSync(ort(`kunden/seite/${o}/`), {recursive: true}); for (const n of readdirSync(ort(o + "/"))) copyFileSync(ort(`${o}/${n}`), ort(`kunden/seite/${o}/${n}`)); }
 }
 const datei = ziel || ort("kunden/seite/index.html");
 writeFileSync(datei, html);

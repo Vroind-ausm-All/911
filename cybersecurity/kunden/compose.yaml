@@ -15,9 +15,10 @@ services:
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
-    command: caddy reverse-proxy --from ${DOMAIN} --to baukasten:8080
+    environment:
+      DOMAIN: ${DOMAIN}
     ports: ["80:80", "443:443"]
-    volumes: [zertifikate:/data]
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "zertifikate:/data"]
 volumes:
   daten:
   zertifikate:

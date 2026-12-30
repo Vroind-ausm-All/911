@@ -5,7 +5,7 @@ const ANBIETER = {
   impressum: "",    // Link zu deinem Impressum
   datenschutz: "",  // Link zu deiner Datenschutzerklärung
   agb: "",          // Link zu deinen Geschäftsbedingungen, nötig für den direkten Verkauf
-  widerruf: "",     // Link zu deiner Widerrufsbelehrung, nötig für den direkten Verkauf
+  widerruf: "",     // Leer: Verkauf nur an Betriebe und Vereine, das bestätigt man beim Kauf. Mit Link: auch an Privatleute, dann aber nur Dateien
   farbe: "",        // Hausfarbe für Knöpfe und Markierungen im Baukasten, z. B. "#006d77"
   adresse: "",      // für das Angebot, Zeilen mit \n trennen: "Musterweg 1\n12345 Musterstadt"
 
@@ -23,6 +23,7 @@ const ANBIETER = {
   preise: {
     waehrung: "EUR",
     code: null,    // fertiger Code zum Selbsteinbauen. Beim direkten Verkauf gilt PREIS aus wrangler.jsonc
+    online: null,  // Webseite auf deinem Server. Beim direkten Verkauf gilt SEITEN_PREIS
     grund: null,   // Webseite mit Stil, Schriften und Raster
     seite: null,   // je Unterseite
     effekt: null,  // je Effekt

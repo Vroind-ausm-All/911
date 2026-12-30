@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
 import {existsSync} from "node:fs";
-import {readFile, readdir, utimes} from "node:fs/promises";
+import {readFile, readdir} from "node:fs/promises";
 import {join} from "node:path";
 import {JPG, PNG, aufbau, entpacke, postfachNachbau, unterschrift} from "./hilfe.mjs";
 
@@ -54,7 +54,8 @@ test("Kauf: Betrugsversuche und Grenzfälle", async t => {
   assert.equal((await ruf("abholen", {sitzung: "cs_test_fremdefremde"})).status, 404, "Zahlung aus einem anderen Geschäft");
   const alt = await bestelle(); stripe.zahle(alt.sitzung); stripe.sitzungen[alt.sitzung].created = 1e9; assert.equal((await ruf("abholen", {sitzung: alt.sitzung})).status, 410);
   const weg = await bestelle(); stripe.zahle(weg.sitzung);
-  for (const n of await readdir(DATEN)) await utimes(join(DATEN, n), 1, 1); await dienst.speicher.raeume(); assert.equal((await readdir(DATEN)).length, 0, "nach 31 Tagen gelöscht");
+  await dienst.speicher.raeume(Date.now() + 30 * 864e5); assert.ok((await readdir(DATEN)).length, "nach 30 Tagen noch da");
+  await dienst.speicher.raeume(Date.now() + 32 * 864e5); assert.equal((await readdir(DATEN)).length, 0, "nach 31 Tagen gelöscht");
   const r = await ruf("abholen", {sitzung: weg.sitzung}); assert.equal(r.status, 503); assert.equal(r.nummer, weg.nummer);
 });
 

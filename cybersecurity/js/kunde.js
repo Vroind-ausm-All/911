@@ -1,5 +1,5 @@
 /* ============================================================
-   KUNDENFASSUNG: in acht Schritten zur Webseite, danach anfragen, kaufen, abholen.
+   KUNDENFASSUNG: in zehn Schritten zur Webseite, danach online stellen, anfragen oder mitnehmen.
    bauen.mjs setzt diese Datei in studio.js ein. Sie nutzt alles, was dort steht.
    ============================================================ */
 const SCHRITTE = $$("[data-schritt]").map(e => ({id: e.dataset.schritt, kurz: e.dataset.kurz, e}));
@@ -9,7 +9,9 @@ let schritt = 0, weit = Math.min(SCHRITTE.length - 1, Math.max(0, parseInt(zulet
 let selbst = !!zuletzt.selbst;
 $("#ablauf").addEventListener("click", e => { if (!selbst && e.target.closest("#s-branche,#s-wirkung") && e.target.closest("[data-wert]") && (brief.branche || brief.wirkung)) ladeStil(rangliste()[0]); });
 const hier = id => SCHRITTE[schritt].id === id;
-$("#schritte").innerHTML = SCHRITTE.map((s, n) => `<li><button type="button" data-geh="${s.id}"><i>${n + 1}</i>${s.kurz}</button></li>`).join("");
+$("#schritte").innerHTML = SCHRITTE.map((s, n) => `<li><button type="button" data-geh="${s.id}"><canvas data-stein="${"beshawikoz"[n]}" data-paar="${n % 6}" aria-hidden="true"></canvas><span>${s.kurz}</span></button></li>`).join("");
+const steine = $$("#schritte canvas").map(Druck.stein), wand = Druck.wand($("#wand"));
+const nameSetzen = () => wand.setze(brief.name.trim());
 
 const merkeSchritt = () => merke("handbuch-schritt", {id: SCHRITTE[schritt].id, weit, selbst});
 function geh(id, {neu = true, fokus = true} = {}) {
@@ -17,10 +19,12 @@ function geh(id, {neu = true, fokus = true} = {}) {
   schritt = n; weit = Math.max(weit, n); merkeSchritt();
   SCHRITTE.forEach((s, i) => { s.e.hidden = i !== n; });
   $("#ablauf").dataset.jetzt = id; $("#hinweis").textContent = "";
-  schalteGross(false); edit = id === "inhalt"; wahl = -1; if (!edit) seiteNr = 0;
+  schalteGross(false); edit = id === "inhalt"; wahl = -1; neben = id === "kontakt" ? "impressum" : ""; if (!edit) seiteNr = 0;
+  if (id === "briefing") fuelleVor();
   if (neu && !EINGEBETTET) history.pushState(null, "", "#" + id);
   $$("#schritte button").forEach((b, i) => { b.classList.toggle("war", i <= weit && i !== n); i === n ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current"); });
-  const jetzt = $("#schritte [aria-current]"), leiste = $("#schritte"); leiste.scrollLeft = jetzt.offsetLeft - leiste.offsetLeft - 60;
+  steine.forEach((s, i) => i <= weit ? s.stempeln(i === n) : s.loesen());
+  const jetzt = $("#schritte [aria-current]"), leiste = $("#schritte"); leiste.scrollLeft = jetzt.offsetLeft - 60;
   $("#f-zurueck").disabled = n === 0; $("#f-weiter").hidden = n === SCHRITTE.length - 1;
   $("#f-weiter").innerHTML = "Weiter" + (SCHRITTE[n + 1] ? `<span>: ${SCHRITTE[n + 1].kurz}</span>` : "");
   $("#f-stand").textContent = `Schritt ${n + 1} von ${SCHRITTE.length}`; document.documentElement.style.setProperty("--fortschritt", (n + 1) / SCHRITTE.length);
@@ -33,6 +37,17 @@ function aufSchritt(h) {
   const id = SCHRITTE.some(s => s.id === h) ? h : gestartet ? SCHRITTE[0].id : zuletzt.id || SCHRITTE[0].id, erstes = !gestartet; gestartet = true;
   if (!erstes && hier(id)) return;
   geh(SCHRITTE.some(s => s.id === id) ? id : SCHRITTE[0].id, {neu: false, fokus: !erstes});
+}
+/* Einstieg von einer anderen Seite: #los-… bringt Name, Branche und Wirkung mit. Hinter dem # bleibt alles im Browser. */
+function losgeht(h) {
+  const m = h.match(/^los-([\w-]{1,600})$/); if (!m) return false;
+  history.replaceState(null, "", location.pathname + location.search);
+  try {
+    const [name, branche, wirkung] = JSON.parse(entpacke64(m[1])); gestartet = true;
+    aendereBrief({...(typeof name === "string" && name.trim() && {name: name.slice(0, 80)}), ...(finde(BRANCHEN, branche) && {branche}), ...(finde(WIRKUNGEN, wirkung) && {wirkung})}); fuelle();
+    if (!selbst && (brief.branche || brief.wirkung)) ladeStil(rangliste()[0]);
+    geh("eindruck", {fokus: false}); return true;
+  } catch { return false; }
 }
 function zumStudio(text) { gestartet = selbst = true; geh("inhalt"); melde(text); }
 document.addEventListener("click", e => { const b = e.target.closest("[data-geh]"); if (b) geh(b.dataset.geh); });
@@ -113,7 +128,8 @@ nachher.push(() => {
   for (const k of ["q", "b", "d", "r"]) $("#z-" + k).value = z[k];
   if (document.activeElement !== $("#k-eigen")) $("#k-eigen").value = "#" + z.a;
   const p = preis(); $("#f-preis").textContent = p ? p.kurz : "";
-  if (hier("briefing")) zeichneSumme();
+  nameSetzen(); zeichneFundorte();
+  if (hier("briefing")) { zeichneSumme(); zeichneStartklar(); }
 });
 $("#k-eigen").addEventListener("input", e => setze(repariere({...z, a: e.target.value.slice(1)}), {sofort: false}));
 $("#z-w").addEventListener("input", e => { const hf = finde(SCHRIFTEN, z.hf); setze({w: Math.round((hf.min + (hf.max - hf.min) * e.target.value / 100) / 50) * 50}, {sofort: false}); });
@@ -175,19 +191,85 @@ for (const k of effektkacheln.values()) {
   });
 }
 
+/* Jede Auswahl druckt den Stein des Schritts neu. */
+$("#ablauf").addEventListener("click", e => { if (e.target.closest(".kachel,.marken button")) steine[schritt].stempeln(true); });
+
+/* ============================================================ ADRESSE
+   Unter welcher Adresse steht die Webseite, und wie sieht sie in der Suche und als geteilter Link aus? */
+let verkauf2 = null, geprueft = {}; /* verkauf2: {preis, monate, domain, eigene}, sobald der Server Webseiten online stellen kann */
+const wunschname = () => alsAdresse(brief.angaben.wunsch || INHALT.name || "ihr-betrieb");
+const adresseJetzt = () => (brief.angaben.domain || "").replace(/^https?:\/\//, "").replace(/\/.*$/, "") || (verkauf2 ? `${wunschname()}.${verkauf2.domain}` : `www.${wunschname()}.de`);
+const symbolURL = () => "data:image/svg+xml," + encodeURIComponent(symbolSVG(z, INHALT));
+function zeichneFundorte() {
+  const host = adresseJetzt(), titel = suchtitel(INHALT), text = suchtext(INHALT), zeichen = symbolURL();
+  $("#adresszeile").textContent = host + (neben ? "/" + neben : seiteNr ? "/" + [...dateien(WEB).values()][seiteNr].replace(".html", "") : ""); if ($("#adresszeichen").src !== zeichen) $("#adresszeichen").src = zeichen;
+  $("#a-titel").placeholder = suchtitel({...INHALT, a: {...INHALT.a, titel: ""}}); $("#a-beschreibung").placeholder = suchtext({...INHALT, a: {...INHALT.a, beschreibung: ""}});
+  if (!hier("adresse")) return;
+  const t = $(".treffer"), n = $(".nachricht");
+  $("img", t).src = zeichen; $("span", t).textContent = $("div>span", n).textContent = host; $("b", t).textContent = $("b", n).textContent = titel; $("p+b+p", t).textContent = $("p", n).textContent = text;
+  const foto = erstesFoto(); let b = $("img", n); if (foto) { if (!b) { b = new Image(); b.alt = ""; $("div", n).prepend(b); } if (b.dataset.id !== foto) { b.src = FOTOWEG(foto); b.dataset.id = foto; } } else b?.remove();
+}
+const wunsch = $("#a-wunsch"); let wunschuhr;
+function zeichneWunsch() {
+  $("#wunschfeld").hidden = !verkauf2; if (!verkauf2) return;
+  $("#wunsch-ende").textContent = "." + verkauf2.domain; $("#domain-frage").textContent = "Haben Sie schon eine eigene Adresse?"; $("#a-domain").placeholder = "www.beispiel.de, sonst einfach frei lassen";
+  if (document.activeElement !== wunsch) wunsch.value = wunschname();
+}
+function pruefeWunsch(warte = 700) {
+  clearTimeout(wunschuhr); if (!verkauf2 || meine) return;
+  const n = wunschname(), s = $("#wunsch-stand"), zeige = () => { const g = geprueft[n]; s.className = g ? "gut" : "nein"; s.textContent = g ? "Diese Adresse ist frei." : n.length < 3 ? "Bitte mindestens drei Buchstaben." : "Diese Adresse ist schon vergeben. Hängen Sie zum Beispiel Ihren Ort an."; if (hier("briefing")) zeichneStartklar(); };
+  if (n in geprueft) return zeige();
+  s.className = ""; s.textContent = "";
+  wunschuhr = setTimeout(async () => {
+    try { const a = await sende("frei", {name: n}), r = await a.json(); if (a.status === 429) return pruefeWunsch(15000); if (!r.ok) return; geprueft[n] = r.frei; if (n === wunschname()) zeige(); } catch {}
+  }, warte);
+}
+wunsch.addEventListener("input", () => { wunsch.removeAttribute("aria-invalid"); aendereBrief({angaben: {...brief.angaben, wunsch: alsAdresse(wunsch.value)}}); pruefeWunsch(); });
+wunsch.addEventListener("blur", () => { wunsch.value = wunschname(); });
+nachher.push(() => { if (hier("adresse") || hier("briefing")) { zeichneWunsch(); pruefeWunsch(); } });
+
 /* ============================================================ LETZTER SCHRITT */
+/* Was schon bekannt ist, muss niemand zweimal eintippen. */
+function fuelleVor() {
+  const a = brief.angaben, neu = {}; for (const [k, w] of [["wer", a.inhaber], ["mail", a.mail], ["tel", a.tel]]) if (!brief[k] && w) neu[k] = w;
+  if (Object.keys(neu).length) { aendereBrief(neu); fuelle(); }
+}
+const LATEIN = /\b(lorem|ipsum|dolor|amet|consectetur|adipiscing|eiusmod|tempor|incididunt|labore|magna|aliqua|enim|veniam|nostrud|ullamco|laboris|aliquip|commodo|aute|irure|velit|cillum|fugiat|pariatur)\b/i;
+/* Zählt, wo noch Beispiele stehen. Das Ergebnis gilt, bis sich etwas ändert. */
+let gezaehlt = {};
+function beispiele() {
+  const marke = JSON.stringify([INHALT.name, INHALT.slogan, INHALT.branche, INHALT.a, z.fo]); if (gezaehlt.web === WEB && gezaehlt.marke === marke) return gezaehlt;
+  let texte = 0, fotos = 0; const seiten = new Set();
+  WEB.seiten.forEach((s, nr) => { const d = document.createElement("template"); d.innerHTML = baueSeite(z, INHALT, {nr, edit: true}); const t = $$("[data-t]", d.content).filter(e => LATEIN.test(e.textContent)).length, f = $$("[data-b] img", d.content).filter(b => !/^(blob:|data:image\/jpeg)/.test(b.getAttribute("src"))).length; texte += t; fotos += f; if (t || f) seiten.add(nr); });
+  return gezaehlt = {web: WEB, marke, texte, fotos, seite: Math.min(...seiten, WEB.seiten.length - 1)};
+}
+const zahlwort = (n, eins, viele) => `${n} ${n === 1 ? eins : viele}`;
+function zeichneStartklar() {
+  const b = beispiele(), fehlt = fehlendeAngaben(INHALT), n = wunschname(), a = brief.angaben;
+  const liste = [
+    [!!INHALT.name, "Name", INHALT.name || "Noch kein Name", "betrieb"],
+    [!b.texte, "Texte", b.texte ? `Noch ${zahlwort(b.texte, "Beispieltext", "Beispieltexte")}` : "Alle Texte sind Ihre eigenen", "inhalt"],
+    [!b.fotos, "Fotos", b.fotos ? `Noch ${zahlwort(b.fotos, "Beispielfoto", "Beispielfotos")}` : "Alle Bilder passen", "inhalt"],
+    [!fehlt.length, "Impressum und Datenschutz", fehlt.length ? "Es fehlt: " + fehlt.map(k => FEHLT[k]).join(", ") : "Fertig ausgefüllt", "kontakt"],
+    [verkauf2 ? geprueft[n] === true || !!meine : !!a.domain, "Adresse", verkauf2 && geprueft[n] === false && !meine ? `${n} ist schon vergeben` : verkauf2 || a.domain ? adresseJetzt() : "Noch offen", "adresse"]
+  ];
+  const h = liste.map(([gut, was, wie, id], i) => `<li class="${gut ? "gut" : ""}"><canvas data-stein="${"ntfia"[i]}" data-paar="${i}" aria-hidden="true"></canvas><span><b>${was}</b>${esc(wie)}</span><button type="button" data-geh="${id}" aria-label="${was} ${gut ? "ändern" : "ergänzen"}">${gut ? "Ändern" : "Ergänzen"}</button></li>`).join(""), l = $("#startklar");
+  if (l.dataset.stand === h) return;
+  l.dataset.stand = h; l.innerHTML = h; $$("canvas", l).forEach((c, i) => { const s = Druck.stein(c); if (liste[i][0]) setTimeout(() => s.stempeln(), 160 * i); });
+}
+$("#erledigt").innerHTML = ["Passt sich an Handy, Tablet und Computer an", "Gut lesbar, auch mit schwachen Augen oder nur mit der Tastatur", "Lädt schnell, weil nur das Nötige geladen wird", "Seiten für Impressum und Datenschutz", "Kein Cookie-Banner nötig, weil es keine Cookies gibt", "Suchmaschinen finden jede Seite", "Schönes Bild und Titel, wenn jemand den Link teilt", "Kontaktformular mit Schutz vor Werbemüll", "Verschlüsselte Verbindung und Schutz vor Angriffen"].map(t => `<li>${t}</li>`).join("");
 const farbwort = () => { const l = KACHELN.farbe.liste(); return l.slice(1).concat(l[0]).find(p => gleich(p, z))?.wort || "eigene Mischung"; };
 const wahlworte = () => [["Eindruck", nenn("stil", finde(STILE, z.st)), "eindruck"], ["Farben", farbwort(), "farbe"], ["Fotos", nenn("foto", finde(FOTOSTILE, z.fo)), "farbe"], ["Schrift", nenn("schrift", finde(SCHRIFTEN, z.hf)), "schrift"], ["Erster Blick", nenn("kopf", finde(KOPFBEREICHE, z.he)), "anordnung"], ["Anordnung", nenn("raster", finde(RASTER, z.gr)), "anordnung"], ["Bewegung", z.fx.map(f => nenn("effekt", finde(EFFEKTE, f))).join("; ") || "ruhig, still", "bewegung"]];
 function zeichneSumme() { const h = [...wahlworte(), ["Seiten", WEB.seiten.map(s => s.n).join(", "), "inhalt"]].map(([n, w, id]) => `<dt>${n}</dt><dd>${esc(w)}</dd><dd><button type="button" data-geh="${id}" aria-label="${n} ändern">Ändern</button></dd>`).join(""); if ($("#k-summe").innerHTML !== h) $("#k-summe").innerHTML = h; }
 
 /* Der Text, der beim Anbieter ankommt. js/angebot.js liest ihn wieder ein, die Überschriften müssen deshalb gleich bleiben. */
 function briefText(mit = DIREKT) {
-  bilderDabei = mit; const kauf = brief.weg === "kauf";
+  bilderDabei = mit; const kauf = brief.weg === "kauf", online = wegJetzt() === "online";
   return `${kauf ? "Bestellung" : "Anfrage"}: ${brief.name || "Projekt ohne Namen"}
 
 Kontakt
 • Name: ${brief.wer || "noch offen"}
-• E-Mail: ${brief.mail || "noch offen"}${brief.tel ? `\n• Telefon: ${brief.tel}` : ""}${kauf ? `\n\nWunsch\n• Die Webseite als Dateien kaufen\n• Läuft auf: ${ABLAGEN[brief.ablage]}` : `
+• E-Mail: ${brief.mail || "noch offen"}${brief.tel ? `\n• Telefon: ${brief.tel}` : ""}${kauf ? `\n\nWunsch\n• Die Webseite als Dateien kaufen\n• Läuft auf: ${ABLAGEN[brief.ablage]}` : online ? `\n\nWunsch\n• Die Webseite online stellen\n• Adresse: ${adresseJetzt()}` : `
 
 Ziel
 ${brief.ziel || "noch offen"}
@@ -197,33 +279,47 @@ ${brief.termin || "noch offen"}`}${auftritt().length ? "\n\nAuftritt\n" + punkte
 
 Seiten
 ${seitentext()}
-${kauf ? "" : `
+${wegJetzt() !== "angebot" ? "" : `
 Funktionen
 ${punkte(brief.funktionen.map(f => finde(FUNKTIONEN, f).name))}
 `}
 Gestaltung
 ${punkte(wahlworte().map(([n, w]) => `${n}: ${w}`))}
-${preis() ? `• ${kauf ? "Preis" : "Richtpreis"}: ${preis().text}\n` : ""}
+${preis() ? `• ${wegJetzt() !== "angebot" ? "Preis" : "Richtpreis"}: ${preis().text}\n` : ""}
 Entwurf
 ${linkZum()}`;
 }
 /* Kaufen oder anfragen: nur zeigen, was zum gewählten Weg gehört */
+const direktVerkauf = () => ({online: verkauf2, kauf: verkauf})[wegJetzt()] || null;
+const geldwort = (n, w) => n.toLocaleString("de-DE", {style: "currency", currency: w || "EUR", minimumFractionDigits: n % 1 ? 2 : 0});
 function zeigeWeg() {
-  const kauf = brief.weg === "kauf", direkt = kauf && !!verkauf, p = ANBIETER.preise;
-  $$("[data-nur]").forEach(e => e.hidden = e.dataset.nur !== (kauf ? "kauf" : "angebot"));
-  $$('[name="weg"]').forEach(r => r.checked = r.value === (kauf ? "kauf" : "angebot"));
-  $("#kaufpreis").textContent = Number.isFinite(p?.code) ? p.code.toLocaleString("de-DE", {style: "currency", currency: p.waehrung || "EUR"}) + (p.hinweis ? " " + p.hinweis : "") : "";
-  $("#agb-zeile").hidden = !direkt;
-  $("#b-senden").textContent = direkt ? "Zahlungspflichtig bestellen" : kauf ? "Kauf anfragen" : "Angebot anfordern";
-  $("#b-was").textContent = direkt ? (verkauf.testbetrieb ? "Testbetrieb: Es wird nichts abgebucht. " : "") + "Sie bezahlen auf der gesicherten Seite von Stripe. Danach startet hier der Download." : kauf ? "Noch unverbindlich. Sie bekommen eine Rechnung und nach der Zahlung Ihre Webseite als ZIP-Datei." : "Unverbindlich und kostenlos.";
+  const w = wegJetzt(), direkt = direktVerkauf(), p = ANBIETER.preise || {}, geld = n => Number.isFinite(n) ? geldwort(n, p.waehrung) + (p.hinweis ? " " + p.hinweis : "") : "";
+  $$("[data-nur]").forEach(e => e.hidden = !e.dataset.nur.split(" ").includes(w));
+  $$('[name="weg"]').forEach(r => r.checked = r.value === w);
+  $("#kaufpreis").textContent = geld(p.code); $("#onlinepreis").textContent = geld(p.online) + (verkauf2 ? ` für ${verkauf2.monate} Monate` : "");
+  $("#online-text").textContent = "Ihre Webseite geht so online, wie Sie sie hier sehen. Texte und Bilder ändern Sie später genauso einfach." + (verkauf2 ? " Es verlängert sich nichts von selbst." : "");
+  $("#agb-zeile").hidden = !direkt; $("#agb-text").replaceChildren(...agbText(w));
+  $("#b-senden").textContent = direkt ? "Zahlungspflichtig bestellen" : {online: "Online stellen lassen", kauf: "Kauf anfragen", angebot: "Angebot anfordern"}[w];
+  $("#b-was").textContent = direkt ? (direkt.testbetrieb ? "Testbetrieb: Es wird nichts abgebucht. " : "") + "Sie bezahlen auf der gesicherten Seite von Stripe. " + (w === "online" ? "Sobald die Zahlung bestätigt ist, steht Ihre Webseite im Internet." : "Danach startet hier der Download.") : {online: "Noch unverbindlich. Sie bekommen eine Antwort mit Preis und Termin.", kauf: "Noch unverbindlich. Sie bekommen eine Rechnung und nach der Zahlung Ihre Webseite als ZIP-Datei.", angebot: "Unverbindlich und kostenlos."}[w];
 }
+const verweis = (text, ziel) => { const l = document.createElement("a"); l.href = ziel; l.target = "_blank"; l.rel = "noopener"; l.textContent = text; return l; };
+/* Ohne Widerrufsbelehrung in config.js richtet sich der Verkauf nur an Betriebe und Vereine. */
+const agbText = w => ANBIETER.widerruf ? ["Ich akzeptiere die ", verweis("Geschäftsbedingungen", ANBIETER.agb || "#"), " und möchte die Dateien sofort nach der Zahlung bekommen. Mir ist klar, dass mein ", verweis("Widerrufsrecht", ANBIETER.widerruf), " damit erlischt."]
+  : ["Ich bestelle für meinen Betrieb oder Verein, nicht privat, und akzeptiere die ", verweis("Geschäftsbedingungen", ANBIETER.agb || "#"), "." + (w === "online" ? " Texte und Bilder darf ich verwenden." : "")];
 
 /* ---------- Anfragen, kaufen, abholen ---------- */
+const ausText64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+async function sende(weg, felder, bilder) {
+  const {logo: l, fotos = []} = bilder || {}, f = new FormData(); f.append("felder", JSON.stringify(felder));
+  if (l) f.append("bild", new Blob([ausText64(l.url.split(",")[1])], {type: "image/png"}), "logo.png");
+  for (const id of fotos) if (EIGENE.has(id)) f.append("bild", EIGENE.get(id).blob, id + ".jpg");
+  /* Die eigene Kopfzeile kann keine fremde Seite mitschicken, ohne dass der Browser vorher beim Server nachfragt. */
+  return fetch(ANBIETER.server + weg, {method: "POST", headers: {"X-Baukasten": "1"}, body: f, signal: AbortSignal.timeout?.(90000)});
+}
+let meine = null; /* die eigene Webseite, sobald sie über den geheimen Link offen ist */
 {
 const BESTELLUNG = "handbuch-bestellung", knopf = $("#b-senden");
-const fehler = (text, feld) => { const f = $("#b-fehler"); f.textContent = text; f.hidden = !text; const el = feld === "agb" ? $("#b-agb") : feld && $(EINGABEN[feld]); if (el) { el.setAttribute("aria-invalid", "true"); el.focus(); } };
-const verweis = (text, ziel) => { const l = document.createElement("a"); l.href = ziel; l.target = "_blank"; l.rel = "noopener"; l.textContent = text; return l; };
-$("#agb-text").append("Ich akzeptiere die ", verweis("Geschäftsbedingungen", ANBIETER.agb || "#"), " und möchte die Dateien sofort nach der Zahlung bekommen. Mir ist klar, dass mein ", verweis("Widerrufsrecht", ANBIETER.widerruf || "#"), " damit erlischt.");
+const fehler = (text, feld) => { const f = $("#b-fehler"); f.textContent = text; f.hidden = !text; if (feld === "angaben" || feld === "wunsch") { geh(feld === "wunsch" ? "adresse" : "kontakt"); const e = feld === "wunsch" ? $("#a-wunsch") : $("#a-" + (fehlendeAngaben(INHALT)[0] || "inhaber")); e.setAttribute("aria-invalid", "true"); e.focus(); return melde(text); } const el = feld === "agb" ? $("#b-agb") : feld && $(EINGABEN[feld]); if (el) { el.setAttribute("aria-invalid", "true"); el.focus(); } };
 $("#b-agb").addEventListener("change", e => { e.target.removeAttribute("aria-invalid"); fehler(""); });
 if (ANBIETER.datenschutz) $("#b-hinweis").append(" Wie Ihre Angaben verarbeitet werden, steht in der ", verweis("Datenschutzerklärung", ANBIETER.datenschutz), ".");
 $$('[name="weg"]').forEach(r => r.addEventListener("change", () => { fehler(""); $("#b-ersatz").hidden = true; aendereBrief({weg: r.value}); }));
@@ -244,24 +340,16 @@ function ersatz(grund) {
 }
 function danke(nummer, kauf, ohneBilder) {
   const d = $("#b-danke"); $("#bform").hidden = true; d.hidden = false;
-  d.innerHTML = `<h3>Danke, ${esc(brief.wer)}. Ihre ${kauf ? "Kaufanfrage" : "Anfrage"} ist verschickt.</h3><p>${kauf ? "Die Rechnung" : "Das Angebot"} bekommen Sie an <b>${esc(brief.mail)}</b>. ${kauf ? "Nach der Zahlung kommt Ihre Webseite als ZIP-Datei. " : ""}Ihre Vorgangsnummer ist <b>${esc(nummer)}</b>.</p>${ohneBilder ? `<p><b>${logo ? "Logo und Fotos waren" : "Ihre Fotos waren"} zu groß und fehlen in der Anfrage.</b> Schicken Sie sie bitte einfach als Antwort auf die nächste Mail.</p>` : ""}<p>Ihr Entwurf bleibt in diesem Browser gespeichert.</p><button type="button" class="knopf leer">Weitere Anfrage stellen</button>`;
+  d.innerHTML = `<h3>Danke, ${esc(brief.wer)}. Ihre ${kauf ? "Kaufanfrage" : "Anfrage"} ist verschickt.</h3><p>${kauf ? "Die Rechnung" : wegJetzt() === "online" ? "Die Antwort" : "Das Angebot"} bekommen Sie an <b>${esc(brief.mail)}</b>. ${kauf ? "Nach der Zahlung kommt Ihre Webseite als ZIP-Datei. " : ""}Ihre Vorgangsnummer ist <b>${esc(nummer)}</b>.</p>${ohneBilder ? `<p><b>${logo ? "Logo und Fotos waren" : "Ihre Fotos waren"} zu groß und fehlen in der Anfrage.</b> Schicken Sie sie bitte einfach als Antwort auf die nächste Mail.</p>` : ""}<p>Ihr Entwurf bleibt in diesem Browser gespeichert.</p><button type="button" class="knopf leer">Weitere Anfrage stellen</button>`;
   $("button", d).addEventListener("click", () => { d.hidden = true; $("#bform").hidden = false; $("#b-name").focus(); });
   d.focus({preventScroll: true}); d.scrollIntoView({block: "center"});
 }
 
 /* Alles, was zum Entwurf gehört: Kurzcode, Logo und eigene Fotos */
 const entwurf = () => ({entwurf: linkZum().split("#").pop(), ton: logo?.ton || "", ablage: brief.ablage, logo, fotos: eigeneFotos()});
-const ausText64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
-async function sende(weg, felder, bilder) {
-  const {logo: l, fotos = []} = bilder || {}, f = new FormData(); f.append("felder", JSON.stringify(felder));
-  if (l) f.append("bild", new Blob([ausText64(l.url.split(",")[1])], {type: "image/png"}), "logo.png");
-  for (const id of fotos) if (EIGENE.has(id)) f.append("bild", EIGENE.get(id).blob, id + ".jpg");
-  /* Die eigene Kopfzeile kann keine fremde Seite mitschicken, ohne dass der Browser vorher beim Server nachfragt. */
-  return fetch(ANBIETER.server + weg, {method: "POST", headers: {"X-Baukasten": "1"}, body: f, signal: AbortSignal.timeout?.(90000)});
-}
 async function schicke(weg, felder, e) {
   const auf = async mit => {
-    const r = await sende(weg, {...felder, wer: brief.wer, mail: brief.mail, weg: brief.weg, projekt: brief.name || "neue Webseite", text: briefText(!!mit), firma2: $("#b-firma2").value}, mit);
+    const r = await sende(weg, {...felder, wer: brief.wer, mail: brief.mail, weg: wegJetzt(), fuer: ANBIETER.widerruf ? "privat" : "betrieb", projekt: brief.name || "neue Webseite", text: briefText(!!mit), firma2: $("#b-firma2").value}, mit);
     return {status: r.status, ...await r.json().catch(() => ({}))};
   };
   const bilder = e.logo || e.fotos.length ? e : null, r = await auf(bilder);
@@ -270,9 +358,12 @@ async function schicke(weg, felder, e) {
 }
 knopf.addEventListener("click", async () => {
   fehler(""); $("#b-ersatz").hidden = true;
-  const kauf = brief.weg === "kauf", direkt = kauf && !!verkauf;
+  const w = wegJetzt(), kauf = w === "kauf", direkt = !!direktVerkauf();
+  if (w === "online" && fehlendeAngaben(INHALT).length) return fehler(`Für das Impressum fehlt noch: ${fehlendeAngaben(INHALT).map(k => FEHLT[k]).join(", ")}.`, "angaben");
+  if (w === "online" && direkt && geprueft[wunschname()] === false) return fehler("Diese Adresse ist schon vergeben. Bitte wählen Sie eine andere.", "wunsch");
+  if (w === "online" && direkt && !brief.angaben.wunsch) aendereBrief({angaben: {...brief.angaben, wunsch: wunschname()}});
   if (!brief.wer.trim()) return fehler("Bitte tragen Sie Ihren Namen ein.", "wer");
-  if (!brief.mail.trim() || !$("#b-mail2").checkValidity()) return fehler(`Bitte prüfen Sie Ihre E-Mail-Adresse, dorthin ${kauf ? "geht die Rechnung" : "kommt das Angebot"}.`, "mail");
+  if (!brief.mail.trim() || !$("#b-mail2").checkValidity()) return fehler(`Bitte prüfen Sie Ihre E-Mail-Adresse, dorthin ${kauf ? "geht die Rechnung" : w === "online" ? "kommt die Bestätigung" : "kommt das Angebot"}.`, "mail");
   if (direkt && !$("#b-agb").checked) return fehler("Bitte bestätigen Sie die Bedingungen.", "agb");
   if (eigeneFotos().length > 24) return fehler("Bitte nehmen Sie höchstens 24 eigene Fotos.");
   if (!DIREKT) return ersatz("Aus dieser Vorschau kann nichts direkt gesendet werden.");
@@ -293,6 +384,54 @@ knopf.addEventListener("click", async () => {
   knopf.disabled = false; zeigeWeg();
 });
 
+/* ---------- Die eigene Webseite: ändern, Adresse verbinden, verlängern ---------- */
+/* Der Link aus der Bestätigung enthält den Schlüssel. Er verschwindet sofort aus der Adresszeile. */
+const schluesselAusLink = location.hash.match(/^#meine-([0-9a-f]{48})$/)?.[1]; if (schluesselAusLink) history.replaceState(null, "", location.pathname + location.search + "#briefing");
+const tag = ms => new Date(ms).toLocaleDateString("de-DE", {day: "numeric", month: "long", year: "numeric"});
+const tu = async (tat, mehr = {}, bilder) => { const a = await sende("meine", {schluessel: meine.schluessel, tat, ...mehr}, bilder); return a.ok && !/json/.test(a.headers.get("Content-Type")) ? {ok: true, blob: await a.blob()} : a.json(); };
+async function oeffneMeine(schluessel, {neu = false, laden = true} = {}) {
+  gestartet = selbst = true; if (!hier("briefing")) geh("briefing"); meine = {schluessel};
+  zeigeKasten("Einen Moment", "Ihre Webseite wird geladen.", []);
+  try {
+    const m = await tu("lies"); if (!m.ok) { meine = null; return zeigeKasten("Das hat nicht geklappt", m.fehler || "Der Server antwortet gerade nicht.", [["Schließen", () => { kasten.hidden = true; }]]); }
+    if (laden) {
+      for (const [n, d] of Object.entries(m.bilder)) if (n !== "logo.png") { const id = n.slice(0, -4), daten = ausText64(d), blob = new Blob([daten], {type: "image/jpeg"}); EIGENE.set(id, {blob, url: URL.createObjectURL(blob)}); lager("readwrite", s => s.put({id, daten: daten.buffer})); }
+      let l = null; if (m.bilder["logo.png"]) { const b = new Image(); b.src = "data:image/png;base64," + m.bilder["logo.png"]; await b.decode(); l = {...liesLogo(b), ton: m.ton || "000000"}; }
+      logo = l; merke("handbuch-logo", l); const r = ausRezept(m.entwurf); if (r) { oeffneWeb(ausWebCode(m.entwurf)); setze(r); merkeWahl(); }
+    }
+    meine = m; delete m.bilder; zeigeMeine(neu ? "Ihre Webseite ist online" : ""); kasten.focus({preventScroll: true}); scrollTo({top: 0, behavior: "instant"});
+  } catch { zeigeKasten("Der Server antwortet gerade nicht", "Bitte versuchen Sie es gleich noch einmal.", [["Noch einmal", () => oeffneMeine(schluessel, {neu, laden}), true]]); }
+}
+function zeigeMeine(titel = "", hinweis = "") {
+  const m = meine, los = (tat, mehr, bilder) => async e => {
+    const b = e?.currentTarget; if (b) b.disabled = true;
+    try { await eigeneDa; const r = await tu(tat, mehr?.() || {}, bilder?.()); if (!r.ok) { if (b) b.disabled = false; return zeigeMeine("", r.fehler); } if (r.url && r.sitzung) { merke(BESTELLUNG, {sitzung: r.sitzung, nummer: r.nummer, url: r.url, zeit: Date.now(), online: true}); return location.assign(r.url); } return r; }
+    catch { zeigeMeine("", "Der Server antwortet gerade nicht. Bitte versuchen Sie es gleich noch einmal."); }
+  };
+  const nach = (f, danach) => async e => { const r = await f(e); if (r) { Object.assign(m, r); danach(r); } };
+  zeigeKasten(titel || (m.an ? "Ihre Webseite" : "Ihre Webseite macht Pause"), "", [
+    ["Änderungen veröffentlichen", nach(los("aendern", () => { const {logo: l, fotos, ...f} = entwurf(); return f; }, entwurf), () => zeigeMeine("Veröffentlicht", "Die neue Fassung ist jetzt online.")), true],
+    [`Um ${verkauf2?.monate || 12} Monate verlängern`, los("verlaengern")],
+    [m.an ? "Pause machen" : "Wieder online stellen", nach(los("pause"), () => zeigeMeine())],
+    ["Dateien laden", async e => { const r = await los("zip", () => ({ablage: brief.ablage}))(e); if (r) { lade(r.blob, "webseite.zip"); zeigeMeine("", "Das ist Ihre Sicherung. Damit können Sie auch zu einem anderen Anbieter umziehen."); } }]]);
+  const p = $("p", kasten), l = verweis(m.adresse.replace(/^https?:\/\//, ""), m.adresse); l.className = "meineadresse"; p.replaceChildren(l, ` Online bis ${tag(m.bis)}, danach endet alles von selbst.`);
+  if (hinweis) { const h = document.createElement("p"); h.setAttribute("role", "status"); h.className = "wichtig"; h.textContent = hinweis; p.after(h); }
+  const mehr = document.createElement("div");
+  mehr.innerHTML = `${verkauf2?.eigene !== false ? `<details class="vertiefung"><summary>Eigene Adresse verbinden</summary><form><label>Ihre Adresse<input type="text" autocapitalize="none" spellcheck="false" placeholder="www.beispiel.de" value="${esc(m.domain || brief.angaben.domain || "")}"></label><div class="knoepfe"><button class="knopf">Verbinden</button></div><div role="status"></div></form></details>` : ""}<details class="vertiefung"><summary>Webseite löschen</summary><p>Damit verschwinden alle Texte und Bilder vom Server, sofort und für immer. Der Entwurf in diesem Browser bleibt.</p><div class="knoepfe"><button type="button" class="knopf leer">Endgültig löschen</button></div></details>`;
+  kasten.append(mehr);
+  $("details:last-child button", mehr).addEventListener("click", nach(los("loeschen"), () => { meine = null; localStorage.removeItem(BESTELLUNG); $("#bform").hidden = false; $("[data-schritt=briefing] h1 span").textContent = "Kann es losgehen?"; geprueft = {}; zeigeKasten("Gelöscht", "Ihre Webseite ist nicht mehr im Internet.", [["Schließen", () => { kasten.hidden = true; }]]); }));
+  $("form", mehr)?.addEventListener("submit", async e => {
+    e.preventDefault(); const s = $("[role=status]", mehr), k = $(".knopf", e.target); k.disabled = true; s.textContent = "Wird geprüft.";
+    try { const r = await tu("domain", {domain: $("input", e.target).value}); k.disabled = false;
+      if (!r.ok) { s.textContent = r.fehler; return; }
+      if (!r.warte) { Object.assign(m, r); return zeigeMeine("Ihre Adresse ist verbunden", "Beim ersten Aufruf kann es eine Minute dauern."); }
+      s.innerHTML = `<p><b>Noch ein Schritt.</b> Tragen Sie dort, wo Sie ${esc(r.eintrag.domain)} gekauft haben, unter „DNS“ diese Zeile ein. Oder schicken Sie die Zeile an die Person, die das für Sie macht.</p><dl class="eintrag"><dt>Art</dt><dd>CNAME</dd><dt>Name</dt><dd>${esc(r.eintrag.name)}</dd><dt>Ziel</dt><dd>${esc(r.eintrag.ziel)}</dd></dl><p>Danach hier noch einmal auf „Verbinden“ klicken. Manchmal dauert es ein paar Stunden, bis der Eintrag gilt.</p>`;
+    } catch { k.disabled = false; s.textContent = "Der Server antwortet gerade nicht."; }
+  });
+  $("#bform").hidden = true; const h = $("[data-schritt=briefing] h1"); h.dataset.t = $("span", h).textContent = m.an ? "Sie sind online" : "Kurze Pause"; zeichneStartklar();
+}
+$("#vform").addEventListener("submit", async e => { e.preventDefault(); const n = $("#v-name").value.trim(); if (!n) return; try { const a = await sende("vergessen", {name: n}); $("#v-stand").textContent = a.ok ? "Wenn es diese Webseite gibt, ist der Link jetzt unterwegs. Bitte sehen Sie in Ihre E-Mails." : (await a.json()).fehler; } catch { $("#v-stand").textContent = "Der Server antwortet gerade nicht."; } });
+
 /* ---------- Bestellung abholen ---------- */
 const kasten = $("#b-bestellung");
 function zeigeKasten(titel, text, knoepfe) {
@@ -305,7 +444,9 @@ async function hole(b) {
   zeigeKasten("Einen Moment", "Ihre Zahlung wird geprüft.", []); kasten.scrollIntoView({block: "center", behavior: "instant"});
   const nochmal = ["Noch einmal prüfen", () => hole(b), true];
   try {
-    const a = await sende("abholen", {sitzung: b.sitzung}), r = a.ok ? {ok: true, nummer: a.headers.get("X-Nummer")} : await a.json();
+    const a = await sende("abholen", {sitzung: b.sitzung}), r = a.ok ? {ok: true, online: /json/.test(a.headers.get("Content-Type")), nummer: a.headers.get("X-Nummer")} : await a.json();
+    if (a.ok && r.online) { const m = await a.json(); /* Kommt der Käufer gerade von der Bezahlung zurück, ist der Entwurf noch da. Sonst gilt die Fassung vom Server. */
+      const laden = !b.url || !!b.geliefert; merke(BESTELLUNG, {...b, nummer: m.nummer, online: true, geliefert: true}); return oeffneMeine(m.schluessel, {neu: true, laden}); }
     if (r.nummer) b = {...b, nummer: r.nummer};
     if (r.verfallen) return zeigeKasten(`Bestellung ${b.nummer || ""} ist abgelaufen`, "Es wurde nichts abgebucht. Ihr Entwurf ist noch da, Sie können ihn neu bestellen.", [["Schließen", verwerfe]]);
     if (!r.ok) return zeigeKasten(`Bestellung ${b.nummer || ""}`, r.fehler || "Der Server antwortet gerade nicht.", [...(r.offen && b.url ? [["Weiter zur Zahlung", () => location.assign(b.url), true], ["Bestellung verwerfen", verwerfe]] : [nochmal])]);
@@ -313,21 +454,26 @@ async function hole(b) {
     merke(BESTELLUNG, {...b, geliefert: true});
     zeigeKasten("Danke, Ihre Webseite ist fertig", `Bestellung ${b.nummer}. Die ZIP-Datei enthält ${+a.headers.get("X-Seiten")} Seiten mit allen Bildern und Schriften. Wie Sie sie online stellen, steht in der Datei LIESMICH.txt. Den Link zum Download bekommen Sie auch per E-Mail.`, [["ZIP noch einmal laden", los, true], ["Weiter am Entwurf arbeiten", () => { kasten.hidden = true; geh("inhalt"); }]]);
     kasten.focus({preventScroll: true});
-  } catch { zeigeKasten(`Bestellung ${b.nummer || ""}`, "Der Server antwortet gerade nicht. Ihre Bestellung ist gespeichert, den Link zum Download bekommen Sie auch per E-Mail.", [nochmal]); }
+  } catch { zeigeKasten(`Bestellung ${b.nummer || ""}`, "Der Server antwortet gerade nicht. Ihre Bestellung ist gespeichert, den Link dazu bekommen Sie auch per E-Mail.", [nochmal]); }
 }
 addEventListener("load", async () => {
   if (!DIREKT) return;
   const p = new URLSearchParams(location.search), bezahlt = p.get("bezahlt"), b = holeJSON(BESTELLUNG);
   if (bezahlt || p.has("abgebrochen")) { p.delete("bezahlt"); p.delete("abgebrochen"); history.replaceState(null, "", location.pathname + (p.size ? "?" + p : "") + location.hash); }
   /* Der Link aus der Bestätigung funktioniert in jedem Browser, auch ohne gemerkte Bestellung. */
-  if (bezahlt && /^cs_\w+$/.test(bezahlt) && b?.sitzung !== bezahlt) hole({sitzung: bezahlt, zeit: Date.now()});
+  if (schluesselAusLink) oeffneMeine(schluesselAusLink);
+  else if (bezahlt && /^cs_\w+$/.test(bezahlt) && b?.sitzung !== bezahlt) hole({sitzung: bezahlt, zeit: Date.now()});
   else if (b?.sitzung && b.geliefert && !bezahlt) {
     if (Date.now() - b.zeit > 30 * 864e5) verwerfe();
+    else if (b.online) zeigeKasten("Ihre Webseite", "Sie können sie hier weiter bearbeiten.", [["Webseite ändern", () => hole(b), true], ["Ausblenden", () => { kasten.hidden = true; }]]);
     else zeigeKasten(`Ihre Bestellung ${b.nummer}`, "Sie können Ihre gekaufte Webseite 30 Tage lang noch einmal laden.", [["ZIP laden", () => hole(b), true], ["Ausblenden", () => { kasten.hidden = true; }]]);
   } else if (b?.sitzung) hole(b);
   try {
     const r = await (await fetch(ANBIETER.server + "status")).json();
-    if (r.kauf && ANBIETER.agb && ANBIETER.widerruf) { verkauf = r; ANBIETER.preise = {...ANBIETER.preise, code: r.preis, waehrung: r.waehrung}; zeichneBriefing(); }
+    if (r.kauf && ANBIETER.agb) { verkauf = r; ANBIETER.preise = {...ANBIETER.preise, code: r.preis, waehrung: r.waehrung}; }
+    /* Webseiten online zu stellen ist ein laufender Dienst. An Privatleute darf das nur mit Widerrufsknopf verkauft werden, den es hier nicht gibt. */
+    if (r.online && ANBIETER.agb && !ANBIETER.widerruf) { verkauf2 = {...r.online, testbetrieb: r.testbetrieb}; ANBIETER.preise = {...ANBIETER.preise, online: r.online.preis, waehrung: r.waehrung}; $("#vergessen").hidden = false; }
+    if (verkauf || verkauf2) { zeichneBriefing(); nachher.forEach(f => f()); }
   } catch {}
 });
 }

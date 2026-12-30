@@ -142,7 +142,7 @@ function gruende(z) {
 }
 /* Nur die Abschnitte, die eine Webseite wirklich nutzt. Ohne Angabe alle, für die Vorschau. */
 function teileCSS(web) {
-  const da = web && new Set(web.seiten.flatMap(s => s.teile.map(t => t.t))), schon = new Set();
+  const da = web && new Set(["titel", "text", ...web.seiten.flatMap(s => s.teile.map(t => t.t))]), schon = new Set();
   return TEILE.filter(t => t.css && (!da || da.has(t.id))).map(t => `/* Abschnitt: ${t.name} */\n${t.css.split("\n").filter(z => !schon.has(z) && schon.add(z)).join("\n")}\n`).join("");
 }
 function baueCSS(z, {fonts = false, web = null} = {}) {
@@ -217,6 +217,9 @@ ${[3, 4, 5, 6, 7, 8, 9].map(n => `.m${n}{--mass:.${n}}`).join("")}
 /* Kopfbereich: ${finde(KOPFBEREICHE, z.he).name} */
 ${HERO[z.he]}
 
+.amtlich .lesen{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:.5em calc(var(--raum)*2);padding-block:calc(var(--raum)*1.1)}
+.amtlich .lesen h2{font-size:var(--h3);line-height:1.25;margin:0}.amtlich{min-height:60vh}.amtlich .lesen p:first-of-type{margin-top:0}.amtlich .lesen:last-child{padding-bottom:calc(var(--raum)*4)}
+@container (max-width:700px){.amtlich .lesen{grid-template-columns:minmax(0,1fr)}}
 ${teileCSS(web)}
 /* Raster: ${finde(RASTER, z.gr).name} */
 ${rasterCSS(z.gr, z)}

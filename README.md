@@ -25,18 +25,20 @@ Echte Notfälle: 112 (EU) / 911 (US).
 | | Werkstatt (`index.html`) | Kundenfassung (`kunden/`) |
 | --- | --- | --- |
 | Für wen | nur für dich | für Kundinnen und Kunden |
-| Bedienung | alle Werkzeuge auf einer Seite | geführt in acht Schritten |
+| Bedienung | alle Werkzeuge auf einer Seite | geführt in zehn Schritten |
+| Aussehen | schlicht, eigene Oberfläche | im Stil von Querstrich, hell und dunkel |
+| Kontakt, Öffnungszeiten, Impressum, Datenschutz, Suche und Teilen | ja | ja |
 | Eigener Name, Satz und Logo | ja | ja |
 | Ganze Webseite bauen: Seiten, 15 Abschnitte, Texte, Fotos | ja | ja |
 | Stile, Schriften, Raster, Effekte, Fotostil | mit Fachnamen | als Bild mit Adjektiven, ohne Fachnamen |
 | Platzhalterfotos und eigene Fotos | ja | ja |
 | Code, ZIP, KI-Prompt, Tokens | ja | erst nach dem Kauf, ohne Prompt und Tokens |
 | Erklärungen, Tipps, Prüfliste, Gegenmittel | ja | nicht enthalten |
-| Ergebnis | fertige Webseite und Angebot als PDF | selbst online stellen oder Angebot anfordern |
+| Ergebnis | fertige Webseite und Angebot als PDF | gleich online gehen, Dateien kaufen oder Angebot anfordern |
 | Anrede | du | Sie |
 
 ### So führt die Kundenfassung
-Betrieb, Eindruck, Farbe, Schrift, Anordnung, Bewegung, Inhalt, Fertig. Jeder Schritt stellt eine Frage und hat
+Betrieb, Eindruck, Farbe, Schrift, Anordnung, Bewegung, Inhalt, Kontakt, Adresse, Fertig. Jeder Schritt stellt eine Frage und hat
 schon eine Vorgabe, „Weiter“ geht also immer. Die Schritte oben sind anklickbar, die Zurück-Taste des Browsers
 funktioniert, und wer später wiederkommt, macht dort weiter.
 
@@ -46,6 +48,10 @@ funktioniert, und wer später wiederkommt, macht dort weiter.
   Bewegung eingestellt hat, sieht nur das Ergebnis.
 - In der Werkstatt steht bei Stilen, Schriften, Rastern und Effekten „Beim Kunden: …“. So findest du im
   Gespräch vom Wort zum Fachnamen.
+- „Kontakt“ sammelt Anschrift, Öffnungszeiten und Pflichtangaben. Daraus entstehen Impressum, Datenschutzseite,
+  Danke-Seite und Fehlerseite. „Adresse“ prüft, ob der Wunschname frei ist, und zeigt den Eintrag bei der Suche.
+- Am Ende steht eine Liste, was noch fehlt, etwa Beispieltexte oder Beispielfotos. Ein Klick führt zur Stelle.
+  Ohne Pflichtangaben geht keine Webseite online.
 - `bauen.mjs` nimmt Fachnamen und Erklärungen heraus und bricht ab, falls doch einer übrig bleibt.
 
 ### In die eigene Agenturseite einbinden, z. B. bei Querstrich
@@ -57,6 +63,36 @@ Blättern im Blättern, und beide Teile lassen sich getrennt aktualisieren.
 2. In `config.js` eintragen: `name`, `webseite` (der Name oben links führt dorthin zurück), `farbe` als
    Hausfarbe, `impressum`, `datenschutz` und Preise.
 3. Auf der Agenturseite bei den Preisen verlinken und den Baukasten in der Datenschutzerklärung erwähnen.
+
+Mehr als ein Link, aber ohne Rahmen: Die Agenturseite fragt selbst nach Name, Branche und Wirkung und hängt die Antwort
+hinten an den Link: `#los-` und dahinter `["Name","gastro","edel"]` als Base64 in der Fassung für Adressen. Der Baukasten
+übernimmt das und macht beim Eindruck weiter. Was hinter `#` steht, schickt der Browser an keinen Server.
+Branchen und Wirkungen stehen in `js/daten.js`.
+
+### Webseiten von Kunden online stellen
+Der Kunde wählt eine Adresse, bezahlt, und die Webseite steht im Netz. Danach verwaltet er sie über einen Link aus
+der Bestätigungsmail: ändern, eigene Domain verbinden, pausieren, verlängern, als Dateien mitnehmen, löschen.
+Es gibt kein Konto und kein Passwort. Bezahlt wird einmal für einen festen Zeitraum, nichts verlängert sich von selbst.
+Vor dem Ende kommt eine Erinnerung.
+
+Einzurichten sind `SEITEN_DOMAIN`, `SEITEN_PREIS`, `SEITEN_MONATE` und `SEITEN_ANBIETER`, dazu Stripe und Mailversand.
+Solange etwas davon fehlt, kommt „Online stellen“ als Anfrage zu dir. Nimm für Kundenseiten eine eigene Domain,
+nicht die deiner Agentur, und lege beim Domainanbieter einen Eintrag für `*.deine-seitendomain` an.
+
+| | Eigener Server | Cloudflare |
+| --- | --- | --- |
+| Zertifikat für `name.deine-seitendomain` | automatisch beim ersten Besuch | über die Domain bei Cloudflare |
+| Eigene Domain des Kunden | trägt er selbst ein, geht danach von allein | nicht eingebaut, der Kunde kann sie anfragen |
+
+**Eine Webseite sperren:** Namen in `GESPERRT` eintragen und neu starten, bei Cloudflare neu hochladen.
+
+**Vor dem Start prüfen:** `node cybersecurity/kunden/startklar.mjs https://baukasten.deine-domain.de --mail deine-domain.de`
+sagt in klaren Worten, was noch fehlt. Es liest nur und verschickt nichts.
+
+**Verkauf an Betriebe und Vereine:** Steht in `config.js` nur `agb`, bestätigen Käufer, dass sie als Betrieb oder Verein kaufen.
+Mit `widerruf` richtet sich der Dateiverkauf auch an Privatleute. „Online stellen“ bleibt dann aus, weil der dafür
+vorgeschriebene Widerrufsknopf nicht eingebaut ist. Mit Kundenseiten verarbeitest du fremde Daten und haftest
+als Anbieter mit. AGB, Datenschutz und Vertrag zur Auftragsverarbeitung gehören vorher zu einer Fachperson.
 
 ### Backend: zwei Wege, beide ohne PHP
 `kunden/server/server.js` nutzt nur Web-Standards und läuft deshalb unverändert an zwei Orten:
@@ -103,7 +139,8 @@ Du brauchst einen Server mit Docker und eine Domain, die auf ihn zeigt.
 1. `kunden/seite/config.js` ausfüllen und neu bauen.
 2. In `kunden/` die Datei `.env.beispiel` als `.env` speichern und ausfüllen. `SMTP` ist dein Postfach,
    Sonderzeichen im Passwort stehen als `%XX`. `.env` bleibt auf dem Server.
-3. `docker compose up -d --build`. Caddy holt das HTTPS-Zertifikat selbst.
+3. `docker compose up -d --build`. Caddy holt alle HTTPS-Zertifikate selbst, auch die der Kundenseiten. Vorher fragt es
+   den Baukasten, ob es die Webseite gibt.
 4. `https://deine-adresse/api/status` prüfen und eine Testanfrage schicken.
 
 Ohne Docker: `npm ci --omit=dev`, dann `npm run node` hinter einem Webserver, der HTTPS übernimmt. Dabei
@@ -118,14 +155,14 @@ Ganz ohne Server: `server: ""` setzen und `mail` ausfüllen. Die Anfrage öffnet
 Dieser Weg springt auch ein, wenn der direkte Versand einmal ausfällt.
 
 ### Code direkt verkaufen
-Ohne weitere Einrichtung steht bei „Selbst online stellen“ der Knopf „Kauf anfragen“: Du bekommst eine Mail,
+Ohne weitere Einrichtung ist der Kauf der Dateien eine Anfrage: Du bekommst eine Mail,
 schickst eine Rechnung und danach das ZIP aus der Werkstatt. Für den Verkauf mit sofortigem Download:
 
 1. Konto bei Stripe anlegen und einen **eingeschränkten Schlüssel** nur mit Schreibrecht für Checkout Sessions
    erzeugen, zuerst im Testmodus. Fehlt ein Recht, nennt Stripe es im Protokoll. Bei Cloudflare mit
    `npx wrangler secret put STRIPE_SCHLUESSEL` hinterlegen, sonst in `.env`.
 2. `PREIS` und `WAEHRUNG` eintragen, bei Cloudflare in `kunden/wrangler.jsonc`, sonst in `.env`. Dieser Preis gilt, egal was im Browser steht.
-3. In `config.js` `agb` und `widerruf` verlinken. Ohne beide Links bleibt der Sofortkauf aus.
+3. In `config.js` `agb` verlinken. Ohne diesen Link bleibt der Sofortkauf aus. Zu `widerruf` siehe oben.
 4. Empfohlen: bei Stripe unter **Webhooks** die Adresse `https://deine-adresse/api/stripe` eintragen, mit den Ereignissen
    `checkout.session.completed`, `checkout.session.async_payment_succeeded` und `checkout.session.expired`.
    Das Geheimnis `whsec_…` als `STRIPE_MELDUNG` hinterlegen. Dann kommt die Bestätigung auch an, wenn jemand
@@ -140,12 +177,11 @@ verschlüsselt auf dem Server und wird nach 31 Tagen gelöscht. Das gehört in d
 
 Im ZIP: alle Seiten, `style.css`, `script.js`, Schriften, Fotos, Logo, ein Kontaktformular, Sicherheitskopfzeilen
 und `LIESMICH.txt`. Vorgabe ist Cloudflare ohne PHP (`server/kontakt.js`, `wrangler.json`).
-Wer schon normalen Webspace hat, wählt beim Kauf die Fassung mit `kontakt.php` und `.htaccess`. Impressum und Datenschutz sind Vorlagen zum Ausfüllen.
+Wer schon normalen Webspace hat, wählt beim Kauf die Fassung mit `kontakt.php` und `.htaccess`. Impressum und Datenschutz entstehen aus den Angaben im Schritt „Kontakt“ und sollten fachlich geprüft werden.
 Shop, Login, Buchung und ähnliche Funktionen sind nicht enthalten.
 
 ### Von der Anfrage zum Angebot
-1. Kundinnen und Kunden gehen die acht Schritte durch und wählen
-   „Fertig einrichten lassen“ oder „Selbst online stellen“.
+1. Kundinnen und Kunden gehen die zehn Schritte durch und wählen am Ende „Einrichten lassen“.
 2. Du bekommst eine Mail mit Kontakt, Wünschen und dem kompletten Entwurf, Logo und eigene Fotos
    hängen an. „Antworten“ geht direkt an sie.
 3. Die ganze Mail in der Werkstatt unter **Angebot** einfügen, dann die Bilder aus dem Anhang
@@ -164,7 +200,7 @@ Ausgerichtet an den OWASP Top 10 von 2025:
 | Einschleusen | Der Server prüft jede Eingabe neu, erkennt Bilder am Inhalt und nimmt nur bekannte Dateinamen. Texte erscheinen nie als HTML. |
 | Fremde Seiten und Spam | Prüfung von `Origin`, `Sec-Fetch-Site` und eigener Kopfzeile, unsichtbares Feld, Bremse je Anschluss und insgesamt, Grenze von 10 MB |
 | Fehlerfälle (A10) | Fehler enden ohne technische Einzelheiten und ohne ZIP. Protokolle enthalten keine Kundendaten. |
-| Datenschutz | Keine Cookies, keine gespeicherten Anfragen. Bestellungen liegen verschlüsselt und höchstens 31 Tage, der Schlüssel entsteht aus der Kennung der Zahlung und liegt nicht daneben. Fotos werden im Browser neu gezeichnet, der Aufnahmeort fällt dabei weg. |
+| Datenschutz | Keine Cookies, keine gespeicherten Anfragen. Webseiten von Kunden liegen bis zum Ende ihrer Laufzeit auf dem Server. Bestellungen liegen verschlüsselt und höchstens 31 Tage, der Schlüssel entsteht aus der Kennung der Zahlung und liegt nicht daneben. Fotos werden im Browser neu gezeichnet, der Aufnahmeort fällt dabei weg. |
 
 Mit `SICHERHEITSKONTAKT` (z. B. `mailto:…`) in `wrangler.jsonc` gibt es dazu eine `security.txt`.
 Selbst zu tun: Zwei-Faktor-Anmeldung bei Cloudflare, Stripe, Domainanbieter und GitHub, bei der Domain SPF, DKIM
@@ -183,7 +219,7 @@ Kopfzeilen. Dazu prüfen sie, dass die Kundenfassung keine Fachnamen enthält un
 Kundenfassung frisch gebaut ist und das Docker-Abbild startet.
 
 ### Ändern
-Quellen sind `index.html` (Werkstatt), `kunde.html` (Kundenfassung), `js/`, `css/`, `fotos/`, `kunden/seite/config.js`, `kunden/server/server.js` und `kunden/server/node.js`.
+Quellen sind `index.html` (Werkstatt), `kunde.html` (Kundenfassung), `js/`, `css/`, `fotos/`, `marke/`, `kunden/seite/config.js` und `kunden/server/` außer `generator.js`.
 Alles andere in `kunden/seite/` sowie `kunden/server/generator.js` ist erzeugt und wird nach jeder Änderung
 neu gebaut (Node, keine Dependencies):
 
@@ -202,10 +238,14 @@ neu gebaut (Node, keine Dependencies):
 | `js/sicherheit.js` | 18 Fehlerklassen, Prüfliste, Prompt-Bausteine |
 | `js/studio.js`, `css/handbuch.css` | Vorschau und Bearbeiten für beide Fassungen, Oberfläche der Werkstatt |
 | `kunde.html`, `js/kunde.js`, `css/kunde.css` | geführter Ablauf der Kundenfassung |
+| `js/druck.js`, `marke/` | Drucksteine, Zeichen und Schriften von Querstrich |
 | `js/angebot.js` | Angebot aus einer Anfrage, nur Werkstatt |
 | `kunden/server/server.js` | Mailversand, Verkauf und Auslieferung |
+| `kunden/server/online.js` | Webseiten von Kunden: Adresse, Veröffentlichen, Verwalten, Ablauf |
+| `kunden/server/gemein.js` | Prüfungen und Bausteine, die beide brauchen |
+| `kunden/startklar.mjs` | prüft vor dem Verkaufsstart, was noch fehlt |
 | `kunden/wrangler.jsonc` | Einrichtung für Cloudflare |
-| `kunden/server/node.js`, `Dockerfile`, `compose.yaml` | dasselbe für den eigenen Server |
+| `kunden/server/node.js`, `Dockerfile`, `compose.yaml`, `Caddyfile` | dasselbe für den eigenen Server |
 | `test/` | Tests für Server und Kundenfassung |
 | `fonts/` | Schriften unter SIL Open Font License, siehe `fonts/LIZENZEN.txt` |
 

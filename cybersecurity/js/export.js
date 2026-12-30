@@ -3,17 +3,36 @@
    Läuft in der Werkstatt und nach bezahltem Kauf auf dem Server (kunden/server/). Die Kundenfassung enthält
    diese Datei nicht, dort kommt nur das fertige ZIP an.
    ============================================================ */
-const KOPFZEILEN = titel => `<!DOCTYPE html>
+/* m.url ist die spätere Adresse. Ohne sie fehlen nur die Angaben, die eine ganze Adresse brauchen. */
+const KOPFZEILEN = (z, m, titel, {text = "", pfad = "", bild = "", daten = ""} = {}) => `<!DOCTYPE html>
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${titel}</title>
+<title>${esc(titel)}</title>${text ? `
+<meta name="description" content="${esc(text)}">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:title" content="${esc(titel)}">
+<meta property="og:description" content="${esc(text)}">${m.url ? `
+<meta property="og:url" content="${esc(m.url + "/" + pfad)}">${bild ? `
+<meta property="og:image" content="${esc(m.url + "/" + bild)}">
+<meta name="twitter:card" content="summary_large_image">` : ""}
+<link rel="canonical" href="${esc(m.url + "/" + pfad)}">` : ""}` : `
+<meta name="robots" content="noindex">`}
+<meta name="theme-color" content="#${z.p}">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
-<link rel="stylesheet" href="style.css">
+<link rel="icon" href="symbol.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">${daten}
 </head>
 <body>
 `;
+/* Angaben für Suchmaschinen und Karten. Das ist kein Code, der Browser führt es nicht aus. */
+function betriebsdaten(m) {
+  const a = m.a || {}; if (!m.name || !a.strasse || !a.ort) return "";
+  const [, plz = "", ort = a.ort] = a.ort.match(/^(\d{4,5})\s+(.+)$/) || [];
+  return `\n<script type="application/ld+json">${JSON.stringify({"@context": "https://schema.org", "@type": "LocalBusiness", name: m.name, ...(m.url && {url: m.url + "/"}), ...(m.slogan && {slogan: m.slogan}), ...(a.tel && {telephone: a.tel}), ...(a.mail && {email: a.mail}), address: {"@type": "PostalAddress", streetAddress: a.strasse, ...(plz && {postalCode: plz}), addressLocality: ort}}).replace(/</g, "\\u003c")}</script>`;
+}
 const brauchtJS = z => z.fx.some(id => finde(EFFEKTE, id).js);
 const FUSS = z => (brauchtJS(z) ? '\n<script src="script.js"></script>' : "") + "\n</body>\n</html>\n";
 
@@ -24,22 +43,15 @@ function mitExportwegen(tu, m) {
   try { return tu({...m, logo: m.logo && {...m.logo, url: "bilder/logo.png"}}); } finally { FOTOWEG = alt; }
 }
 const baueHTML = (z, nr = 0, web = WEB, m = INHALT) => mitExportwegen(n => {
-  const s = web.seiten[nr], name = esc(m.name || "Lorem ipsum");
-  return KOPFZEILEN(nr ? `${esc(s.n)}, ${name}` : name) + baueSeite(z, n, {web, nr}) + FUSS(z);
+  const s = web.seiten[nr], seite = baueSeite(z, n, {web, nr}), h1 = s.teile.find(t => t.x.p)?.x.p || "";
+  return KOPFZEILEN(z, m, nr ? `${s.n}, ${m.name || "Lorem ipsum"}` : suchtitel(m), {text: nr && h1 ? h1.replace(/\s+/g, " ").slice(0, 160) : (nr ? s.n + ". " : "") + suchtext(m), pfad: nr ? dateien(web).get(s.k) : "", bild: seite.match(/src="(bilder\/(?!logo)[\w-]+\.(?:webp|jpg))"/)?.[1], daten: nr ? "" : betriebsdaten(m)}) + seite + FUSS(z);
 }, m);
-/* Impressum, Datenschutz und Dank nach dem Absenden: gleicher Rahmen, einfacher Text */
-const NEBENSEITEN = {
-  "impressum.html": ["Impressum", "Hier gehört Ihr Impressum hin. Ersetzen Sie diesen Text vor der Veröffentlichung."],
-  "datenschutz.html": ["Datenschutz", "Hier gehört Ihre Datenschutzerklärung hin. Ersetzen Sie diesen Text vor der Veröffentlichung.\nZu dieser Seite gilt: Schriften und Bilder gehören zur Seite selbst. Es gibt keine Cookies und keine Aufrufe fremder Server. Das Kontaktformular schickt eine E-Mail und speichert nichts."],
-  "danke.html": ["Danke", "Ihre Nachricht ist angekommen. Wir melden uns bald."]
-};
-const nebenseite = (z, web, m, [titel, text]) => mitExportwegen(n => {
-  const s = {k: 1e6, n: titel, teile: [{t: "titel", k: 1e6 + 1, v: 0, g: 0, n: 0, x: {h: titel, p: text}, b: {}, l: {}}]};
-  /* Die Seite kommt nur zum Zeichnen dazu und steht nicht im Menü. */
-  const html = baueSeite(z, n, {web: {...web, seiten: [...web.seiten, s]}, nr: web.seiten.length});
-  const datei = dateien({...web, seiten: [...web.seiten, s]}).get(s.k);
-  return KOPFZEILEN(`${titel}, ${esc(m.name || "Lorem ipsum")}`) + html.split(`<a href="${datei}" aria-current="page">${esc(titel)}</a>`).join("") + FUSS(z);
+const nebenseite = (z, web, m, name) => mitExportwegen(n => {
+  const h = KOPFZEILEN(z, m, `${nebenseiten(web, m)[name].n}, ${m.name || "Lorem ipsum"}`) + baueNeben(z, web, n, name) + FUSS(z);
+  /* Die Fehlerseite erscheint auch unter falschen Unterordnern und braucht deshalb ganze Wege. */
+  return name === "404" ? h.replace(/(href|src)="(?!https?:|\/|#|data:|mailto:)/g, '$1="/') : h;
 }, m);
+const sitemap = (web, m) => `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...dateien(web).values()].map((d, i) => `  <url><loc>${esc(m.url + "/" + (i ? d : ""))}</loc></url>`).join("\n")}\n</urlset>\n`;
 
 const einruecken = t => t.replace(/\n {5}/g, "\n  ").replace(/\n {3}\}$/, "\n}");
 const effektJS = e => `(${einruecken(e.js.toString())})(document);`;
@@ -76,7 +88,7 @@ $ok = @mail(EMPFAENGER, '=?UTF-8?B?' . base64_encode("Nachricht von $name") . '?
     'From' => ABSENDER, 'Reply-To' => $mail, 'MIME-Version' => '1.0',
     'Content-Type' => 'text/plain; charset=utf-8', 'Content-Transfer-Encoding' => 'base64',
 ], '-f' . ABSENDER);
-if (!$ok) zurueck(502, 'Die Nachricht konnte nicht gesendet werden. Bitte versuche es später noch einmal.');
+if (!$ok) zurueck(502, 'Die Nachricht konnte nicht gesendet werden. Bitte versuchen Sie es später noch einmal.');
 header('Location: danke.html', true, 303);
 `;
 
@@ -96,7 +108,7 @@ export default {
       if (adresse.pathname !== "/api/kontakt") return hinweis(404, "Diese Seite gibt es nicht.");
       if (anfrage.method !== "POST") return weiter(anfrage, "/");
       if (anfrage.headers.get("Origin") !== adresse.origin) return hinweis(403, "Diese Nachricht kommt nicht von dieser Webseite.");
-      if (!(await umgebung.BREMSE.limit({key: anfrage.headers.get("CF-Connecting-IP") || ""})).success) return hinweis(429, "Das waren viele Nachrichten kurz hintereinander. Bitte warte eine Minute.");
+      if (!(await umgebung.BREMSE.limit({key: anfrage.headers.get("CF-Connecting-IP") || ""})).success) return hinweis(429, "Das waren viele Nachrichten kurz hintereinander. Bitte warten Sie eine Minute.");
       if (!(+anfrage.headers.get("Content-Length") <= 60000)) return hinweis(413, "Die Nachricht ist zu lang.");
       const f = await anfrage.formData();
       if (f.get("firma2")) return weiter(anfrage, "/danke");
@@ -108,7 +120,7 @@ export default {
       return weiter(anfrage, "/danke");
     } catch (fehler) {
       console.error("Kontaktformular:", fehler?.name || "Fehler");
-      return hinweis(502, "Die Nachricht konnte nicht gesendet werden. Bitte versuche es später noch einmal.");
+      return hinweis(502, "Die Nachricht konnte nicht gesendet werden. Bitte versuchen Sie es später noch einmal.");
     }
   }
 };
@@ -120,11 +132,11 @@ const SICHERKOPF = {
   "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()", "Cross-Origin-Opener-Policy": "same-origin", "Strict-Transport-Security": "max-age=31536000"
 };
 const HEADERS = `/*\n${Object.entries(SICHERKOPF).map(([k, w]) => `  ${k}: ${w}`).join("\n")}\n`;
-const HTACCESS = `# Sicherheitsangaben für jede Seite. Meldet Ihr Webspace einen Fehler 500, löschen Sie diese Datei.\n<IfModule mod_headers.c>\n${Object.entries(SICHERKOPF).map(([k, w]) => `  Header always set ${k} "${w}"`).join("\n")}\n</IfModule>\n`;
+const HTACCESS = `# Sicherheitsangaben für jede Seite. Meldet Ihr Webspace einen Fehler 500, löschen Sie diese Datei.\nErrorDocument 404 /404.html\n<IfModule mod_headers.c>\n${Object.entries(SICHERKOPF).map(([k, w]) => `  Header always set ${k} "${w}"`).join("\n")}\n</IfModule>\n`;
 const wranglerDatei = (m, formular) => JSON.stringify({
-  name: (m.name || "").toLowerCase().replace(/[äöüß]/g, b => ({ä: "ae", ö: "oe", ü: "ue", ß: "ss"})[b]).normalize("NFD").replace(/\p{M}/gu, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50).replace(/-$/, "") || "meine-webseite",
+  name: alsAdresse(m.a?.wunsch || m.name || "") || "meine-webseite",
   compatibility_date: "2026-12-01", preview_urls: false,
-  assets: {directory: "./webseite", ...(formular && {binding: "ASSETS", run_worker_first: ["/api/*"]})},
+  assets: {directory: "./webseite", not_found_handling: "404-page", ...(formular && {binding: "ASSETS", run_worker_first: ["/api/*"]})},
   ...(formular && {main: "server/kontakt.js", send_email: [{name: "MAIL"}], ratelimits: [{name: "BREMSE", namespace_id: "9113", simple: {limit: 5, period: 60}}]})
 }, null, 2) + "\n";
 
@@ -132,12 +144,12 @@ const wranglerDatei = (m, formular) => JSON.stringify({
 const benutzteFotos = (z, web, m) => [...new Set(web.seiten.flatMap((_, nr) => [...mitExportwegen(n => baueSeite(z, n, {web, nr}), m).matchAll(/src="bilder\/([\w-]+)\.(?:webp|jpg)"/g)].map(t => t[1])))].filter(id => id !== "logo");
 
 function liesmich(z, web, m) {
-  const formular = web.seiten.some(s => s.teile.some(t => t.t === "kontakt"));
+  const formular = hatFormular(web);
   const wolke = m.ablage === "cloudflare";
   return `${m.name || "Ihre Webseite"}
 
 So geht die Seite online
-1. ${wolke ? "Im Ordner webseite " : ""}impressum.html und datenschutz.html mit Ihren Angaben füllen. Beides ist für geschäftliche Seiten Pflicht.
+1. ${wolke ? "Im Ordner webseite " : ""}impressum.html und datenschutz.html öffnen und alles in eckigen Klammern ergänzen. Beides ist für geschäftliche Seiten Pflicht. Lassen Sie die Texte prüfen, sie sind eine Vorlage und keine Rechtsberatung.
 ${wolke ? `2. Node.js installieren (nodejs.org) und in diesem Ordner ein Terminal öffnen.
 3. "npx wrangler@4 login" eingeben und sich bei Cloudflare anmelden.
 4. "npx wrangler@4 deploy" eingeben. Danach steht die Adresse Ihrer Seite da.
@@ -166,13 +178,16 @@ Die Platzhalterfotos sind mit CC0 freigegeben, siehe bilder/NACHWEIS.txt.
 /* Alle Dateien der Webseite. hole(pfad) liefert ein Uint8Array oder null. m.ablage: "webspace" (mit PHP) oder "cloudflare" (ohne)
    EIGENE wird nur vor dem ersten Warten gelesen. Auf dem Server laufen mehrere Bestellungen zugleich. */
 async function packe({z, web, m, hole}) {
+  if (!m.url && /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(m.a?.domain || "")) m = {...m, url: "https://" + m.a.domain};
   const enc = new TextEncoder(), aus = [], fehlt = [], namen = [...dateien(web).values()];
   const text = (name, t) => aus.push({name, daten: enc.encode(t)});
   web.seiten.forEach((_, nr) => text(namen[nr], baueHTML(z, nr, web, m)));
-  for (const n in NEBENSEITEN) if (n !== "danke.html" || web.seiten.some(s => s.teile.some(t => t.t === "kontakt"))) text(n, nebenseite(z, web, m, NEBENSEITEN[n]));
+  for (const n of ["impressum", "datenschutz", "404", ...(hatFormular(web) ? ["danke"] : [])]) text(n + ".html", nebenseite(z, web, m, n));
+  text("symbol.svg", symbolSVG(z, m)); text("robots.txt", "User-agent: *\nAllow: /\n" + (m.url ? `\nSitemap: ${m.url}/sitemap.xml\n` : ""));
+  if (m.url) text("sitemap.xml", sitemap(web, m));
   text("style.css", startCSS(z, web));
   if (brauchtJS(z)) text("script.js", baueJS(z));
-  const wolke = m.ablage === "cloudflare", formular = web.seiten.some(s => s.teile.some(t => t.t === "kontakt"));
+  const wolke = m.ablage === "cloudflare", formular = hatFormular(web);
   if (wolke) text("_headers", HEADERS); else text(".htaccess", HTACCESS);
   if (formular && !wolke) text("kontakt.php", KONTAKTPHP);
   text("LIESMICH.txt", liesmich(z, web, m));
@@ -191,6 +206,13 @@ async function packe({z, web, m, hole}) {
   if (wolke) { for (const d of aus) if (d.name !== "LIESMICH.txt") d.name = "webseite/" + d.name; text("wrangler.json", wranglerDatei(m, formular)); if (formular) text("server/kontakt.js", KONTAKTWORKER); }
   aus.sort((a, b) => a.name.includes("/") - b.name.includes("/") || a.name.localeCompare(b.name));
   return {dateien: aus, fehlt};
+}
+/* Für Webseiten, die auf diesem Server liegen: nur Texte. Schriften und Platzhalterfotos kommen aus dem gemeinsamen Bestand. */
+function packeOnline(z, web, m) {
+  const aus = {}, namen = [...dateien(web).values()];
+  web.seiten.forEach((_, nr) => { aus[namen[nr]] = baueHTML(z, nr, web, m); });
+  for (const n of ["impressum", "datenschutz", "404", "danke"]) aus[n + ".html"] = nebenseite(z, web, m, n);
+  return {...aus, "style.css": startCSS(z, web), "script.js": baueJS(z), "symbol.svg": symbolSVG(z, m), "robots.txt": `User-agent: *\nAllow: /\n\nSitemap: ${m.url}/sitemap.xml\n`, "sitemap.xml": sitemap(web, m)};
 }
 /*#nurwerkstatt*/
 

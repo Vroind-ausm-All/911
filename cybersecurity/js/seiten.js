@@ -10,12 +10,18 @@ const PERSON = `<circle cx="200" cy="118" r="58" fill="${A}"/><path d="M84 300c0
 const FOTOSTILE = [{id: "natur", name: "Natürlich"}, {id: "sw", name: "Schwarzweiß"}, {id: "duo", name: "In der Hauptfarbe"}, {id: "grafik", name: "Grafik statt Fotos"}];
 const GRUENDE = ["Hell", "Fläche", "Dunkel", "Akzent"];
 
-/* Eigene Inhalte: {name, slogan, branche, logo}. Alles Fehlende bleibt Lorem ipsum.
+/* Eigene Inhalte: {name, slogan, branche, logo, a}. a sind die Angaben zum Betrieb, siehe ANGABEN. Alles Fehlende bleibt Lorem ipsum.
    Freie Eingaben laufen immer durch esc(). */
 var INHALT = {}, WEB = null;
 /* Eigene Fotos: Kennung -> {url, blob}. Fehlt eines, erscheint ein Platzhalterfoto. */
 const EIGENE = new Map();
 var FOTOWEG = id => EIGENE.get(id)?.url || `fotos/klein/${id}.webp`;
+
+/* Angaben zum Betrieb mit der größten Länge. Daraus entstehen Impressum, Datenschutz, Suchtreffer und Adresse. */
+const ANGABEN = {inhaber: 90, strasse: 80, ort: 80, tel: 40, mail: 120, register: 120, ustid: 40, aufsicht: 200, titel: 60, beschreibung: 160, wunsch: 40, domain: 100};
+const pruefeAngaben = a => Object.fromEntries(Object.entries(ANGABEN).map(([k, max]) => [k, typeof a?.[k] === "string" ? [...a[k].replace(/[\p{C}\s]+/gu, " ").trim()].slice(0, max).join("") : ""]).filter(([, w]) => w));
+const anschrift = m => m.a?.strasse || m.a?.ort ? [m.a.strasse, m.a.ort].filter(Boolean).join("\n") : "Musterstraße 1\n12345 Musterstadt";
+const telefon = m => "Telefon " + (m.a?.tel || "01234 567890");
 
 const reihe = (n, f) => Array.from({length: n}, (_, i) => f(i)).join("");
 
@@ -120,8 +126,8 @@ ${reihe(c.n, i => `      <div>${c.foto("f" + i, "person")}${c.el("h3", "t" + i, 
     <div>${c.h2("Öffnungszeiten")}
     <dl>${reihe(c.n, i => `<div>${c.el("dt", "t" + i, ["Montag bis Freitag", "Samstag", "Sonntag"][i] || "Nach Absprache")}${c.el("dd", "e" + i, ["00 bis 00 Uhr", "00 bis 00 Uhr", "geschlossen"][i] || "00 bis 00 Uhr")}</div>`)}</dl></div>
     <div>${c.el("h3", "o", "So finden Sie uns")}
-    ${c.el("p", "p", "Musterstraße 1\n12345 Musterstadt")}
-    ${c.el("p", "p2", "Telefon 01234 567890")}</div>${c.v ? "\n    " + c.foto("f") : ""}
+    ${c.el("p", "p", anschrift(c.m))}
+    ${c.el("p", "p2", telefon(c.m))}</div>${c.v ? "\n    " + c.foto("f") : ""}
   </section>`,
    css: `.ort{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:calc(var(--raum)*2);align-items:end}
 .ort dl{margin:0}.ort dl div{display:flex;justify-content:space-between;gap:var(--raum);padding:.6em 0;border-top:1px solid color-mix(in srgb,var(--tinte) 30%,transparent)}
@@ -151,7 +157,7 @@ ${reihe(c.n, i => `      <details${c.edit ? " open" : ""}><summary>${c.el("span"
   {id: "kontakt", name: "Kontaktformular", g: 0, v: ["Mit Adresse", "Nur Formular"], bau: c => `<section${c.attr("kontakt")}>
     <div>${c.h2(c.b ? "Schreiben Sie uns" : "Consetetur")}
     ${c.el("p", "p", SATZ[1])}${c.v ? "" : `
-    ${c.el("p", "p2", "Musterstraße 1\n12345 Musterstadt\nTelefon 01234 567890")}`}</div>
+    ${c.el("p", "p2", anschrift(c.m) + "\n" + telefon(c.m))}`}</div>
     <form action="${c.m.ablage === "cloudflare" ? "api/kontakt" : "kontakt.php"}" method="post">
       <label>Name<input name="name" autocomplete="name" required maxlength="80"></label>
       <label>E-Mail<input type="email" name="mail" autocomplete="email" required maxlength="120"></label>
@@ -238,21 +244,21 @@ const packe64 = t => btoa(String.fromCharCode(...new TextEncoder().encode(t))).r
 const entpacke64 = t => new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0)));
 function webCode(web, m) {
   const leer = o => Object.keys(o).length ? o : 0;
-  return packe64(JSON.stringify([m.name || "", m.slogan || "", m.branche || "", web.frei ? 1 : 0, web.seiten.map(s => [s.k, s.n, s.teile.map(t => { const r = [t.t, t.k, t.v, t.g, t.n, leer(t.x), leer(t.b), leer(t.l)]; while (r.length > 4 && !r.at(-1)) r.pop(); return r; })])]));
+  return packe64(JSON.stringify([m.name || "", m.slogan || "", m.branche || "", web.frei ? 1 : 0, web.seiten.map(s => [s.k, s.n, s.teile.map(t => { const r = [t.t, t.k, t.v, t.g, t.n, leer(t.x), leer(t.b), leer(t.l)]; while (r.length > 4 && !r.at(-1)) r.pop(); return r; })]), ...(m.a && Object.keys(m.a).length ? [m.a] : [])]));
 }
-/* Liefert {web, name, slogan, branche} oder null */
+/* Liefert {web, name, slogan, branche, a} oder null */
 function ausWebCode(code) {
   const teil = String(code).trim().split("~")[1]; if (!teil || teil.length > 120000) return null;
   try {
-    const [name, slogan, branche, frei, seiten] = JSON.parse(entpacke64(teil));
+    const [name, slogan, branche, frei, seiten, a] = JSON.parse(entpacke64(teil));
     const web = pruefeWeb({frei: !!frei, seiten: seiten.map(([k, n, teile]) => ({k, n, teile: teile.map(([t, k, v, g, n, x, b, l]) => ({t, k, v, g, n, x, b, l}))}))});
-    return web && {web, name: kurztext(name, 80), slogan: kurztext(slogan, 60), branche: finde(BRANCHEN, branche)?.id || ""};
+    return web && {web, name: kurztext(name, 80), slogan: kurztext(slogan, 60), branche: finde(BRANCHEN, branche)?.id || "", a: pruefeAngaben(a)};
   } catch { return null; }
 }
 
 /* ---------- Dateinamen ---------- */
 function dateien(web) {
-  const da = new Set(["impressum", "datenschutz", "danke", "kontakt.php"]), aus = new Map();
+  const da = new Set(["impressum", "datenschutz", "danke", "404", "kontakt.php"]), aus = new Map();
   web.seiten.forEach((s, i) => {
     let n = i ? s.n.toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss").normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "seite" : "index";
     const stamm = n; for (let z = 2; da.has(n); z++) n = `${stamm}-${z}`;
@@ -333,3 +339,46 @@ ${teile.join("\n")}
   <footer class="fuss"><span>${esc(m.name || "Lorem ipsum")}</span><span><a href="${edit || kurz ? "#" : "impressum.html"}">Impressum</a> <a href="${edit || kurz ? "#" : "datenschutz.html"}">Datenschutz</a></span></footer>
 </div>`;
 }
+
+/* ---------- Seiten, die jede Webseite braucht ----------
+   Impressum und Datenschutz entstehen aus den Angaben. Fehlt etwas, steht dort eine eckige Klammer.
+   m.wirt: wo die Webseite liegt, z. B. "Studio Muster, Musterweg 1, 12345 Musterstadt" */
+const hatFormular = web => web.seiten.some(s => s.teile.some(t => t.t === "kontakt"));
+function nebenseiten(web, m) {
+  const a = m.a || {}, da = (k, sonst) => a[k] || `[${sonst}]`, text = (h, p, p2 = "") => ({t: "text", x: {h, p, p2}});
+  const wer = `${da("inhaber", "Name oder Firma mit Rechtsform")}\n${da("strasse", "Straße und Hausnummer")}\n${da("ort", "Postleitzahl und Ort")}`;
+  const wie = [a.tel && "Telefon: " + a.tel, "E-Mail: " + da("mail", "E-Mail-Adresse")].filter(Boolean).join("\n");
+  return {
+    impressum: {n: "Impressum", teile: [{t: "titel", x: {h: "Impressum", p: ""}}, text(m.name && a.inhaber && m.name !== a.inhaber ? m.name : "Anbieter", wer), text("Kontakt", wie),
+      ...(a.register ? [text("Register", a.register)] : []), ...(a.ustid ? [text("Umsatzsteuer", "Identifikationsnummer: " + a.ustid)] : []), ...(a.aufsicht ? [text("Aufsicht und Beruf", a.aufsicht)] : [])]},
+    datenschutz: {n: "Datenschutz", teile: [{t: "titel", x: {h: "Datenschutz", p: "Diese Webseite kommt mit wenigen Daten aus. Hier steht, welche das sind."}},
+      text("Verantwortlich", wer, wie),
+      text("Besuch der Webseite", `Diese Webseite liegt bei ${m.wirt || "[Name und Anschrift Ihres Anbieters]"}. Beim Aufruf verarbeitet der Server Ihre IP-Adresse, den Zeitpunkt und die aufgerufene Seite. Das ist nötig, um die Webseite anzuzeigen und vor Angriffen zu schützen.`, "Rechtsgrundlage ist unser berechtigtes Interesse an einer sicheren Webseite, Art. 6 Abs. 1 lit. f DSGVO." + (m.wirt ? " Ein Protokoll der Besuche wird nicht angelegt." : " Protokolle werden gelöscht nach: [Dauer bei Ihrem Anbieter]")),
+      ...(hatFormular(web) ? [text("Kontaktformular", "Schreiben Sie uns über das Formular, bekommen wir Ihren Namen, Ihre E-Mail-Adresse und Ihre Nachricht als E-Mail. Auf der Webseite selbst wird davon nichts gespeichert.", "Wir nutzen die Angaben nur, um Ihnen zu antworten, Art. 6 Abs. 1 lit. b und f DSGVO. Wir löschen sie, sobald alles geklärt ist und keine Aufbewahrungspflicht besteht.")] : []),
+      text("Cookies und fremde Dienste", "Diese Webseite setzt keine Cookies. Schriften und Bilder kommen von ihr selbst, andere Anbieter erfahren nichts von Ihrem Besuch."),
+      text("Ihre Rechte", "Sie können Auskunft über Ihre Daten verlangen und sie berichtigen, löschen, einschränken oder sich herausgeben lassen. Der Verarbeitung aus berechtigtem Interesse können Sie widersprechen. Eine Nachricht genügt.", "Außerdem können Sie sich bei einer Datenschutzbehörde beschweren.")]},
+    danke: {n: "Danke", teile: [{t: "titel", x: {h: "Danke", p: "Ihre Nachricht ist angekommen. Wir melden uns bald."}}]},
+    "404": {n: "Nicht gefunden", teile: [{t: "titel", x: {h: "Hier ist nichts", p: "Diese Seite gibt es nicht oder nicht mehr. Über das Menü oben geht es weiter."}}]}
+  };
+}
+/* Zeichnet eine dieser Seiten im Rahmen der Webseite. Im Menü steht sie nicht. */
+function baueNeben(z, web, m, name) {
+  const {n, teile} = nebenseiten(web, m)[name];
+  const s = {k: 1e6, n, teile: teile.map((t, i) => ({v: 0, g: 0, n: 0, b: {}, l: {}, ...t, k: 1e6 + 1 + i}))}, ganz = {...web, seiten: [...web.seiten, s]};
+  return baueSeite(z, m, {web: ganz, nr: web.seiten.length}).split(`<a href="${dateien(ganz).get(s.k)}" aria-current="page">${esc(n)}</a>`).join("").replace('<main>', '<main class="amtlich">');
+}
+/* So heißt die Webseite in Suchmaschinen, im Browser und beim Teilen. Ohne eigene Worte entsteht ein Vorschlag. */
+const ortsname = m => (m.a?.ort || "").replace(/^(?:[A-Z]{1,2}-)?\d{4,5}\s+/, "");
+const suchtitel = m => m.a?.titel || (m.name || "Lorem ipsum") + (ortsname(m) ? " in " + ortsname(m) : "");
+const suchtext = m => {
+  if (m.a?.beschreibung) return m.a.beschreibung;
+  const b = finde(BRANCHEN, m.branche), ort = ortsname(m), satz = t => t && t.replace(/[^.!?]$/, "$&.");
+  return [satz(m.slogan || b?.slogan || "Lorem ipsum dolor sit amet"), ort && satz(`${b ? b.name : m.name || "Willkommen"} in ${ort}`), m.a?.tel && satz("Telefon " + m.a.tel)].filter(Boolean).join(" ").slice(0, 160);
+};
+/* Kleines Zeichen für den Reiter im Browser: der erste Buchstabe in den eigenen Farben */
+const symbolSVG = (z, m) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="${Math.min(32, z.r)}" fill="#${z.a}"/><text x="32" y="46" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="40" fill="#${aufFarbe(z.a)}">${esc([...(m.name || "L").trim()][0]?.toUpperCase() || "L")}</text></svg>`;
+/* Aus einem Namen wird eine Adresse: „Bäckerei Übel & Söhne“ zu baeckerei-uebel-soehne */
+const alsAdresse = t => String(t).toLowerCase().replace(/[äöüß]/g, b => ({ä: "ae", ö: "oe", ü: "ue", ß: "ss"})[b]).normalize("NFD").replace(/\p{M}/gu, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+/, "").slice(0, 40).replace(/-+$/, "");
+/* Ohne diese Angaben darf eine geschäftliche Webseite nicht online gehen. */
+const FEHLT = {inhaber: "Name oder Firma", strasse: "Straße", ort: "Ort", mail: "E-Mail"};
+const fehlendeAngaben = m => Object.keys(FEHLT).filter(k => !m.a?.[k] || (k === "mail" && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(m.a.mail)));

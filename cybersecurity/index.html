@@ -208,7 +208,11 @@
         <label data-nur="angebot">Was soll die Seite erreichen?<textarea id="b-ziel" rows="3" maxlength="600" placeholder="Neue Kundschaft aus der Umgebung findet Öffnungszeiten und bestellt vor."></textarea></label>
         <fieldset data-nur="angebot"><legend>Was soll die Seite können?</legend><div class="marken" id="b-funktionen"></div></fieldset>
         <label data-nur="angebot">Wunschtermin<input type="text" id="b-termin" maxlength="60" placeholder="Im Frühjahr"></label>
-                        <button type="button" class="knopf leer" id="b-leeren">Angaben leeren</button>
+        <details><summary>Angaben für Impressum, Datenschutz und Suche</summary><div class="auftritt">
+          <label>Name oder Firma<input type="text" data-angabe="inhaber"></label><label>Straße und Hausnummer<input type="text" data-angabe="strasse"></label><label>PLZ und Ort<input type="text" data-angabe="ort"></label>
+          <label>Telefon<input type="tel" data-angabe="tel"></label><label>E-Mail<input type="email" data-angabe="mail"></label><label>Registereintrag<input type="text" data-angabe="register"></label><label>Umsatzsteuer-ID<input type="text" data-angabe="ustid"></label><label>Aufsicht, Kammer, Berufsbezeichnung<input type="text" data-angabe="aufsicht"></label>
+          <label>Titel in der Suche<input type="text" data-angabe="titel"></label><label>Beschreibung in der Suche<input type="text" data-angabe="beschreibung"></label><label>Eigene Domain<input type="text" data-angabe="domain" placeholder="www.beispiel.de"></label></div></details>
+        <button type="button" class="knopf leer" id="b-leeren">Angaben leeren</button>
       </form>
             <div class="blatt"><pre id="btext" tabindex="0"></pre>
         <div class="knoepfe"><button type="button" class="knopf leer" data-kopiere="#btext">Briefing kopieren</button><button type="button" class="knopf leer" id="b-laden">Als Datei laden</button></div>

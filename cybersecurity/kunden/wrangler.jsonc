@@ -6,16 +6,26 @@
   "compatibility_date": "2026-12-01",
   "keep_names": false,
   "preview_urls": false,
-  "assets": {"directory": "./seite", "binding": "ASSETS", "run_worker_first": ["/api/*", "/.well-known/security.txt"]},
+  "assets": {"directory": "./seite", "binding": "ASSETS", "run_worker_first": true},
   "send_email": [{"name": "MAIL"}],
-  // Bezahlte Entwürfe, verschlüsselt und höchstens 31 Tage. Den Speicher legt wrangler beim ersten Hochladen selbst an.
+  // Bezahlte Entwürfe, verschlüsselt und höchstens 31 Tage, dazu die Webseiten von Kunden. Den Speicher legt wrangler beim ersten Hochladen selbst an.
   "kv_namespaces": [{"binding": "ABLAGE"}],
   // Je Anschluss und Weg 6 Anfragen in der Minute, insgesamt 60
   "ratelimits": [
     {"name": "BREMSE", "namespace_id": "9111", "simple": {"limit": 6, "period": 60}},
     {"name": "BREMSE_GESAMT", "namespace_id": "9112", "simple": {"limit": 60, "period": 60}}
   ],
+  // Einmal am Tag an Webseiten erinnern, deren Zeit bald endet
+  "triggers": {"crons": ["17 6 * * *"]},
+  // Webseiten von Kunden: erst *.deine-seitendomain bei Cloudflare einrichten, dann hier eintragen
+  // "routes": [{"pattern": "*.example.com/*", "zone_name": "example.com"}],
   "vars": {
+    "ADRESSE": "",      // Adresse des Baukastens, z. B. "https://baukasten.example.com"
+    "SEITEN_DOMAIN": "",    // Domain nur für Webseiten von Kunden. Leer: „Online stellen“ kommt als Anfrage zu dir
+    "SEITEN_PREIS": "",     // Endpreis für den ganzen Zeitraum, z. B. "99.00"
+    "SEITEN_MONATE": "12",
+    "SEITEN_ANBIETER": "",  // Name und Anschrift des Betreibers, steht in der Datenschutzerklärung jeder Kundenseite
+    "GESPERRT": "",         // Namen gesperrter Webseiten, mit Komma getrennt
     "PREIS": "",        // Endpreis für den Code, z. B. "149.00". Leer: kein Sofortkauf
     "WAEHRUNG": "EUR",  // EUR oder CHF
     "SICHERHEITSKONTAKT": ""  // z. B. "mailto:sicherheit@example.com", ergibt /.well-known/security.txt

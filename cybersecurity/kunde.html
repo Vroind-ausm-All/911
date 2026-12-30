@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Webseite selbst gestalten</title>
-<meta name="description" content="In acht Schritten zur eigenen Webseite: auswählen, was gefällt, und das Ergebnis sofort sehen.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23e2001a'/><circle cx='62' cy='40' r='24' fill='%23fff'/><path d='M14 72h72v12H14z' fill='%23fff'/></svg>">
-<link rel="preload" href="fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="description" content="In zehn Schritten zur eigenen Webseite: auswählen, was gefällt, das Ergebnis sofort sehen und online stellen.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23f7f7f4'/><path d='M4 40l92-5v26L4 66z' fill='%23ff4a36'/><circle cx='66' cy='58' r='26' fill='%23006d77' style='mix-blend-mode:multiply'/></svg>">
+<link rel="preload" href="marke/special-gothic-expanded.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="marke/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/handbuch.css">
 <link rel="stylesheet" href="css/kunde.css">
 </head>
@@ -14,9 +15,9 @@
 <a class="sprung" href="#ablauf">Direkt zur Auswahl</a>
 
 <header class="leiste">
-  <a class="marke" id="marke"><i></i><span id="markenname">Webseite selbst gestalten</span></a>
+  <a class="marke" id="marke"><span id="markenname">Webseite selbst gestalten</span><i></i></a>
   <nav aria-label="Schritte"><ol id="schritte"></ol></nav>
-  <button id="thema" type="button" class="rund" aria-label="Helles oder dunkles Farbschema"><svg viewBox="0 0 20 20" width="18" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+  <button id="thema" type="button" class="schalter" aria-label="Helles oder dunkles Farbschema"><i></i><b></b></button>
 </header>
 
 <main id="ablauf" class="innen ablauf">
@@ -25,10 +26,11 @@
 <section class="schritt" data-schritt="betrieb" data-kurz="Betrieb">
   <h1 class="tief" data-t="Worum geht es?" tabindex="-1"><span>Worum geht es?</span></h1>
   <p class="einstieg">Ihre Webseite entsteht, während Sie auswählen. Sie können nichts kaputt machen und alles später ändern.</p>
-  <label class="gross">Wie heißt Ihr Betrieb?<input type="text" id="s-name" maxlength="80" autocomplete="organization" placeholder="Bäckerei Lorem"></label>
+  <div class="namensfeld"><label>Wie heißt Ihr Betrieb?<input type="text" id="s-name" maxlength="80" autocomplete="organization" placeholder="Bäckerei Lorem"></label>
+    <canvas id="wand" class="wand" data-zeilen="2" aria-hidden="true"></canvas></div>
   <fieldset><legend>Was machen Sie?</legend><div class="marken" id="s-branche"></div></fieldset>
   <fieldset><legend>Was soll die Webseite für Sie tun?</legend><div class="marken" id="s-zweck"></div></fieldset>
-  <label class="gross">Ein Satz, der Sie beschreibt<input type="text" id="s-slogan" maxlength="60" autocomplete="off" placeholder="Ein kurzer Satz"></label>
+  <label class="gross satzfeld">Ein Satz, der Sie beschreibt<input type="text" id="s-slogan" maxlength="60" autocomplete="off" placeholder="Ein kurzer Satz"></label>
   <fieldset class="logofeld"><legend>Haben Sie ein Logo?</legend>
     <div class="logozeile"><label class="knopf leer" for="s-logo" id="s-logotext">Logo auswählen</label><input type="file" id="s-logo" class="unsichtbar" accept="image/png,image/jpeg,image/webp,image/svg+xml">
       <span id="s-logobild" hidden></span><button type="button" class="rund" id="s-logoweg" aria-label="Logo entfernen" hidden><svg viewBox="0 0 10 10" width="12" aria-hidden="true"><path d="M1 1l8 8M9 1 1 9" stroke="currentColor" stroke-width="1.6"/></svg></button></div>
@@ -90,25 +92,55 @@
   </div>
 </section>
 
+<section class="schritt" data-schritt="kontakt" data-kurz="Kontakt" hidden>
+  <h1 class="tief" data-t="Wer steckt dahinter?" tabindex="-1"><span>Wer steckt dahinter?</span></h1>
+  <p class="einstieg">Jede geschäftliche Webseite braucht ein Impressum und eine Datenschutzerklärung. Beides entsteht aus diesen Angaben. In der Vorschau sehen Sie es sofort.</p>
+  <div class="felder">
+    <label class="breit">Ihr Name oder Ihre Firma<input type="text" data-angabe="inhaber" id="a-inhaber" autocomplete="name" placeholder="Lorem Ipsum oder Ipsum GmbH, vertreten durch Lorem Dolor"></label>
+    <label>Straße und Hausnummer<input type="text" data-angabe="strasse" id="a-strasse" autocomplete="street-address" placeholder="Musterstraße 1"></label>
+    <label>Postleitzahl und Ort<input type="text" data-angabe="ort" id="a-ort" placeholder="12345 Musterstadt"></label>
+    <label>E-Mail<input type="email" data-angabe="mail" id="a-mail" autocomplete="email" placeholder="hallo@beispiel.de"></label>
+    <label>Telefon<input type="tel" data-angabe="tel" id="a-tel" autocomplete="tel" placeholder="01234 567890"></label>
+  </div>
+  <details class="vertiefung"><summary>Eingetragene Firma, Handwerk oder Heilberuf?</summary><div class="felder">
+    <label class="breit">Registereintrag<input type="text" data-angabe="register" placeholder="Amtsgericht Musterstadt, HRB 12345"></label>
+    <label class="breit">Umsatzsteuer-ID<input type="text" data-angabe="ustid" placeholder="DE123456789"></label>
+    <label class="breit">Beruf, Kammer oder Aufsicht<input type="text" data-angabe="aufsicht" placeholder="Zahnärztin, Deutschland, Zahnärztekammer Musterland"></label></div></details>
+  <p class="klein">Die Texte sind eine Vorlage und keine Rechtsberatung. Bei besonderen Berufen oder zusätzlichen Diensten lassen Sie bitte jemanden vom Fach darüberschauen.</p>
+</section>
+
+<section class="schritt" data-schritt="adresse" data-kurz="Adresse" hidden>
+  <h1 class="tief" data-t="Wie findet man Sie?" tabindex="-1"><span>Wie findet man Sie?</span></h1>
+  <div class="namensfeld" id="wunschfeld" hidden><label>Ihre Wunschadresse<span class="wunsch"><input type="text" id="a-wunsch" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="wunsch-stand"><span id="wunsch-ende"></span></span></label><p id="wunsch-stand" role="status"></p></div>
+  <label class="gross" id="domainfeld"><span id="domain-frage">Welche Adresse soll Ihre Webseite haben?</span><input type="text" data-angabe="domain" id="a-domain" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="www.beispiel.de"></label>
+  <div class="fundorte" aria-hidden="true">
+    <figure class="treffer"><figcaption>In der Suche</figcaption><div><p><img alt=""><span></span></p><b></b><p></p></div></figure>
+    <figure class="nachricht"><figcaption>Als Nachricht geteilt</figcaption><div><span></span><b></b><p></p></div></figure>
+  </div>
+  <label class="gross">Überschrift in der Suche<input type="text" data-angabe="titel" id="a-titel" autocomplete="off"></label>
+  <label class="gross">Zwei Sätze dazu<textarea data-angabe="beschreibung" id="a-beschreibung" rows="3"></textarea></label>
+  <p class="klein">Beides ist schon ausgefüllt, wenn Sie nichts eintragen.</p>
+</section>
+
 <section class="schritt" data-schritt="briefing" data-kurz="Fertig" id="briefing" hidden>
-  <h1 class="tief" data-t="Gefällt sie Ihnen?" tabindex="-1"><span>Gefällt sie Ihnen?</span></h1>
+  <h1 class="tief" data-t="Kann es losgehen?" tabindex="-1"><span>Kann es losgehen?</span></h1>
   <div id="b-bestellung" class="danke" tabindex="-1" hidden></div>
-  <dl id="k-summe" class="summe"></dl>
-  <div class="knoepfe"><button type="button" class="knopf leer" id="teilen">Entwurf jemandem zeigen</button></div>
+  <ul id="startklar" class="startklar" aria-label="Was noch fehlt"></ul>
   <form id="bform" autocomplete="off">
     <fieldset class="wege"><legend>Wie geht es weiter?</legend>
-      <label><input type="radio" name="weg" value="angebot"><span><b>Fertig einrichten lassen</b>Sie bekommen ein Angebot. Ihre Webseite wird eingerichtet, mit Ihren Texten und Fotos.</span></label>
-      <label><input type="radio" name="weg" value="kauf"><span><b>Selbst online stellen<i id="kaufpreis"></i></b>Sie bekommen alle Dateien und stellen die Webseite selbst ins Internet. Eine Anleitung liegt bei.</span></label></fieldset>
-    <label>Name des Betriebs<input type="text" id="b-name" maxlength="80" placeholder="Bäckerei Lorem"></label>
+      <label class="top"><input type="radio" name="weg" value="online"><span><b>Online stellen<i id="onlinepreis"></i></b><span id="online-text">Ihre Webseite geht so online, wie Sie sie hier sehen. Texte und Bilder ändern Sie später genauso einfach.</span></span></label>
+      <label><input type="radio" name="weg" value="angebot"><span><b>Einrichten lassen</b>Sie bekommen ein Angebot. Texte und Fotos werden für Sie eingesetzt.</span></label>
+      <label><input type="radio" name="weg" value="kauf"><span><b>Dateien mitnehmen<i id="kaufpreis"></i></b>Sie bekommen die ganze Webseite als Dateien, für Ihren eigenen Anbieter.</span></label></fieldset>
     <label data-nur="angebot">Was ist Ihnen besonders wichtig?<textarea id="b-ziel" rows="3" maxlength="600" placeholder="Neue Gäste aus der Umgebung finden unsere Öffnungszeiten."></textarea></label>
     <fieldset data-nur="angebot"><legend>Was soll die Webseite können?</legend><div class="marken" id="b-funktionen"></div></fieldset>
     <label data-nur="angebot">Bis wann?<input type="text" id="b-termin" maxlength="60" placeholder="Im Frühjahr"></label>
     <label data-nur="kauf">Wo soll die Webseite liegen?<select id="ablage"><option value="cloudflare">Bei Cloudflare, ich habe noch keinen Anbieter</option><option value="webspace">Bei meinem Anbieter, z. B. Ionos oder Strato</option></select></label>
-    <div class="kontakt"><label>Ihr Name<input type="text" id="b-wer" maxlength="80" autocomplete="name" aria-describedby="b-fehler"></label>
+    <div class="felder"><label>Name des Betriebs<input type="text" id="b-name" maxlength="80" placeholder="Bäckerei Lorem"></label>
+    <label>Ihr Name<input type="text" id="b-wer" maxlength="80" autocomplete="name" aria-describedby="b-fehler"></label>
     <label>E-Mail<input type="email" id="b-mail2" maxlength="120" autocomplete="email" aria-describedby="b-fehler"></label>
     <label>Telefon, wenn Sie möchten<input type="tel" id="b-tel" maxlength="40" autocomplete="tel"></label>
     <label class="falle" aria-hidden="true">Firma 2<input type="text" id="b-firma2" tabindex="-1" autocomplete="off"></label></div>
-    <p class="klein" data-nur="kauf">Shop, Kundenbereich und Terminbuchung sind hier nicht enthalten. Dafür gibt es das Angebot.</p>
+    <p class="klein" data-nur="kauf online">Shop, Kundenbereich und Terminbuchung sind hier nicht enthalten. Dafür gibt es das Angebot.</p>
     <label class="haken" id="agb-zeile" hidden><input type="checkbox" id="b-agb"><span id="agb-text"></span></label>
     <p id="b-fehler" role="alert" hidden></p>
     <div class="knoepfe"><button type="button" class="knopf gross" id="b-senden">Angebot anfordern</button></div>
@@ -120,6 +152,10 @@
       <p class="klein">Alles bleibt in diesem Browser, bis Sie es selbst abschicken.</p></details>
   </form>
   <div id="b-danke" class="danke" tabindex="-1" hidden></div>
+  <details class="vertiefung"><summary>Darum müssen Sie sich nicht kümmern</summary><ul class="erledigt" id="erledigt"></ul></details>
+  <details class="vertiefung"><summary>Ihre Auswahl</summary><dl id="k-summe" class="summe"></dl></details>
+  <details class="vertiefung" id="vergessen" hidden><summary>Schon online? Webseite ändern</summary><form id="vform"><label>Adresse Ihrer Webseite<input type="text" id="v-name" maxlength="120" autocomplete="off" autocapitalize="none" spellcheck="false"></label><div class="knoepfe"><button class="knopf">Link zum Ändern schicken</button></div><p class="klein" role="status" id="v-stand">Er geht an die E-Mail-Adresse, die Sie bei der Bestellung angegeben haben.</p></form></details>
+  <div class="knoepfe"><button type="button" class="knopf leer" id="teilen">Entwurf jemandem zeigen</button></div>
 </section>
 </div>
 
@@ -133,13 +169,14 @@
     <button type="button" id="vor">Wiederholen</button>
     <button type="button" id="gross" aria-pressed="false">Groß</button>
   </div>
+  <p class="adresszeile" aria-hidden="true"><img id="adresszeichen" alt=""><span id="adresszeile"></span></p>
   <div class="seitenreiter" id="seitenreiter" role="tablist" aria-label="Seiten Ihrer Webseite"></div>
   <div class="rahmen" id="rahmen"><div id="vorschau" tabindex="0" role="region" aria-label="Vorschau Ihrer Webseite"></div></div>
   <p class="hinweis" id="hinweis" role="status"></p>
 </div>
 </main>
 
-<footer class="innen schluss"><p id="anbieter"></p><p>Platzhaltertexte und Beispielfotos lassen sich ersetzen. Schriften unter der <a href="fonts/LIZENZEN.txt">SIL Open Font License</a>. Keine Cookies, keine fremden Server.</p><p id="recht" hidden></p></footer>
+<footer class="innen schluss"><p id="anbieter"></p><p>Platzhaltertexte und Beispielfotos lassen sich ersetzen. Schriften der Entwürfe unter der <a href="fonts/LIZENZEN.txt">SIL Open Font License</a>. Keine Cookies, keine fremden Server.</p><p id="recht" hidden></p></footer>
 
 <nav class="fuehrung" aria-label="Weiter und zurück"><div class="innen">
   <button type="button" class="knopf leer" id="f-zurueck">Zurück</button>
@@ -164,6 +201,7 @@
 <script src="js/fotos.js"></script>
 <script src="js/bau.js"></script>
 <script src="js/seiten.js"></script>
+<script src="js/druck.js"></script>
 <script src="js/studio.js"></script>
 </body>
 </html>

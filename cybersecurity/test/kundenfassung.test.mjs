@@ -34,6 +34,6 @@ test("Kunden werden gesiezt", () => {
   assert.equal(treffer, null, treffer?.join("\n"));
 });
 
-test("Acht Schritte in fester Reihenfolge", () => {
-  assert.deepEqual([...seite.matchAll(/data-schritt="(\w+)"/g)].map(m => m[1]), ["betrieb", "eindruck", "farbe", "schrift", "anordnung", "bewegung", "inhalt", "briefing"]);
+test("Zehn Schritte in fester Reihenfolge", () => {
+  assert.deepEqual([...seite.matchAll(/data-schritt="(\w+)"/g)].map(m => m[1]), ["betrieb", "eindruck", "farbe", "schrift", "anordnung", "bewegung", "inhalt", "kontakt", "adresse", "briefing"]);
 });
