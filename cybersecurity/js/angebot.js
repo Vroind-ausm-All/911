@@ -24,7 +24,7 @@ function lies(text) {
   const block = n => { const t = (teile[n] || []).join("\n").trim(); return t === "noch offen" ? "" : t; };
   const paare = n => Object.fromEntries(punkte(n).map(z => { const i = z.indexOf(": "); return [z.slice(0, i), z.slice(i + 2)]; })), kontakt = paare("Kontakt"), auf = paare("Auftritt");
   const code = text.match(/(?:entwurf|rezept)-[\w.~-]+/)?.[0];
-  return {code, web: code && ausWebCode(code), art: /online stellen/.test(teile.Wunsch) ? "online" : teile.art || "angebot", ablage: teile.art === "kauf" ? /Cloudflare/.test(teile.Wunsch) ? "cloudflare" : "webspace" : "", projekt: teile.projekt === "Projekt ohne Namen" ? "" : teile.projekt || "", kunde: kontakt.Name || "", mail: kontakt["E-Mail"] || "",
+  return {code, web: code && ausWebCode(code), art: /online stellen/.test(teile.Wunsch) ? "online" : teile.art || "angebot", ablage: teile.art === "kauf" ? Object.keys(ABLAGEN).find(a => String(teile.Wunsch).includes(ABLAGEN[a])) || "webspace" : "", projekt: teile.projekt === "Projekt ohne Namen" ? "" : teile.projekt || "", kunde: kontakt.Name || "", mail: kontakt["E-Mail"] || "",
     slogan: auf.Slogan || "", branche: auf.Branche || "", vorgang: block("Vorgang").split("\n")[0], ziel: block("Ziel"), termin: block("Wunschtermin"), seiten: "Seiten" in teile ? punkte("Seiten").map(s => s.split(": ")[0]) : null, funktionen: "Funktionen" in teile ? punkte("Funktionen") : null};
 }
 $(".angebot-form").addEventListener("submit", e => e.preventDefault());

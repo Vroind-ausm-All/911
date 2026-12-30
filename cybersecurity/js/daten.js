@@ -185,8 +185,19 @@ const BRANCHEN = [
   {id:"technik",  name:"Software, Technik",  stile:["bento","terminal","glas","swiss"], slogan:"Weniger klicken, mehr schaffen", knopf:["Kostenlos testen","Funktionen"], h2:"Funktionen", karten:["Übersicht","Automatik","Berichte","Schnittstellen","Sicherheit","Hilfe"],
    seiten:[["Funktionen","Leistungen"],["Preise","Preise"],["Kontakt","Kontakt"]], start:["kopfbild","karten","textbild","preise","fragen","aufruf"], ueber:"Alles an einem Ort", ruf:"Einfach ausprobieren"},
   {id:"verein",   name:"Verein, Bildung",    stile:["pop","swiss","organisch","bento"], slogan:"Gemeinsam geht mehr", knopf:["Mitmachen","Programm"], h2:"Programm", karten:["Kurse","Termine","Gruppen","Räume","Spenden","Mitglied werden"],
-   seiten:[["Programm","Leistungen"],["Über uns","Über uns"],["Kontakt","Kontakt"]], start:["kopfbild","karten","textbild","galerie","aufruf"], ueber:"Wer wir sind", ruf:"Machen Sie mit"}
+   seiten:[["Programm","Leistungen"],["Über uns","Über uns"],["Kontakt","Kontakt"]], start:["kopfbild","karten","textbild","galerie","aufruf"], ueber:"Wer wir sind", ruf:"Machen Sie mit"},
+  /* Private Anlässe. privat: kein Betrieb, Anschrift freiwillig. still: steht ohne eigene Entscheidung nicht in Suchmaschinen.
+     fotos: feste Reihenfolge, das erste ist das Kopfbild. eigen: Beispieltexte, die zu einem Betrieb nicht passen würden. */
+  {id:"feier",    name:"Hochzeit, Feier",    privat:true, still:true, beispiel:"Lorem und Ipsum", stile:["organisch","editorial","kino","pop"], slogan:"Wir feiern, und Sie sind dabei", knopf:["Zusagen","Zum Ablauf"], h2:"Gut zu wissen", karten:["Anreise","Übernachten","Essen","Kinder","Musik","Geschenke"],
+   fotos:["boot","torte","gastraum","waldweg","cafe","duenen","kueste","nebel","fruehstueck"], eigen:{ablauf:["Der Tag","Ankommen","Trauung","Essen","Tanzen"], zeiten:["Wann und wo","Trauung","Empfang","Feier"], ort:["So finden Sie hin","Gutshof Lorem\nMusterstraße 1\n12345 Musterstadt"], fragen:["Was ziehe ich an?","Wo kann ich schlafen?","Sind Kinder dabei?","Was wünschen Sie sich?"], kontakt:"Sind Sie dabei?", betreff:"Zusage"},
+   seiten:[["Ablauf","Ablauf"],["Anfahrt","Anfahrt"],["Zusagen","Kontakt"]], start:["kopfbild","textbild","ablauf","zeiten","galerie","aufruf"], ueber:"Wie alles anfing", ruf:"Feiern Sie mit?"},
+  {id:"ich",      name:"Bewerbung, über mich", privat:true, beispiel:"Lorem Ipsum", stile:["swiss","editorial","bento","glas"], slogan:"Schön, dass Sie hier sind", knopf:["Schreiben Sie mir","Mein Weg"], h2:"Das kann ich", karten:["Beruf","Projekte","Sprachen","Werkzeuge","Ehrenamt","Freizeit"],
+   fotos:["schreibtisch","laeufer","buecher","notizbuch","objektiv","wendeltreppe","schreiben"], eigen:{ablauf:["Mein Weg","Schule","Ausbildung","Erste Stelle","Heute"], fragen:["Wann könnte ich anfangen?","Wo möchte ich arbeiten?","Was ist mir wichtig?","Wie erreichen Sie mich?"], kontakt:"Schreiben Sie mir"},
+   seiten:[["Mein Weg","Ablauf"],["Projekte","Referenzen"],["Kontakt","Kontakt"]], start:["kopfbild","textbild","karten","ablauf","zitat","aufruf"], ueber:"Kurz zu mir", ruf:"Lernen wir uns kennen?"}
 ];
+/* Kostenloser Platz im Netz für Kunden ohne eigenen Anbieter. Sie legen ihre Webseite dort auf ein eigenes Konto.
+   Name, Adresse zum Ablegen, Anschrift für die Datenschutzseite: nur hier ändern, danach bauen.mjs. Stand Dezember 2026. */
+const PLATZ = {name:"Netlify", url:"https://app.netlify.com/drop", anschrift:"Netlify, Inc., 101 2nd Street, San Francisco, CA 94105, USA", regeln:"www.netlify.com/privacy"};
 const WIRKUNGEN = [
   {id:"klar",      name:"Klar und sachlich",    stile:["swiss","bento","editorial"]},
   {id:"edel",      name:"Edel und ruhig",       stile:["editorial","kino","organisch"]},
@@ -213,5 +224,7 @@ const VORLAGEN = {
   "Preise":     ["titel","preise","fragen","aufruf"],
   "Blog":       ["titel","karten","text"],
   "Karriere":   ["titel","textbild","ablauf","kontakt"],
+  "Ablauf":     ["titel","ablauf","textbild"],
+  "Anfahrt":    ["titel","zeiten","fragen"],
   "Kontakt":    ["titel","kontakt","zeiten"]
 };

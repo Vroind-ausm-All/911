@@ -186,8 +186,19 @@ const BRANCHEN = [
   {id:"technik",  name:"Software, Technik",  stile:["bento","terminal","glas","swiss"], slogan:"Weniger klicken, mehr schaffen", knopf:["Kostenlos testen","Funktionen"], h2:"Funktionen", karten:["Übersicht","Automatik","Berichte","Schnittstellen","Sicherheit","Hilfe"],
    seiten:[["Funktionen","Leistungen"],["Preise","Preise"],["Kontakt","Kontakt"]], start:["kopfbild","karten","textbild","preise","fragen","aufruf"], ueber:"Alles an einem Ort", ruf:"Einfach ausprobieren"},
   {id:"verein",   name:"Verein, Bildung",    stile:["pop","swiss","organisch","bento"], slogan:"Gemeinsam geht mehr", knopf:["Mitmachen","Programm"], h2:"Programm", karten:["Kurse","Termine","Gruppen","Räume","Spenden","Mitglied werden"],
-   seiten:[["Programm","Leistungen"],["Über uns","Über uns"],["Kontakt","Kontakt"]], start:["kopfbild","karten","textbild","galerie","aufruf"], ueber:"Wer wir sind", ruf:"Machen Sie mit"}
+   seiten:[["Programm","Leistungen"],["Über uns","Über uns"],["Kontakt","Kontakt"]], start:["kopfbild","karten","textbild","galerie","aufruf"], ueber:"Wer wir sind", ruf:"Machen Sie mit"},
+  /* Private Anlässe. privat: kein Betrieb, Anschrift freiwillig. still: steht ohne eigene Entscheidung nicht in Suchmaschinen.
+     fotos: feste Reihenfolge, das erste ist das Kopfbild. eigen: Beispieltexte, die zu einem Betrieb nicht passen würden. */
+  {id:"feier",    name:"Hochzeit, Feier",    privat:true, still:true, beispiel:"Lorem und Ipsum", stile:["organisch","editorial","kino","pop"], slogan:"Wir feiern, und Sie sind dabei", knopf:["Zusagen","Zum Ablauf"], h2:"Gut zu wissen", karten:["Anreise","Übernachten","Essen","Kinder","Musik","Geschenke"],
+   fotos:["boot","torte","gastraum","waldweg","cafe","duenen","kueste","nebel","fruehstueck"], eigen:{ablauf:["Der Tag","Ankommen","Trauung","Essen","Tanzen"], zeiten:["Wann und wo","Trauung","Empfang","Feier"], ort:["So finden Sie hin","Gutshof Lorem\nMusterstraße 1\n12345 Musterstadt"], fragen:["Was ziehe ich an?","Wo kann ich schlafen?","Sind Kinder dabei?","Was wünschen Sie sich?"], kontakt:"Sind Sie dabei?", betreff:"Zusage"},
+   seiten:[["Ablauf","Ablauf"],["Anfahrt","Anfahrt"],["Zusagen","Kontakt"]], start:["kopfbild","textbild","ablauf","zeiten","galerie","aufruf"], ueber:"Wie alles anfing", ruf:"Feiern Sie mit?"},
+  {id:"ich",      name:"Bewerbung, über mich", privat:true, beispiel:"Lorem Ipsum", stile:["swiss","editorial","bento","glas"], slogan:"Schön, dass Sie hier sind", knopf:["Schreiben Sie mir","Mein Weg"], h2:"Das kann ich", karten:["Beruf","Projekte","Sprachen","Werkzeuge","Ehrenamt","Freizeit"],
+   fotos:["schreibtisch","laeufer","buecher","notizbuch","objektiv","wendeltreppe","schreiben"], eigen:{ablauf:["Mein Weg","Schule","Ausbildung","Erste Stelle","Heute"], fragen:["Wann könnte ich anfangen?","Wo möchte ich arbeiten?","Was ist mir wichtig?","Wie erreichen Sie mich?"], kontakt:"Schreiben Sie mir"},
+   seiten:[["Mein Weg","Ablauf"],["Projekte","Referenzen"],["Kontakt","Kontakt"]], start:["kopfbild","textbild","karten","ablauf","zitat","aufruf"], ueber:"Kurz zu mir", ruf:"Lernen wir uns kennen?"}
 ];
+/* Kostenloser Platz im Netz für Kunden ohne eigenen Anbieter. Sie legen ihre Webseite dort auf ein eigenes Konto.
+   Name, Adresse zum Ablegen, Anschrift für die Datenschutzseite: nur hier ändern, danach bauen.mjs. Stand Dezember 2026. */
+const PLATZ = {name:"Netlify", url:"https://app.netlify.com/drop", anschrift:"Netlify, Inc., 101 2nd Street, San Francisco, CA 94105, USA", regeln:"www.netlify.com/privacy"};
 const WIRKUNGEN = [
   {id:"klar",      name:"Klar und sachlich",    stile:["swiss","bento","editorial"]},
   {id:"edel",      name:"Edel und ruhig",       stile:["editorial","kino","organisch"]},
@@ -214,6 +225,8 @@ const VORLAGEN = {
   "Preise":     ["titel","preise","fragen","aufruf"],
   "Blog":       ["titel","karten","text"],
   "Karriere":   ["titel","textbild","ablauf","kontakt"],
+  "Ablauf":     ["titel","ablauf","textbild"],
+  "Anfahrt":    ["titel","zeiten","fragen"],
   "Kontakt":    ["titel","kontakt","zeiten"]
 };
 
@@ -555,10 +568,16 @@ const EIGENE = new Map();
 var FOTOWEG = id => EIGENE.get(id)?.url || `fotos/klein/${id}.webp`;
 
 /* Angaben zum Betrieb mit der größten Länge. Daraus entstehen Impressum, Datenschutz, Suchtreffer und Adresse. */
-const ANGABEN = {inhaber: 90, strasse: 80, ort: 80, tel: 40, mail: 120, register: 120, ustid: 40, aufsicht: 200, titel: 60, beschreibung: 160, wunsch: 40, domain: 100};
+const ANGABEN = {inhaber: 90, strasse: 80, ort: 80, tel: 40, mail: 120, register: 120, ustid: 40, aufsicht: 200, titel: 60, beschreibung: 160, wunsch: 40, domain: 100, suche: 3};
 const pruefeAngaben = a => Object.fromEntries(Object.entries(ANGABEN).map(([k, max]) => [k, typeof a?.[k] === "string" ? [...a[k].replace(/[\p{C}\s]+/gu, " ").trim()].slice(0, max).join("") : ""]).filter(([, w]) => w));
-const anschrift = m => m.a?.strasse || m.a?.ort ? [m.a.strasse, m.a.ort].filter(Boolean).join("\n") : "Musterstraße 1\n12345 Musterstadt";
-const telefon = m => "Telefon " + (m.a?.tel || "01234 567890");
+/* Beispiele stehen dort nur, bis die echten Angaben kommen. Was dann noch fehlt, fällt weg. */
+const anschrift = m => m.a?.strasse || m.a?.ort ? [m.a.strasse, m.a.ort].filter(Boolean).join("\n") : m.a?.mail ? "" : "Musterstraße 1\n12345 Musterstadt";
+const telefon = m => m.a?.tel ? "Telefon " + m.a.tel : m.a?.mail ? "" : "Telefon 01234 567890";
+const istPrivat = m => !!finde(BRANCHEN, m.branche)?.privat;
+/* Soll die Webseite Suchmaschinen verborgen bleiben? Eine eigene Entscheidung zählt mehr als die Vorgabe des Anlasses. */
+const verborgen = m => m.a?.suche ? m.a.suche === "aus" : !!finde(BRANCHEN, m.branche)?.still;
+/* „einfach“ ist eine Webseite nur aus Dateien. Ein Formular braucht einen Server, dort öffnet ein Knopf das Mailprogramm. */
+const mitFormular = m => m.ablage !== "einfach";
 
 const reihe = (n, f) => Array.from({length: n}, (_, i) => f(i)).join("");
 
@@ -634,9 +653,9 @@ ${reihe(c.n, i => `      <div>${c.el("h3", "t" + i, LOREM[i])}${c.el("p", "e" + 
 .liste p:last-child{grid-column:1/-1;color:var(--leise)}
 @container (max-width:700px){.liste{grid-template-columns:minmax(0,1fr)}}`},
   {id: "ablauf", name: "Ablauf", g: 1, v: ["Nebeneinander", "Untereinander"], n: [2, 4, 8], bau: c => `<section${c.attr("inhalt")}>
-    ${c.h2(c.b ? "So läuft es ab" : "Et justo duo")}
+    ${c.h2(c.b ? c.b.eigen?.ablauf[0] || "So läuft es ab" : "Et justo duo")}
     <ol class="schritte">
-${reihe(c.n, i => `      <li>${c.el("h3", "t" + i, c.b ? ["Sie melden sich", "Wir sprechen darüber", "Wir legen los", "Fertig"][i] || "Schritt " + (i + 1) : LOREM[i])}${c.el("p", "p" + i, SATZ[i % 6])}</li>\n`)}    </ol>
+${reihe(c.n, i => `      <li>${c.el("h3", "t" + i, c.b ? (c.b.eigen?.ablauf.slice(1) || ["Sie melden sich", "Wir sprechen darüber", "Wir legen los", "Fertig"])[i] || "Schritt " + (i + 1) : LOREM[i])}${c.el("p", "p" + i, SATZ[i % 6])}</li>\n`)}    </ol>
   </section>`,
    css: `.schritte{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:calc(var(--raum)*1.5) var(--raum)}
 .schritte li{counter-increment:s;display:grid;grid-template-columns:minmax(0,1fr);gap:.6em;align-content:start}
@@ -660,11 +679,11 @@ ${reihe(c.n, i => `      <div>${c.foto("f" + i, "person")}${c.el("h3", "t" + i, 
 .zitat p{margin-top:var(--raum);color:var(--leise)}
 .zitat.v1{text-align:center}.zitat.v1 blockquote{margin-inline:auto}`},
   {id: "zeiten", name: "Zeiten und Anfahrt", g: 1, v: ["Ohne Foto", "Mit Foto"], n: [1, 3, 7], bau: c => `<section${c.attr("ort")}>
-    <div>${c.h2("Öffnungszeiten")}
-    <dl>${reihe(c.n, i => `<div>${c.el("dt", "t" + i, ["Montag bis Freitag", "Samstag", "Sonntag"][i] || "Nach Absprache")}${c.el("dd", "e" + i, ["00 bis 00 Uhr", "00 bis 00 Uhr", "geschlossen"][i] || "00 bis 00 Uhr")}</div>`)}</dl></div>
-    <div>${c.el("h3", "o", "So finden Sie uns")}
-    ${c.el("p", "p", anschrift(c.m))}
-    ${c.el("p", "p2", telefon(c.m))}</div>${c.v ? "\n    " + c.foto("f") : ""}
+    <div>${c.h2(c.b?.eigen?.zeiten?.[0] || "Öffnungszeiten")}
+    <dl>${reihe(c.n, i => `<div>${c.el("dt", "t" + i, (c.b?.eigen?.zeiten?.slice(1) || ["Montag bis Freitag", "Samstag", "Sonntag"])[i] || "Nach Absprache")}${c.el("dd", "e" + i, (c.b?.eigen?.zeiten ? ["00 Uhr", "00 Uhr", "00 Uhr"] : ["00 bis 00 Uhr", "00 bis 00 Uhr", "geschlossen"])[i] || "00 bis 00 Uhr")}</div>`)}</dl></div>
+    <div>${c.el("h3", "o", c.b?.eigen?.ort?.[0] || "So finden Sie uns")}
+    ${c.el("p", "p", c.b?.eigen?.ort?.[1] || anschrift(c.m))}
+    ${c.el("p", "p2", c.b?.eigen?.ort ? "" : telefon(c.m))}</div>${c.v ? "\n    " + c.foto("f") : ""}
   </section>`,
    css: `.ort{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:calc(var(--raum)*2);align-items:end}
 .ort dl{margin:0}.ort dl div{display:flex;justify-content:space-between;gap:var(--raum);padding:.6em 0;border-top:1px solid color-mix(in srgb,var(--tinte) 30%,transparent)}
@@ -674,7 +693,7 @@ ${reihe(c.n, i => `      <div>${c.foto("f" + i, "person")}${c.el("h3", "t" + i, 
   {id: "fragen", name: "Häufige Fragen", g: 0, n: [2, 4, 12], bau: c => `<section${c.attr("inhalt")}>
     ${c.h2(c.b ? "Häufige Fragen" : "Quis nostrud?")}
     <div class="fragen">
-${reihe(c.n, i => `      <details${c.edit ? " open" : ""}><summary>${c.el("span", "t" + i, c.b ? ["Wie läuft es ab?", "Was kostet es?", "Wie schnell geht es?", "Wie erreiche ich Sie?"][i] || "Noch eine Frage?" : LOREM[i] + " dolor sit?")}</summary>${c.el("p", "p" + i, SATZ[i % 6])}</details>\n`)}    </div>
+${reihe(c.n, i => `      <details${c.edit ? " open" : ""}><summary>${c.el("span", "t" + i, c.b ? (c.b.eigen?.fragen || ["Wie läuft es ab?", "Was kostet es?", "Wie schnell geht es?", "Wie erreiche ich Sie?"])[i] || "Noch eine Frage?" : LOREM[i] + " dolor sit?")}</summary>${c.el("p", "p" + i, SATZ[i % 6])}</details>\n`)}    </div>
   </section>`,
    css: `.fragen{max-width:52rem}.fragen details{border-top:max(1px,var(--rahmen)) solid color-mix(in srgb,var(--tinte) 30%,transparent)}
 .fragen summary{display:flex;justify-content:space-between;gap:var(--raum);padding:.9em 0;font:var(--staerke) var(--h3)/1.25 var(--kopf);cursor:pointer;list-style:none}
@@ -691,11 +710,12 @@ ${reihe(c.n, i => `      <details${c.edit ? " open" : ""}><summary>${c.el("span"
    css: `.lesen p+p{margin-top:1em}.lesen div{max-width:40em}
 .lesen.v1 div{max-width:none;columns:2;column-gap:calc(var(--raum)*2)}
 @container (max-width:700px){.lesen.v1 div{columns:1}}`},
-  {id: "kontakt", name: "Kontaktformular", g: 0, v: ["Mit Adresse", "Nur Formular"], bau: c => `<section${c.attr("kontakt")}>
-    <div>${c.h2(c.b ? "Schreiben Sie uns" : "Consetetur")}
+  {id: "kontakt", name: "Kontakt", g: 0, v: ["Mit Adresse", "Nur Formular"], bau: c => `<section${c.attr("kontakt")}>
+    <div>${c.h2(c.b ? c.b.eigen?.kontakt || "Schreiben Sie uns" : "Consetetur")}
     ${c.el("p", "p", SATZ[1])}${c.v ? "" : `
-    ${c.el("p", "p2", anschrift(c.m) + "\n" + telefon(c.m))}`}</div>
-    <form action="${c.m.ablage === "cloudflare" ? "api/kontakt" : "kontakt.php"}" method="post">
+    ${c.el("p", "p2", [anschrift(c.m), telefon(c.m)].filter(Boolean).join("\n"))}`}</div>
+    ${mitFormular(c.m) ? "" : `<div class="direkt">${c.edit ? c.el("span", "k", "E-Mail schreiben", ' class="knopf"') : `<a class="knopf" href="mailto:${esc(encodeURI(c.m.a?.mail || ""))}?subject=${encodeURIComponent((c.b?.eigen?.betreff || "Nachricht über die Webseite") + (c.m.name ? ": " + c.m.name : ""))}">${esc(c.s.x.k || "E-Mail schreiben")}</a>`}${c.m.a?.mail ? `<p>${esc(c.m.a.mail)}</p>` : ""}</div>
+  </section>`}${!mitFormular(c.m) ? "" : `<form action="${c.m.ablage === "cloudflare" ? "api/kontakt" : "kontakt.php"}" method="post">
       <label>Name<input name="name" autocomplete="name" required maxlength="80"></label>
       <label>E-Mail<input type="email" name="mail" autocomplete="email" required maxlength="120"></label>
       <label>Nachricht<textarea name="nachricht" rows="5" required maxlength="4000"></textarea></label>
@@ -703,7 +723,7 @@ ${reihe(c.n, i => `      <details${c.edit ? " open" : ""}><summary>${c.el("span"
       <p class="hinweis">Ihre Angaben nutzen wir nur für die Antwort. Mehr dazu unter <a href="datenschutz.html">Datenschutz</a>.</p>
       ${c.edit ? c.el("span", "k", "Absenden", ' class="knopf"') : `<button class="knopf">${esc(c.s.x.k || "Absenden")}</button>`}
     </form>
-  </section>`,
+  </section>`}`,
    css: `.kontakt{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:calc(var(--raum)*2.5)}
 .kontakt.v1{grid-template-columns:minmax(0,44rem)}
 .kontakt p+p{margin-top:var(--raum)}
@@ -712,6 +732,7 @@ ${reihe(c.n, i => `      <details${c.edit ? " open" : ""}><summary>${c.el("span"
 .kontakt :is(input,textarea){font:400 max(1rem,var(--basis))/1.4 var(--text);width:100%;padding:.75em .9em;background:var(--flaeche);color:var(--tinte);border:max(1px,var(--rahmen)) solid var(--leise);border-radius:min(var(--radius),1em)}
 .kontakt .hinweis{font-size:.88em;color:var(--leise)}
 .kontakt button{font:600 var(--basis)/1.6 var(--text);cursor:pointer}
+.kontakt .direkt{display:grid;gap:var(--raum);align-content:center;justify-items:start;min-width:0}.kontakt .direkt p{margin:0;overflow-wrap:anywhere;color:var(--leise)}
 .falle{position:absolute!important;left:-9999px}
 @container (max-width:700px){.kontakt{grid-template-columns:minmax(0,1fr)}}`},
   {id: "aufruf", name: "Aufruf mit Knopf", g: 3, v: ["Links", "Mittig", "Mit Foto"], bau: c => `<section${c.attr("aufruf")}>${c.v === 2 ? "\n    " + c.foto("f") : ""}
@@ -806,7 +827,7 @@ function dateien(web) {
 
 /* ---------- Fotos ---------- */
 /* Erst die Fotos, die vor allem zu dieser Branche gehören, dann die, die auch passen, zuletzt die allgemeinen */
-const fotosFuer = branche => { const rang = f => f.b[0] === branche ? 0 : f.b.includes(branche) ? 1 : f.b.includes("alle") ? 2 : 3; return [0, 1, 2].flatMap(r => FOTOS.filter(f => rang(f) === r)); };
+const fotosFuer = branche => { const fest = finde(BRANCHEN, branche)?.fotos; if (fest) return [...fest.map(id => finde(FOTOS, id)), ...FOTOS.filter(f => f.b.includes("alle") && !fest.includes(f.id))]; const rang = f => f.b[0] === branche ? 0 : f.b.includes(branche) ? 1 : f.b.includes("alle") ? 2 : 3; return [0, 1, 2].flatMap(r => FOTOS.filter(f => rang(f) === r)); };
 /* Jeder Abschnitt bekommt eigene Fotos, in der Reihenfolge, in der er entstanden ist. So wiederholt sich auf einer Seite nichts, und beim Verschieben bleibt jedes Foto bei seinem Abschnitt. */
 const VIELE = ["karten", "galerie", "produkte"], EINZELN = {titel: 2, aufruf: 2, zeiten: 1};
 function ersterPlatz(seite, teil) {
@@ -823,7 +844,7 @@ function fotoVon(z, m, teil, k, art, seite) {
   const slot = +(k.match(/\d+/)?.[0] || 0);
   if (z.fo === "grafik") return "motiv-" + (teil.k + slot) % 6;
   /* Der Kopfbereich bekommt das stärkste Foto. */
-  const alle = fotosFuer(m.branche), eigene = alle.filter(f => f.b.includes(m.branche)), [platz, bedarf] = ersterPlatz(seite, teil);
+  const b = finde(BRANCHEN, m.branche), alle = fotosFuer(m.branche), eigene = alle.filter(f => f.b.includes(m.branche) || b?.fotos?.includes(f.id)), [platz, bedarf] = ersterPlatz(seite, teil);
   /* Unterseiten beginnen versetzt, solange die Fotos der Branche reichen. */
   const reicht = eigene.length > bedarf, l = reicht ? eigene : alle; return l.length ? l[teil.t === "kopfbild" || l.length < 2 ? 0 : 1 + ((reicht ? seite.k * 5 : 0) + platz + slot) % (l.length - 1)].id : "motiv-" + (teil.k + slot) % 6;
 }
@@ -880,18 +901,20 @@ ${teile.join("\n")}
 /* ---------- Seiten, die jede Webseite braucht ----------
    Impressum und Datenschutz entstehen aus den Angaben. Fehlt etwas, steht dort eine eckige Klammer.
    m.wirt: wo die Webseite liegt, z. B. "Studio Muster, Musterweg 1, 12345 Musterstadt" */
-const hatFormular = web => web.seiten.some(s => s.teile.some(t => t.t === "kontakt"));
+const hatFormular = (web, m = {}) => mitFormular(m) && web.seiten.some(s => s.teile.some(t => t.t === "kontakt"));
 function nebenseiten(web, m) {
   const a = m.a || {}, da = (k, sonst) => a[k] || `[${sonst}]`, text = (h, p, p2 = "") => ({t: "text", x: {h, p, p2}});
-  const wer = `${da("inhaber", "Name oder Firma mit Rechtsform")}\n${da("strasse", "Straße und Hausnummer")}\n${da("ort", "Postleitzahl und Ort")}`;
+  const privat = istPrivat(m), wer = [da("inhaber", privat ? "Vor- und Nachname" : "Name oder Firma mit Rechtsform"), ...(privat ? [a.strasse, a.ort].filter(Boolean) : [da("strasse", "Straße und Hausnummer"), da("ort", "Postleitzahl und Ort")])].join("\n");
+  const wirt = m.wirt || (m.ablage === "einfach" ? PLATZ.anschrift : ""), protokoll = m.wirt ? " Ein Protokoll der Besuche wird nicht angelegt." : wirt ? ` Dabei können Daten in die USA gelangen. Wie lange Protokolle aufbewahrt werden, steht unter ${PLATZ.regeln}.` : " Protokolle werden gelöscht nach: [Dauer bei Ihrem Anbieter]";
   const wie = [a.tel && "Telefon: " + a.tel, "E-Mail: " + da("mail", "E-Mail-Adresse")].filter(Boolean).join("\n");
   return {
     impressum: {n: "Impressum", teile: [{t: "titel", x: {h: "Impressum", p: ""}}, text(m.name && a.inhaber && m.name !== a.inhaber ? m.name : "Anbieter", wer), text("Kontakt", wie),
       ...(a.register ? [text("Register", a.register)] : []), ...(a.ustid ? [text("Umsatzsteuer", "Identifikationsnummer: " + a.ustid)] : []), ...(a.aufsicht ? [text("Aufsicht und Beruf", a.aufsicht)] : [])]},
     datenschutz: {n: "Datenschutz", teile: [{t: "titel", x: {h: "Datenschutz", p: "Diese Webseite kommt mit wenigen Daten aus. Hier steht, welche das sind."}},
       text("Verantwortlich", wer, wie),
-      text("Besuch der Webseite", `Diese Webseite liegt bei ${m.wirt || "[Name und Anschrift Ihres Anbieters]"}. Beim Aufruf verarbeitet der Server Ihre IP-Adresse, den Zeitpunkt und die aufgerufene Seite. Das ist nötig, um die Webseite anzuzeigen und vor Angriffen zu schützen.`, "Rechtsgrundlage ist unser berechtigtes Interesse an einer sicheren Webseite, Art. 6 Abs. 1 lit. f DSGVO." + (m.wirt ? " Ein Protokoll der Besuche wird nicht angelegt." : " Protokolle werden gelöscht nach: [Dauer bei Ihrem Anbieter]")),
-      ...(hatFormular(web) ? [text("Kontaktformular", "Schreiben Sie uns über das Formular, bekommen wir Ihren Namen, Ihre E-Mail-Adresse und Ihre Nachricht als E-Mail. Auf der Webseite selbst wird davon nichts gespeichert.", "Wir nutzen die Angaben nur, um Ihnen zu antworten, Art. 6 Abs. 1 lit. b und f DSGVO. Wir löschen sie, sobald alles geklärt ist und keine Aufbewahrungspflicht besteht.")] : []),
+      text("Besuch der Webseite", `Diese Webseite liegt bei ${wirt || "[Name und Anschrift Ihres Anbieters]"}. Beim Aufruf verarbeitet der Server Ihre IP-Adresse, den Zeitpunkt und die aufgerufene Seite. Das ist nötig, um die Webseite anzuzeigen und vor Angriffen zu schützen.`, "Rechtsgrundlage ist unser berechtigtes Interesse an einer sicheren Webseite, Art. 6 Abs. 1 lit. f DSGVO." + protokoll),
+      ...(!mitFormular(m) ? [text("E-Mail", "Schreiben Sie uns, bekommen wir Ihre E-Mail-Adresse und alles, was in Ihrer Nachricht steht.", "Wir nutzen die Angaben nur, um Ihnen zu antworten, Art. 6 Abs. 1 lit. b und f DSGVO. Wir löschen sie, sobald alles geklärt ist und keine Aufbewahrungspflicht besteht.")] : []),
+      ...(hatFormular(web, m) ? [text("Kontaktformular", "Schreiben Sie uns über das Formular, bekommen wir Ihren Namen, Ihre E-Mail-Adresse und Ihre Nachricht als E-Mail. Auf der Webseite selbst wird davon nichts gespeichert.", "Wir nutzen die Angaben nur, um Ihnen zu antworten, Art. 6 Abs. 1 lit. b und f DSGVO. Wir löschen sie, sobald alles geklärt ist und keine Aufbewahrungspflicht besteht.")] : []),
       text("Cookies und fremde Dienste", "Diese Webseite setzt keine Cookies. Schriften und Bilder kommen von ihr selbst, andere Anbieter erfahren nichts von Ihrem Besuch."),
       text("Ihre Rechte", "Sie können Auskunft über Ihre Daten verlangen und sie berichtigen, löschen, einschränken oder sich herausgeben lassen. Der Verarbeitung aus berechtigtem Interesse können Sie widersprechen. Eine Nachricht genügt.", "Außerdem können Sie sich bei einer Datenschutzbehörde beschweren.")]},
     danke: {n: "Danke", teile: [{t: "titel", x: {h: "Danke", p: "Ihre Nachricht ist angekommen. Wir melden uns bald."}}]},
@@ -918,7 +941,8 @@ const symbolSVG = (z, m) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 
 const alsAdresse = t => String(t).toLowerCase().replace(/[äöüß]/g, b => ({ä: "ae", ö: "oe", ü: "ue", ß: "ss"})[b]).normalize("NFD").replace(/\p{M}/gu, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+/, "").slice(0, 40).replace(/-+$/, "");
 /* Ohne diese Angaben darf eine geschäftliche Webseite nicht online gehen. */
 const FEHLT = {inhaber: "Name oder Firma", strasse: "Straße", ort: "Ort", mail: "E-Mail"};
-const fehlendeAngaben = m => Object.keys(FEHLT).filter(k => !m.a?.[k] || (k === "mail" && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(m.a.mail)));
+/* Bei privaten Anlässen ist die Anschrift freiwillig. */
+const fehlendeAngaben = m => Object.keys(FEHLT).filter(k => !(istPrivat(m) && (k === "strasse" || k === "ort"))).filter(k => !m.a?.[k] || (k === "mail" && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(m.a.mail)));
 
 /* Kleiner ZIP-Schreiber ohne Kompression. dateien: [{name, daten: Uint8Array}] */
 const baueZip = (() => {
@@ -962,8 +986,8 @@ const KOPFZEILEN = (z, m, titel, {text = "", pfad = "", bild = "", daten = ""} =
 <meta property="og:url" content="${esc(m.url + "/" + pfad)}">${bild ? `
 <meta property="og:image" content="${esc(m.url + "/" + bild)}">
 <meta name="twitter:card" content="summary_large_image">` : ""}
-<link rel="canonical" href="${esc(m.url + "/" + pfad)}">` : ""}` : `
-<meta name="robots" content="noindex">`}
+<link rel="canonical" href="${esc(m.url + "/" + pfad)}">` : ""}` : ""}${!text || verborgen(m) ? `
+<meta name="robots" content="noindex">` : ""}
 <meta name="theme-color" content="#${z.p}">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <link rel="icon" href="symbol.svg" type="image/svg+xml">
@@ -973,7 +997,7 @@ const KOPFZEILEN = (z, m, titel, {text = "", pfad = "", bild = "", daten = ""} =
 `;
 /* Angaben für Suchmaschinen und Karten. Das ist kein Code, der Browser führt es nicht aus. */
 function betriebsdaten(m) {
-  const a = m.a || {}; if (!m.name || !a.strasse || !a.ort) return "";
+  const a = m.a || {}; if (istPrivat(m) || verborgen(m) || !m.name || !a.strasse || !a.ort) return "";
   const [, plz = "", ort = a.ort] = a.ort.match(/^(\d{4,5})\s+(.+)$/) || [];
   return `\n<script type="application/ld+json">${JSON.stringify({"@context": "https://schema.org", "@type": "LocalBusiness", name: m.name, ...(m.url && {url: m.url + "/"}), ...(m.slogan && {slogan: m.slogan}), ...(a.tel && {telephone: a.tel}), ...(a.mail && {email: a.mail}), address: {"@type": "PostalAddress", streetAddress: a.strasse, ...(plz && {postalCode: plz}), addressLocality: ort}}).replace(/</g, "\\u003c")}</script>`;
 }
@@ -1076,6 +1100,8 @@ const SICHERKOPF = {
   "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()", "Cross-Origin-Opener-Policy": "same-origin", "Strict-Transport-Security": "max-age=31536000"
 };
 const HEADERS = `/*\n${Object.entries(SICHERKOPF).map(([k, w]) => `  ${k}: ${w}`).join("\n")}\n`;
+/* Für die einfache Fassung liegt die Anleitung mit im Netz, soll dort aber niemand finden. */
+const HEADERS_EINFACH = HEADERS + "/LIESMICH.txt\n  X-Robots-Tag: noindex\n";
 const HTACCESS = `# Sicherheitsangaben für jede Seite. Meldet Ihr Webspace einen Fehler 500, löschen Sie diese Datei.\nErrorDocument 404 /404.html\n<IfModule mod_headers.c>\n${Object.entries(SICHERKOPF).map(([k, w]) => `  Header always set ${k} "${w}"`).join("\n")}\n</IfModule>\n`;
 const wranglerDatei = (m, formular) => JSON.stringify({
   name: alsAdresse(m.a?.wunsch || m.name || "") || "meine-webseite",
@@ -1088,12 +1114,19 @@ const wranglerDatei = (m, formular) => JSON.stringify({
 const benutzteFotos = (z, web, m) => [...new Set(web.seiten.flatMap((_, nr) => [...mitExportwegen(n => baueSeite(z, n, {web, nr}), m).matchAll(/src="bilder\/([\w-]+)\.(?:webp|jpg)"/g)].map(t => t[1])))].filter(id => id !== "logo");
 
 function liesmich(z, web, m) {
-  const formular = hatFormular(web);
-  const wolke = m.ablage === "cloudflare";
-  return `${m.name || "Ihre Webseite"}
+  const formular = hatFormular(web, m);
+  const wolke = m.ablage === "cloudflare", offen = fehlendeAngaben(m).length;
+  if (m.ablage === "einfach") return liesmichKopf(m) + `${offen ? "Vorher: impressum.html und datenschutz.html öffnen und alles in eckigen Klammern ergänzen.\n\n" : ""}1. ${PLATZ.url} öffnen, am besten am Computer. Die Seite ist auf Englisch.
+2. Die Datei webseite.zip auf das Feld ziehen. Hat Ihr Gerät sie schon entpackt, nehmen Sie den ganzen Ordner.
+3. Dort gleich ein kostenloses Konto anlegen. Ohne Konto verschwindet die Webseite nach etwa einer Stunde, und bis dahin schützt sie ein Passwort.
 
-So geht die Seite online
-1. ${wolke ? "Im Ordner webseite " : ""}impressum.html und datenschutz.html öffnen und alles in eckigen Klammern ergänzen. Beides ist für geschäftliche Seiten Pflicht. Lassen Sie die Texte prüfen, sie sind eine Vorlage und keine Rechtsberatung.
+Die Webseite liegt dann auf Ihrem eigenen Konto. Sie können sie dort jederzeit ändern, umziehen oder löschen.
+Eine eigene Adresse wie www.beispiel.de verbinden Sie später im selben Konto. Sie kostet beim Domainanbieter extra.
+Der kostenlose Platz hat eine Obergrenze für Besuche im Monat. Für kleine Seiten reicht er in der Regel. Die Regeln dafür legt ${PLATZ.name} fest.
+
+Impressum und Datenschutz sind Vorlagen und keine Rechtsberatung. Lassen Sie sie prüfen.
+` + liesmichFuss;
+  return liesmichKopf(m) + `1. ${wolke ? "Im Ordner webseite " : ""}impressum.html und datenschutz.html öffnen und alles in eckigen Klammern ergänzen. Beides ist für geschäftliche Seiten Pflicht. Lassen Sie die Texte prüfen, sie sind eine Vorlage und keine Rechtsberatung.
 ${wolke ? `2. Node.js installieren (nodejs.org) und in diesem Ordner ein Terminal öffnen.
 3. "npx wrangler@4 login" eingeben und sich bei Cloudflare anmelden.
 4. "npx wrangler@4 deploy" eingeben. Danach steht die Adresse Ihrer Seite da.
@@ -1104,7 +1137,10 @@ ${formular ? `6. Für das Kontaktformular bei Cloudflare unter Email Ihre Domain
    Danach das Formular einmal selbst ausprobieren.
 ` : ""}` : `2. Alles in diesem Ordner auf Ihren Webspace laden, am besten per SFTP. Dazu gehört auch die Datei .htaccess, manche Programme blenden sie aus.
 3. Beim Anbieter das kostenlose SSL-Zertifikat einschalten, damit die Seite mit https:// läuft.
-${formular ? "4. In kontakt.php oben zwei E-Mail-Adressen eintragen. Danach das Formular einmal selbst ausprobieren.\n" : ""}`}
+${formular ? "4. In kontakt.php oben zwei E-Mail-Adressen eintragen. Danach das Formular einmal selbst ausprobieren.\n" : ""}`}` + liesmichFuss;
+}
+const liesmichKopf = m => `${m.name || "Ihre Webseite"}\n\nSo geht die Seite online\n`;
+const liesmichFuss = `
 Texte ändern
 Jede Seite ist eine HTML-Datei. Öffnen Sie sie in einem Texteditor und ersetzen Sie den Text zwischen den spitzen Klammern.
 
@@ -1118,21 +1154,20 @@ Rechte
 Der Code gehört Ihnen. Die Schriften stehen unter der SIL Open Font License, siehe fonts/LIZENZEN.txt.
 Die Platzhalterfotos sind mit CC0 freigegeben, siehe bilder/NACHWEIS.txt.
 `;
-}
-/* Alle Dateien der Webseite. hole(pfad) liefert ein Uint8Array oder null. m.ablage: "webspace" (mit PHP) oder "cloudflare" (ohne)
+/* Alle Dateien der Webseite. hole(pfad) liefert ein Uint8Array oder null. m.ablage: "einfach" (nur Dateien, zum Hineinziehen), "webspace" (mit PHP) oder "cloudflare" (ohne)
    EIGENE wird nur vor dem ersten Warten gelesen. Auf dem Server laufen mehrere Bestellungen zugleich. */
 async function packe({z, web, m, hole}) {
   if (!m.url && /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(m.a?.domain || "")) m = {...m, url: "https://" + m.a.domain};
   const enc = new TextEncoder(), aus = [], fehlt = [], namen = [...dateien(web).values()];
   const text = (name, t) => aus.push({name, daten: enc.encode(t)});
   web.seiten.forEach((_, nr) => text(namen[nr], baueHTML(z, nr, web, m)));
-  for (const n of ["impressum", "datenschutz", "404", ...(hatFormular(web) ? ["danke"] : [])]) text(n + ".html", nebenseite(z, web, m, n));
-  text("symbol.svg", symbolSVG(z, m)); text("robots.txt", "User-agent: *\nAllow: /\n" + (m.url ? `\nSitemap: ${m.url}/sitemap.xml\n` : ""));
-  if (m.url) text("sitemap.xml", sitemap(web, m));
+  for (const n of ["impressum", "datenschutz", "404", ...(hatFormular(web, m) ? ["danke"] : [])]) text(n + ".html", nebenseite(z, web, m, n));
+  text("symbol.svg", symbolSVG(z, m)); text("robots.txt", "User-agent: *\nAllow: /\n" + (m.url && !verborgen(m) ? `\nSitemap: ${m.url}/sitemap.xml\n` : ""));
+  if (m.url && !verborgen(m)) text("sitemap.xml", sitemap(web, m));
   text("style.css", startCSS(z, web));
   if (brauchtJS(z)) text("script.js", baueJS(z));
-  const wolke = m.ablage === "cloudflare", formular = hatFormular(web);
-  if (wolke) text("_headers", HEADERS); else text(".htaccess", HTACCESS);
+  const wolke = m.ablage === "cloudflare", formular = hatFormular(web, m);
+  if (wolke) text("_headers", HEADERS); else if (m.ablage === "einfach") text("_headers", HEADERS_EINFACH); else text(".htaccess", HTACCESS);
   if (formular && !wolke) text("kontakt.php", KONTAKTPHP);
   text("LIESMICH.txt", liesmich(z, web, m));
   const fotos = benutzteFotos(z, web, m), nachweis = [];
@@ -1156,7 +1191,7 @@ function packeOnline(z, web, m) {
   const aus = {}, namen = [...dateien(web).values()];
   web.seiten.forEach((_, nr) => { aus[namen[nr]] = baueHTML(z, nr, web, m); });
   for (const n of ["impressum", "datenschutz", "404", "danke"]) aus[n + ".html"] = nebenseite(z, web, m, n);
-  return {...aus, "style.css": startCSS(z, web), "script.js": baueJS(z), "symbol.svg": symbolSVG(z, m), "robots.txt": `User-agent: *\nAllow: /\n\nSitemap: ${m.url}/sitemap.xml\n`, "sitemap.xml": sitemap(web, m)};
+  return {...aus, "style.css": startCSS(z, web), "script.js": baueJS(z), "symbol.svg": symbolSVG(z, m), "robots.txt": "User-agent: *\nAllow: /\n" + (verborgen(m) ? "" : `\nSitemap: ${m.url}/sitemap.xml\n`), ...(!verborgen(m) && {"sitemap.xml": sitemap(web, m)})};
 }
 
 
@@ -1180,4 +1215,4 @@ export function baueOnline({z, web, name, slogan, branche, a, logo, fotos, url, 
   try { fotos.forEach(id => EIGENE.set(id, {})); return packeOnline(z, web, {name, slogan, branche, a, url, wirt, ablage: "cloudflare", logo: logo && {url: "bilder/logo.png", ton: logo.ton}}); }
   finally { EIGENE.clear(); }
 }
-export {FEHLT, SICHERKOPF, alsAdresse, fehlendeAngaben};
+export {FEHLT, PLATZ, SICHERKOPF, alsAdresse, fehlendeAngaben};

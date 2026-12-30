@@ -18,8 +18,8 @@ const KOPFZEILEN = (z, m, titel, {text = "", pfad = "", bild = "", daten = ""} =
 <meta property="og:url" content="${esc(m.url + "/" + pfad)}">${bild ? `
 <meta property="og:image" content="${esc(m.url + "/" + bild)}">
 <meta name="twitter:card" content="summary_large_image">` : ""}
-<link rel="canonical" href="${esc(m.url + "/" + pfad)}">` : ""}` : `
-<meta name="robots" content="noindex">`}
+<link rel="canonical" href="${esc(m.url + "/" + pfad)}">` : ""}` : ""}${!text || verborgen(m) ? `
+<meta name="robots" content="noindex">` : ""}
 <meta name="theme-color" content="#${z.p}">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <link rel="icon" href="symbol.svg" type="image/svg+xml">
@@ -29,7 +29,7 @@ const KOPFZEILEN = (z, m, titel, {text = "", pfad = "", bild = "", daten = ""} =
 `;
 /* Angaben für Suchmaschinen und Karten. Das ist kein Code, der Browser führt es nicht aus. */
 function betriebsdaten(m) {
-  const a = m.a || {}; if (!m.name || !a.strasse || !a.ort) return "";
+  const a = m.a || {}; if (istPrivat(m) || verborgen(m) || !m.name || !a.strasse || !a.ort) return "";
   const [, plz = "", ort = a.ort] = a.ort.match(/^(\d{4,5})\s+(.+)$/) || [];
   return `\n<script type="application/ld+json">${JSON.stringify({"@context": "https://schema.org", "@type": "LocalBusiness", name: m.name, ...(m.url && {url: m.url + "/"}), ...(m.slogan && {slogan: m.slogan}), ...(a.tel && {telephone: a.tel}), ...(a.mail && {email: a.mail}), address: {"@type": "PostalAddress", streetAddress: a.strasse, ...(plz && {postalCode: plz}), addressLocality: ort}}).replace(/</g, "\\u003c")}</script>`;
 }
@@ -132,6 +132,8 @@ const SICHERKOPF = {
   "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()", "Cross-Origin-Opener-Policy": "same-origin", "Strict-Transport-Security": "max-age=31536000"
 };
 const HEADERS = `/*\n${Object.entries(SICHERKOPF).map(([k, w]) => `  ${k}: ${w}`).join("\n")}\n`;
+/* Für die einfache Fassung liegt die Anleitung mit im Netz, soll dort aber niemand finden. */
+const HEADERS_EINFACH = HEADERS + "/LIESMICH.txt\n  X-Robots-Tag: noindex\n";
 const HTACCESS = `# Sicherheitsangaben für jede Seite. Meldet Ihr Webspace einen Fehler 500, löschen Sie diese Datei.\nErrorDocument 404 /404.html\n<IfModule mod_headers.c>\n${Object.entries(SICHERKOPF).map(([k, w]) => `  Header always set ${k} "${w}"`).join("\n")}\n</IfModule>\n`;
 const wranglerDatei = (m, formular) => JSON.stringify({
   name: alsAdresse(m.a?.wunsch || m.name || "") || "meine-webseite",
@@ -144,12 +146,19 @@ const wranglerDatei = (m, formular) => JSON.stringify({
 const benutzteFotos = (z, web, m) => [...new Set(web.seiten.flatMap((_, nr) => [...mitExportwegen(n => baueSeite(z, n, {web, nr}), m).matchAll(/src="bilder\/([\w-]+)\.(?:webp|jpg)"/g)].map(t => t[1])))].filter(id => id !== "logo");
 
 function liesmich(z, web, m) {
-  const formular = hatFormular(web);
-  const wolke = m.ablage === "cloudflare";
-  return `${m.name || "Ihre Webseite"}
+  const formular = hatFormular(web, m);
+  const wolke = m.ablage === "cloudflare", offen = fehlendeAngaben(m).length;
+  if (m.ablage === "einfach") return liesmichKopf(m) + `${offen ? "Vorher: impressum.html und datenschutz.html öffnen und alles in eckigen Klammern ergänzen.\n\n" : ""}1. ${PLATZ.url} öffnen, am besten am Computer. Die Seite ist auf Englisch.
+2. Die Datei webseite.zip auf das Feld ziehen. Hat Ihr Gerät sie schon entpackt, nehmen Sie den ganzen Ordner.
+3. Dort gleich ein kostenloses Konto anlegen. Ohne Konto verschwindet die Webseite nach etwa einer Stunde, und bis dahin schützt sie ein Passwort.
 
-So geht die Seite online
-1. ${wolke ? "Im Ordner webseite " : ""}impressum.html und datenschutz.html öffnen und alles in eckigen Klammern ergänzen. Beides ist für geschäftliche Seiten Pflicht. Lassen Sie die Texte prüfen, sie sind eine Vorlage und keine Rechtsberatung.
+Die Webseite liegt dann auf Ihrem eigenen Konto. Sie können sie dort jederzeit ändern, umziehen oder löschen.
+Eine eigene Adresse wie www.beispiel.de verbinden Sie später im selben Konto. Sie kostet beim Domainanbieter extra.
+Der kostenlose Platz hat eine Obergrenze für Besuche im Monat. Für kleine Seiten reicht er in der Regel. Die Regeln dafür legt ${PLATZ.name} fest.
+
+Impressum und Datenschutz sind Vorlagen und keine Rechtsberatung. Lassen Sie sie prüfen.
+` + liesmichFuss;
+  return liesmichKopf(m) + `1. ${wolke ? "Im Ordner webseite " : ""}impressum.html und datenschutz.html öffnen und alles in eckigen Klammern ergänzen. Beides ist für geschäftliche Seiten Pflicht. Lassen Sie die Texte prüfen, sie sind eine Vorlage und keine Rechtsberatung.
 ${wolke ? `2. Node.js installieren (nodejs.org) und in diesem Ordner ein Terminal öffnen.
 3. "npx wrangler@4 login" eingeben und sich bei Cloudflare anmelden.
 4. "npx wrangler@4 deploy" eingeben. Danach steht die Adresse Ihrer Seite da.
@@ -160,7 +169,10 @@ ${formular ? `6. Für das Kontaktformular bei Cloudflare unter Email Ihre Domain
    Danach das Formular einmal selbst ausprobieren.
 ` : ""}` : `2. Alles in diesem Ordner auf Ihren Webspace laden, am besten per SFTP. Dazu gehört auch die Datei .htaccess, manche Programme blenden sie aus.
 3. Beim Anbieter das kostenlose SSL-Zertifikat einschalten, damit die Seite mit https:// läuft.
-${formular ? "4. In kontakt.php oben zwei E-Mail-Adressen eintragen. Danach das Formular einmal selbst ausprobieren.\n" : ""}`}
+${formular ? "4. In kontakt.php oben zwei E-Mail-Adressen eintragen. Danach das Formular einmal selbst ausprobieren.\n" : ""}`}` + liesmichFuss;
+}
+const liesmichKopf = m => `${m.name || "Ihre Webseite"}\n\nSo geht die Seite online\n`;
+const liesmichFuss = `
 Texte ändern
 Jede Seite ist eine HTML-Datei. Öffnen Sie sie in einem Texteditor und ersetzen Sie den Text zwischen den spitzen Klammern.
 
@@ -174,21 +186,20 @@ Rechte
 Der Code gehört Ihnen. Die Schriften stehen unter der SIL Open Font License, siehe fonts/LIZENZEN.txt.
 Die Platzhalterfotos sind mit CC0 freigegeben, siehe bilder/NACHWEIS.txt.
 `;
-}
-/* Alle Dateien der Webseite. hole(pfad) liefert ein Uint8Array oder null. m.ablage: "webspace" (mit PHP) oder "cloudflare" (ohne)
+/* Alle Dateien der Webseite. hole(pfad) liefert ein Uint8Array oder null. m.ablage: "einfach" (nur Dateien, zum Hineinziehen), "webspace" (mit PHP) oder "cloudflare" (ohne)
    EIGENE wird nur vor dem ersten Warten gelesen. Auf dem Server laufen mehrere Bestellungen zugleich. */
 async function packe({z, web, m, hole}) {
   if (!m.url && /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(m.a?.domain || "")) m = {...m, url: "https://" + m.a.domain};
   const enc = new TextEncoder(), aus = [], fehlt = [], namen = [...dateien(web).values()];
   const text = (name, t) => aus.push({name, daten: enc.encode(t)});
   web.seiten.forEach((_, nr) => text(namen[nr], baueHTML(z, nr, web, m)));
-  for (const n of ["impressum", "datenschutz", "404", ...(hatFormular(web) ? ["danke"] : [])]) text(n + ".html", nebenseite(z, web, m, n));
-  text("symbol.svg", symbolSVG(z, m)); text("robots.txt", "User-agent: *\nAllow: /\n" + (m.url ? `\nSitemap: ${m.url}/sitemap.xml\n` : ""));
-  if (m.url) text("sitemap.xml", sitemap(web, m));
+  for (const n of ["impressum", "datenschutz", "404", ...(hatFormular(web, m) ? ["danke"] : [])]) text(n + ".html", nebenseite(z, web, m, n));
+  text("symbol.svg", symbolSVG(z, m)); text("robots.txt", "User-agent: *\nAllow: /\n" + (m.url && !verborgen(m) ? `\nSitemap: ${m.url}/sitemap.xml\n` : ""));
+  if (m.url && !verborgen(m)) text("sitemap.xml", sitemap(web, m));
   text("style.css", startCSS(z, web));
   if (brauchtJS(z)) text("script.js", baueJS(z));
-  const wolke = m.ablage === "cloudflare", formular = hatFormular(web);
-  if (wolke) text("_headers", HEADERS); else text(".htaccess", HTACCESS);
+  const wolke = m.ablage === "cloudflare", formular = hatFormular(web, m);
+  if (wolke) text("_headers", HEADERS); else if (m.ablage === "einfach") text("_headers", HEADERS_EINFACH); else text(".htaccess", HTACCESS);
   if (formular && !wolke) text("kontakt.php", KONTAKTPHP);
   text("LIESMICH.txt", liesmich(z, web, m));
   const fotos = benutzteFotos(z, web, m), nachweis = [];
@@ -212,7 +223,7 @@ function packeOnline(z, web, m) {
   const aus = {}, namen = [...dateien(web).values()];
   web.seiten.forEach((_, nr) => { aus[namen[nr]] = baueHTML(z, nr, web, m); });
   for (const n of ["impressum", "datenschutz", "404", "danke"]) aus[n + ".html"] = nebenseite(z, web, m, n);
-  return {...aus, "style.css": startCSS(z, web), "script.js": baueJS(z), "symbol.svg": symbolSVG(z, m), "robots.txt": `User-agent: *\nAllow: /\n\nSitemap: ${m.url}/sitemap.xml\n`, "sitemap.xml": sitemap(web, m)};
+  return {...aus, "style.css": startCSS(z, web), "script.js": baueJS(z), "symbol.svg": symbolSVG(z, m), "robots.txt": "User-agent: *\nAllow: /\n" + (verborgen(m) ? "" : `\nSitemap: ${m.url}/sitemap.xml\n`), ...(!verborgen(m) && {"sitemap.xml": sitemap(web, m)})};
 }
 /*#nurwerkstatt*/
 

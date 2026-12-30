@@ -12,10 +12,10 @@ export const PNG = Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])
 
 /* Kurzcode eines Entwurfs, erzeugt mit denselben Quellen wie im Browser */
 export const ANGABEN = {inhaber: "Mia Ähre", strasse: "Dorfweg 3", ort: "12345 Musterstadt", tel: "01234 5678", mail: "gasthaus@example.org", wunsch: "gasthaus-aehre"};
-export function kurzcode(name = "Gasthaus Ähre", foto = "eigen-abcd1234", a = ANGABEN, titel = "Heute Rouladen") {
+export function kurzcode(name = "Gasthaus Ähre", foto = "eigen-abcd1234", a = ANGABEN, titel = "Heute Rouladen", branche = "gastro") {
   return vm.runInNewContext(["daten", "fotos", "bau", "seiten"].map(n => QUELLE(`js/${n}.js`)).join("\n") + `
     ;(() => { const z = ausStil(STILE[0].id), web = pruefeWeb({frei: true, lauf: 0, seiten: [{k: 0, n: "Startseite", teile: [{t: "kopfbild", k: 1, v: 0, g: 0, n: 0, x: {h: ${JSON.stringify(titel)}}, b: {f: ${JSON.stringify(foto)}}, l: {}}]}, {k: 2, n: "Kontakt", teile: [{t: "kontakt", k: 3, v: 0, g: 0, n: 0, x: {}, b: {}, l: {}}]}]});
-      return kundencode(z) + "~" + webCode(web, {name: ${JSON.stringify(name)}, slogan: "", branche: "gastro", a: ${JSON.stringify(a)}}); })()`, {TextEncoder, TextDecoder, btoa, atob, structuredClone, crypto});
+      return kundencode(z) + "~" + webCode(web, {name: ${JSON.stringify(name)}, slogan: "", branche: ${JSON.stringify(branche)}, a: ${JSON.stringify(a)}}); })()`, {TextEncoder, TextDecoder, btoa, atob, structuredClone, crypto});
 }
 
 export async function stripeNachbau() {

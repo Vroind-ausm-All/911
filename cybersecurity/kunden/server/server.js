@@ -8,12 +8,13 @@
    POST /api/stripe      Meldung von Stripe über Zahlungen, für die Bestätigung an den Kunden
    POST /api/frei        ist eine Wunschadresse noch frei?
    POST /api/meine       eine Webseite ändern, verbinden, verlängern oder löschen, siehe online.js
+   POST /api/widerruf    nimmt einen Widerruf an und bestätigt ihn sofort per E-Mail
    POST /api/vergessen   schickt den Link zum Ändern noch einmal an den Kunden
 
    Ohne Webseiten von Kunden wird nur eins gespeichert: der Entwurf einer Bestellung, verschlüsselt und höchstens 31 Tage.
    Den Schlüssel dazu kennen nur der Käufer und das Stripe-Konto. Anfragen und IP-Adressen werden nicht gespeichert.
    Was für Webseiten von Kunden dazukommt, steht in online.js. */
-import {baueWebseite} from "./generator.js";
+import {FEHLT, PLATZ, baueWebseite, fehlendeAngaben} from "./generator.js";
 import {Halt, KENNUNG, KOPF, MB, TAGE, angaben, bremse, einstellungen, enc, entwurf, fach, formular, geld, istMail, json, lege, lies, nimm, nummer, sende, stripe, vomSelbenHaus, zeile, zurKasse} from "./gemein.js";
 import {auskunft, bestelleOnline, darf, frei, meine, pflege, stelleOnline, vergessen, zeige} from "./online.js";
 
@@ -39,8 +40,11 @@ async function bestellen(anfrage, u, e) {
   if (!(online ? e.online : e.kauf)) throw new Halt(503, "Der direkte Kauf ist noch nicht eingerichtet.");
   const {name, mail, text} = angaben(f);
   if (f.zustimmung !== true) throw new Halt(422, "Bitte bestätigen Sie die Bedingungen.", {feld: "agb"});
-  const w = entwurf(f), nr = nummer("B", 4), seite = new URL(anfrage.url).origin + "/", projekt = zeile(f.projekt, 60) || "neue Webseite", fuer = f.fuer === "privat" ? "privat" : "betrieb";
-  const s = online ? await bestelleOnline(u, e, {w, nr, mail, seite, projekt, fuer}) : await zurKasse(e, {nr, mail, seite, cent: e.cent, marken: {fuer}, name: `Webseite als Code: ${projekt}`, beschreibung: `Bestellung ${nr}, Download direkt nach der Zahlung`});
+  const w = entwurf(f);
+  /* Wer die Webseite nur noch hineinzieht, bekommt keine Gelegenheit mehr, Lücken im Impressum zu füllen. */
+  if (!online && w.ziel === "einfach" && fehlendeAngaben(w).length) throw new Halt(422, `Es fehlt noch: ${fehlendeAngaben(w).map(k => FEHLT[k]).join(", ")}.`, {feld: "angaben"});
+  const nr = nummer("B", 4), seite = new URL(anfrage.url).origin + "/", projekt = zeile(f.projekt, 60) || "neue Webseite", fuer = f.fuer === "privat" ? "privat" : "betrieb";
+  const s = online ? await bestelleOnline(u, e, {w, nr, mail, seite, projekt, fuer}) : await zurKasse(e, {nr, mail, seite, cent: e.cent, marken: {fuer, ablage: w.ziel}, name: `Webseite als Dateien: ${projekt}`, beschreibung: `Bestellung ${nr}, Download direkt nach der Zahlung`});
   /* Erst ablegen, dann zur Zahlung: Ohne gespeicherten Entwurf darf niemand bezahlen. */
   await lege(u, s.id, {entwurf: f.entwurf, ton: f.ton, ablage: f.ablage}, dabei);
   await sende(u, e, {an: e.an, antwort: mail, dabei, betreff: `Bestellung ${nr} begonnen: ${projekt}`, text: online ?
@@ -54,7 +58,7 @@ async function bestaetige(s, u, e, seite) {
   const m = s.metadata, kunde = s.customer_details?.email || s.customer_email;
   if (m.geliefert || !istMail(kunde)) return;
   await stripe(e, `checkout/sessions/${s.id}`, {metadata: {geliefert: new Date().toISOString()}});
-  const nr = zeile(m.nummer, 20), text = `Danke für Ihre Bestellung.\n\nBestellung: ${nr}\nBezahlt: ${geld(s.amount_total, e.waehrung)}\n\nHier laden Sie Ihre Webseite als ZIP-Datei, auch auf einem anderen Gerät:\n${seite}?bezahlt=${s.id}#briefing\n\nDer Link gilt ${TAGE} Tage. Wer ihn hat, kann die Dateien laden, geben Sie ihn also nicht weiter.\n\n${m.fuer === "privat" ? "Sie haben zugestimmt, dass die Lieferung sofort beginnt, und bestätigt, dass Ihr Widerrufsrecht damit erlischt.\n\n" : ""}Klappt etwas nicht, antworten Sie einfach auf diese Nachricht.\n`;
+  const nr = zeile(m.nummer, 20), text = `Danke für Ihre Bestellung.\n\nBestellung: ${nr}\nBezahlt: ${geld(s.amount_total, e.waehrung)}\n\nHier laden Sie Ihre Webseite als ZIP-Datei, auch auf einem anderen Gerät:\n${seite}?bezahlt=${s.id}#briefing\n\nDer Link gilt ${TAGE} Tage. Wer ihn hat, kann die Dateien laden, geben Sie ihn also nicht weiter.\n\n${m.ablage === "einfach" ? `So kommt sie ins Internet:\n1. ${PLATZ.url} öffnen, am besten am Computer. Die Seite ist auf Englisch.\n2. Die Datei webseite.zip auf das Feld ziehen. Hat Ihr Gerät sie schon entpackt, nehmen Sie den Ordner.\n3. Dort gleich ein kostenloses Konto anlegen, sonst verschwindet die Webseite nach etwa einer Stunde.\n\n` : "Wie Sie sie online stellen, steht in der Datei LIESMICH.txt.\n\n"}${m.fuer === "privat" ? "Sie haben zugestimmt, dass die Lieferung sofort beginnt, und bestätigt, dass Ihr Widerrufsrecht damit erlischt.\n\n" : ""}Klappt etwas nicht, antworten Sie einfach auf diese Nachricht.\n`;
   if (!await sende(u, e, {an: kunde, antwort: e.an, betreff: `Ihre Webseite, Bestellung ${nr}`, text}))
     await sende(u, e, {an: e.an, antwort: kunde, betreff: `Bitte weiterleiten: Bestätigung für Bestellung ${nr}`, text: `Diese Bestätigung kam bei ${kunde} nicht an. Bitte schick sie selbst.\n\n${text}`});
 }
@@ -75,7 +79,25 @@ async function abholen(anfrage, u, e) {
   const fertig = await baueWebseite({...w, logo: logo && {daten: logo, ton: w.ton}, fotos: new Map([...da.dabei].filter(([n]) => n !== "logo.png").map(([n, d]) => [n.slice(0, -4), d])), hole});
   if (fertig.fehlt.length) { console.error("Dateien fehlen:", fertig.fehlt.join(", ")); throw new Halt(500, "Ihre Webseite ließ sich nicht vollständig packen. Bitte melden Sie sich kurz, dann bekommen Sie die Dateien.", nr); }
   if (!meldetStripe(u)) await bestaetige(s, u, e, adresse.origin + "/");
-  return new Response(fertig.blob, {headers: {...KOPF, "Content-Type": "application/zip", "Content-Disposition": 'attachment; filename="webseite.zip"', "X-Seiten": String(fertig.seiten), "X-Nummer": nr.nummer}});
+  return new Response(fertig.blob, {headers: {...KOPF, "Content-Type": "application/zip", "Content-Disposition": 'attachment; filename="webseite.zip"', "X-Seiten": String(fertig.seiten), "X-Nummer": nr.nummer, "X-Ablage": w.ziel}});
+}
+
+/* Widerruf: eine Nachricht an dich, eine Bestätigung mit Inhalt, Datum und Uhrzeit an den Käufer. Gespeichert wird nichts.
+   Ob ein Widerrufsrecht besteht, entscheidet nicht das Programm. Es bestätigt nur den Eingang.
+   Name und Nummer verlieren alles, woraus ein Link werden könnte. So taugt der Weg nicht zum Verschicken von Werbung. */
+async function widerrufen(anfrage, u, e) {
+  const {felder: f} = await formular(anfrage), sauber = (w, max) => zeile(zeile(w, max).replace(/[^\p{L}\p{M}\p{N} ,'’&()-]/gu, m => m === "." ? ". " : " "), max);
+  if (!e.mail) throw new Halt(503, "Das Formular ist gerade nicht erreichbar. Bitte nutzen Sie die Kontaktwege im Impressum.");
+  const wer = sauber(f.wer, 80), bestellung = sauber(f.bestellung, 40), mail = zeile(f.mail, 121);
+  if (!wer) throw new Halt(422, "Bitte tragen Sie Ihren Namen ein.", {feld: "wer"});
+  if (!bestellung) throw new Halt(422, "Bitte tragen Sie die Bestellnummer ein.", {feld: "bestellung"});
+  if (!istMail(mail)) throw new Halt(422, "Bitte prüfen Sie Ihre E-Mail-Adresse.", {feld: "mail"});
+  const nr = nummer("W", 3), wann = new Intl.DateTimeFormat("de-DE", {dateStyle: "long", timeStyle: "medium", timeZone: "Europe/Berlin"}).format();
+  const inhalt = `„Hiermit widerrufe ich den Vertrag über meine Webseite.“\n\nName: ${wer}\nBestellnummer: ${bestellung}\nE-Mail: ${mail}\nEingegangen: ${wann} Uhr, deutsche Zeit\nVorgang: ${nr}\n`;
+  if (!await sende(u, e, {an: e.an, antwort: mail, betreff: `Widerruf ${nr}, Bestellung ${bestellung}`, text: `Ein Widerruf ist eingegangen. Bitte prüfe ihn und antworte.\n\n${inhalt}`})) throw new Halt(502, "Ihr Widerruf ließ sich nicht übermitteln. Bitte versuchen Sie es noch einmal oder nutzen Sie die Kontaktwege im Impressum.");
+  const bestaetigt = await sende(u, e, {an: mail, antwort: e.an, betreff: `Ihr Widerruf ist eingegangen, Vorgang ${nr}`, text: `Ihr Widerruf ist eingegangen.\n\n${inhalt}\nWie es weitergeht, erfahren Sie in einer eigenen Nachricht. Haben Sie nichts widerrufen, antworten Sie bitte kurz auf diese E-Mail.\n`});
+  if (!bestaetigt) await sende(u, e, {an: e.an, antwort: mail, betreff: `Bitte weiterleiten: Bestätigung für Widerruf ${nr}`, text: `Die Bestätigung kam bei ${mail} nicht an. Bitte schick sie selbst.\n\n${inhalt}`});
+  return json(200, {ok: true, nummer: nr, wann, bestaetigt});
 }
 
 /* Stripe meldet jede Zahlung auch direkt. So kommt die Bestätigung an, selbst wenn der Käufer den Browser gleich schließt.
@@ -99,7 +121,7 @@ async function meldung(anfrage, u, e) {
   return json(200, {ok: true});
 }
 
-const WEGE = {anfrage: anfragen, bestellen, abholen, frei, meine, vergessen};
+const WEGE = {anfrage: anfragen, bestellen, abholen, frei, meine, vergessen, widerruf: widerrufen};
 export default {
   async fetch(anfrage, u) {
     try {

@@ -37,3 +37,13 @@ test("Kunden werden gesiezt", () => {
 test("Zehn Schritte in fester Reihenfolge", () => {
   assert.deepEqual([...seite.matchAll(/data-schritt="(\w+)"/g)].map(m => m[1]), ["betrieb", "eindruck", "farbe", "schrift", "anordnung", "bewegung", "inhalt", "kontakt", "adresse", "briefing"]);
 });
+
+test("Ohne eigenes Hosting führt der Hauptweg auf das Konto des Kunden", () => {
+  const wege = seite.match(/<fieldset class="wege">[\s\S]*?<\/fieldset>/)[0];
+  assert.match(wege, /<label class="top"><input type="radio" name="weg" value="kauf">/); assert.match(wege, /<label hidden><input type="radio" name="weg" value="online">/);
+  assert.match(seite, /<option value="einfach">/);
+});
+
+test("Widerruf in zwei Stufen mit den vorgeschriebenen Beschriftungen", () => {
+  assert.match(seite, /<button type="button"[^>]*>Vertrag widerrufen<\/button>/); assert.match(seite, /<button[^>]*>Widerruf bestätigen<\/button>/);
+});

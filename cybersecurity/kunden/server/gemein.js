@@ -122,7 +122,7 @@ async function zurKasse(e, {nr, mail, seite, cent, name, beschreibung, marken, f
 function entwurf(f) {
   const e = typeof f.entwurf === "string" && f.entwurf.length < 150000 && pruefeEntwurf(f.entwurf);
   if (!e) throw new Halt(422, "Der Entwurf ist unvollständig. Laden Sie die Seite neu und versuchen Sie es noch einmal.");
-  return {...e, ton: /^[0-9a-f]{6}$/.test(f.ton || "") ? f.ton : "000000", ziel: f.ablage === "webspace" ? "webspace" : "cloudflare"};
+  return {...e, ton: /^[0-9a-f]{6}$/.test(f.ton || "") ? f.ton : "000000", ziel: ["einfach", "webspace"].includes(f.ablage) ? f.ablage : "cloudflare"};
 }
 
 /* ---------- Ablage der Bestellungen ---------- */

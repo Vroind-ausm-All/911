@@ -29,8 +29,10 @@ zeile(!!s.anfrage, "Mailversand ist eingerichtet", "EMPFAENGER, ABSENDER und SMT
 zeile(!!a.name, "Dein Name steht im Baukasten", "name in config.js");
 zeile(!!a.impressum && !!a.datenschutz, "Impressum und Datenschutz sind verlinkt", "impressum und datenschutz in config.js");
 zeile(!!a.agb, "Geschäftsbedingungen sind verlinkt", "agb in config.js. Ohne sie bleibt der Sofortkauf aus.");
-zeile(!!s.online, "Webseiten online stellen ist möglich", "STRIPE_SCHLUESSEL, SEITEN_DOMAIN, SEITEN_PREIS und SEITEN_ANBIETER setzen.");
-if (s.online && a.widerruf) zeile(false, "Online stellen wird angeboten", "widerruf in config.js ist gesetzt, der Verkauf richtet sich also auch an Privatleute. Dafür fehlt der gesetzliche Widerrufsknopf, deshalb bleibt es aus.");
+zeile(!!s.kauf || !!s.online, "Sofort kaufen ist möglich", "STRIPE_SCHLUESSEL und PREIS setzen. Bis dahin kommt jeder Kauf als Anfrage.");
+zeile(s.online ? true : null, s.online ? "Webseiten online stellen ist möglich" : "Du stellst keine Webseiten von Kunden online", "Das ist die Vorgabe. Kunden legen ihre Webseite auf ein eigenes Konto, du bist nicht ihr Anbieter.");
+zeile(a.widerruf ? true : null, a.widerruf ? "Verkauf auch an Privatleute, mit Knopf „Vertrag widerrufen“" : "Sofortkauf nur für Betriebe und Vereine", "Für Privatleute widerruf in config.js verlinken und vorher fachlich prüfen lassen.");
+if (s.online && a.widerruf) zeile(false, "Online stellen wird angeboten", "widerruf in config.js ist gesetzt, der Verkauf richtet sich also auch an Privatleute. Online stellen gibt es nur für Betriebe und Vereine, deshalb bleibt es aus.");
 if (s.kauf || s.online) zeile(!s.testbetrieb, "Echte Zahlungen", "Es ist noch ein Testschlüssel von Stripe hinterlegt. Erst mit einer Testkarte kaufen, dann tauschen.");
 const meldung = await hole("/api/stripe", {method: "POST", body: "{}"});
 zeile(!!meldung && meldung.status !== 404, "Stripe kann Zahlungen melden", "Webhook anlegen und STRIPE_MELDUNG setzen. Sonst geht nichts online, wenn jemand nach der Zahlung den Browser schließt.");

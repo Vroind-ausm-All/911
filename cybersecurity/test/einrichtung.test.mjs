@@ -23,5 +23,6 @@ test("Zertifikate gibt es nur nach Rückfrage beim Baukasten", () => {
 test("Prüfprogramm nennt, was fehlt, und verschickt nichts", async t => {
   const {O, post} = await aufbau(t, SEITEN), r = await pruefe(O);
   assert.equal(r.ende, 1); assert.match(r.aus, /gut +Webseiten online stellen ist möglich/); assert.match(r.aus, /FEHLT +Dein Name steht im Baukasten/); assert.match(r.aus, /FEHLT +Echte Zahlungen/);
+  const ohne = await pruefe((await aufbau(t)).O); assert.match(ohne.aus, /selbst +Du stellst keine Webseiten von Kunden online/, "ohne Hosting fehlt nichts"); assert.match(ohne.aus, /gut +Sofort kaufen ist möglich/);
   assert.equal(post.length, 0); assert.equal((await pruefe()).ende, 2);
 });

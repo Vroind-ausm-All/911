@@ -176,8 +176,17 @@ seiten:[["Arbeiten","Referenzen"],["Über mich","Über uns"],["Kontakt","Kontakt
 {id:"technik",  name:"Software, Technik",  stile:["bento","terminal","glas","swiss"], slogan:"Weniger klicken, mehr schaffen", knopf:["Kostenlos testen","Funktionen"], h2:"Funktionen", karten:["Übersicht","Automatik","Berichte","Schnittstellen","Sicherheit","Hilfe"],
 seiten:[["Funktionen","Leistungen"],["Preise","Preise"],["Kontakt","Kontakt"]], start:["kopfbild","karten","textbild","preise","fragen","aufruf"], ueber:"Alles an einem Ort", ruf:"Einfach ausprobieren"},
 {id:"verein",   name:"Verein, Bildung",    stile:["pop","swiss","organisch","bento"], slogan:"Gemeinsam geht mehr", knopf:["Mitmachen","Programm"], h2:"Programm", karten:["Kurse","Termine","Gruppen","Räume","Spenden","Mitglied werden"],
-seiten:[["Programm","Leistungen"],["Über uns","Über uns"],["Kontakt","Kontakt"]], start:["kopfbild","karten","textbild","galerie","aufruf"], ueber:"Wer wir sind", ruf:"Machen Sie mit"}
+seiten:[["Programm","Leistungen"],["Über uns","Über uns"],["Kontakt","Kontakt"]], start:["kopfbild","karten","textbild","galerie","aufruf"], ueber:"Wer wir sind", ruf:"Machen Sie mit"},
+
+{id:"feier",    name:"Hochzeit, Feier",    privat:true, still:true, beispiel:"Lorem und Ipsum", stile:["organisch","editorial","kino","pop"], slogan:"Wir feiern, und Sie sind dabei", knopf:["Zusagen","Zum Ablauf"], h2:"Gut zu wissen", karten:["Anreise","Übernachten","Essen","Kinder","Musik","Geschenke"],
+fotos:["boot","torte","gastraum","waldweg","cafe","duenen","kueste","nebel","fruehstueck"], eigen:{ablauf:["Der Tag","Ankommen","Trauung","Essen","Tanzen"], zeiten:["Wann und wo","Trauung","Empfang","Feier"], ort:["So finden Sie hin","Gutshof Lorem\nMusterstraße 1\n12345 Musterstadt"], fragen:["Was ziehe ich an?","Wo kann ich schlafen?","Sind Kinder dabei?","Was wünschen Sie sich?"], kontakt:"Sind Sie dabei?", betreff:"Zusage"},
+seiten:[["Ablauf","Ablauf"],["Anfahrt","Anfahrt"],["Zusagen","Kontakt"]], start:["kopfbild","textbild","ablauf","zeiten","galerie","aufruf"], ueber:"Wie alles anfing", ruf:"Feiern Sie mit?"},
+{id:"ich",      name:"Bewerbung, über mich", privat:true, beispiel:"Lorem Ipsum", stile:["swiss","editorial","bento","glas"], slogan:"Schön, dass Sie hier sind", knopf:["Schreiben Sie mir","Mein Weg"], h2:"Das kann ich", karten:["Beruf","Projekte","Sprachen","Werkzeuge","Ehrenamt","Freizeit"],
+fotos:["schreibtisch","laeufer","buecher","notizbuch","objektiv","wendeltreppe","schreiben"], eigen:{ablauf:["Mein Weg","Schule","Ausbildung","Erste Stelle","Heute"], fragen:["Wann könnte ich anfangen?","Wo möchte ich arbeiten?","Was ist mir wichtig?","Wie erreichen Sie mich?"], kontakt:"Schreiben Sie mir"},
+seiten:[["Mein Weg","Ablauf"],["Projekte","Referenzen"],["Kontakt","Kontakt"]], start:["kopfbild","textbild","karten","ablauf","zitat","aufruf"], ueber:"Kurz zu mir", ruf:"Lernen wir uns kennen?"}
 ];
+
+const PLATZ = {name:"Netlify", url:"https://app.netlify.com/drop", anschrift:"Netlify, Inc., 101 2nd Street, San Francisco, CA 94105, USA", regeln:"www.netlify.com/privacy"};
 const WIRKUNGEN = [
 {id:"klar",      name:"Klar und sachlich",    stile:["swiss","bento","editorial"]},
 {id:"edel",      name:"Edel und ruhig",       stile:["editorial","kino","organisch"]},
@@ -203,6 +212,8 @@ const VORLAGEN = {
 "Preise":     ["titel","preise","fragen","aufruf"],
 "Blog":       ["titel","karten","text"],
 "Karriere":   ["titel","textbild","ablauf","kontakt"],
+"Ablauf":     ["titel","ablauf","textbild"],
+"Anfahrt":    ["titel","zeiten","fragen"],
 "Kontakt":    ["titel","kontakt","zeiten"]
 };
 const WORTE = {
@@ -228,7 +239,7 @@ foto: {natur: "echt, lebendig", sw: "zeitlos, ruhig", duo: "einfarbig, plakativ"
 
 funktion: {kontakt: "Nachrichten empfangen", login: "Eigener Bereich für Kunden", shop: "Waren verkaufen", buchung: "Termine vergeben", suche: "Etwas suchen", upload: "Dateien entgegennehmen", ki: "Fragen automatisch beantworten", import: "Inhalte anderer Seiten zeigen", kommentar: "Kommentare und Bewertungen"},
 grund: ["hell", "getönt", "dunkel", "farbig"],
-teil: {kopfbild: "Begrüßung", titel: "Titel der Seite", karten: "Kacheln", textbild: "Text mit Foto", galerie: "Fotos", produkte: "Produkte", preise: "Preise", ablauf: "Schritt für Schritt", team: "Team", zitat: "Kundenstimme", zeiten: "Öffnungszeiten und Anfahrt", fragen: "Häufige Fragen", text: "Text", kontakt: "Kontaktformular", aufruf: "Einladung mit Knopf"}
+teil: {kopfbild: "Begrüßung", titel: "Titel der Seite", karten: "Kacheln", textbild: "Text mit Foto", galerie: "Fotos", produkte: "Produkte", preise: "Preise", ablauf: "Schritt für Schritt", team: "Team", zitat: "Stimme, Zitat", zeiten: "Zeiten und Anfahrt", fragen: "Häufige Fragen", text: "Text", kontakt: "Kontakt", aufruf: "Einladung mit Knopf"}
 };
 
 const ORTE = {
@@ -575,10 +586,16 @@ const EIGENE = new Map();
 var FOTOWEG = id => EIGENE.get(id)?.url || `fotos/klein/${id}.webp`;
 
 
-const ANGABEN = {inhaber: 90, strasse: 80, ort: 80, tel: 40, mail: 120, register: 120, ustid: 40, aufsicht: 200, titel: 60, beschreibung: 160, wunsch: 40, domain: 100};
+const ANGABEN = {inhaber: 90, strasse: 80, ort: 80, tel: 40, mail: 120, register: 120, ustid: 40, aufsicht: 200, titel: 60, beschreibung: 160, wunsch: 40, domain: 100, suche: 3};
 const pruefeAngaben = a => Object.fromEntries(Object.entries(ANGABEN).map(([k, max]) => [k, typeof a?.[k] === "string" ? [...a[k].replace(/[\p{C}\s]+/gu, " ").trim()].slice(0, max).join("") : ""]).filter(([, w]) => w));
-const anschrift = m => m.a?.strasse || m.a?.ort ? [m.a.strasse, m.a.ort].filter(Boolean).join("\n") : "Musterstraße 1\n12345 Musterstadt";
-const telefon = m => "Telefon " + (m.a?.tel || "01234 567890");
+
+const anschrift = m => m.a?.strasse || m.a?.ort ? [m.a.strasse, m.a.ort].filter(Boolean).join("\n") : m.a?.mail ? "" : "Musterstraße 1\n12345 Musterstadt";
+const telefon = m => m.a?.tel ? "Telefon " + m.a.tel : m.a?.mail ? "" : "Telefon 01234 567890";
+const istPrivat = m => !!finde(BRANCHEN, m.branche)?.privat;
+
+const verborgen = m => m.a?.suche ? m.a.suche === "aus" : !!finde(BRANCHEN, m.branche)?.still;
+
+const mitFormular = m => m.ablage !== "einfach";
 
 const reihe = (n, f) => Array.from({length: n}, (_, i) => f(i)).join("");
 
@@ -653,9 +670,9 @@ css: `.pakete{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100
 .liste p:last-child{grid-column:1/-1;color:var(--leise)}
 @container (max-width:700px){.liste{grid-template-columns:minmax(0,1fr)}}`},
 {id: "ablauf", name: "Ablauf", g: 1, v: ["Nebeneinander", "Untereinander"], n: [2, 4, 8], bau: c => `<section${c.attr("inhalt")}>
-${c.h2(c.b ? "So läuft es ab" : "Et justo duo")}
+${c.h2(c.b ? c.b.eigen?.ablauf[0] || "So läuft es ab" : "Et justo duo")}
 <ol class="schritte">
-${reihe(c.n, i => `      <li>${c.el("h3", "t" + i, c.b ? ["Sie melden sich", "Wir sprechen darüber", "Wir legen los", "Fertig"][i] || "Schritt " + (i + 1) : LOREM[i])}${c.el("p", "p" + i, SATZ[i % 6])}</li>\n`)}    </ol>
+${reihe(c.n, i => `      <li>${c.el("h3", "t" + i, c.b ? (c.b.eigen?.ablauf.slice(1) || ["Sie melden sich", "Wir sprechen darüber", "Wir legen los", "Fertig"])[i] || "Schritt " + (i + 1) : LOREM[i])}${c.el("p", "p" + i, SATZ[i % 6])}</li>\n`)}    </ol>
 </section>`,
 css: `.schritte{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:calc(var(--raum)*1.5) var(--raum)}
 .schritte li{counter-increment:s;display:grid;grid-template-columns:minmax(0,1fr);gap:.6em;align-content:start}
@@ -679,11 +696,11 @@ css: `.zitat blockquote{margin:0;max-width:22em;font:var(--staerke) var(--h2)/1.
 .zitat p{margin-top:var(--raum);color:var(--leise)}
 .zitat.v1{text-align:center}.zitat.v1 blockquote{margin-inline:auto}`},
 {id: "zeiten", name: "Zeiten und Anfahrt", g: 1, v: ["Ohne Foto", "Mit Foto"], n: [1, 3, 7], bau: c => `<section${c.attr("ort")}>
-<div>${c.h2("Öffnungszeiten")}
-<dl>${reihe(c.n, i => `<div>${c.el("dt", "t" + i, ["Montag bis Freitag", "Samstag", "Sonntag"][i] || "Nach Absprache")}${c.el("dd", "e" + i, ["00 bis 00 Uhr", "00 bis 00 Uhr", "geschlossen"][i] || "00 bis 00 Uhr")}</div>`)}</dl></div>
-<div>${c.el("h3", "o", "So finden Sie uns")}
-${c.el("p", "p", anschrift(c.m))}
-${c.el("p", "p2", telefon(c.m))}</div>${c.v ? "\n    " + c.foto("f") : ""}
+<div>${c.h2(c.b?.eigen?.zeiten?.[0] || "Öffnungszeiten")}
+<dl>${reihe(c.n, i => `<div>${c.el("dt", "t" + i, (c.b?.eigen?.zeiten?.slice(1) || ["Montag bis Freitag", "Samstag", "Sonntag"])[i] || "Nach Absprache")}${c.el("dd", "e" + i, (c.b?.eigen?.zeiten ? ["00 Uhr", "00 Uhr", "00 Uhr"] : ["00 bis 00 Uhr", "00 bis 00 Uhr", "geschlossen"])[i] || "00 bis 00 Uhr")}</div>`)}</dl></div>
+<div>${c.el("h3", "o", c.b?.eigen?.ort?.[0] || "So finden Sie uns")}
+${c.el("p", "p", c.b?.eigen?.ort?.[1] || anschrift(c.m))}
+${c.el("p", "p2", c.b?.eigen?.ort ? "" : telefon(c.m))}</div>${c.v ? "\n    " + c.foto("f") : ""}
 </section>`,
 css: `.ort{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:calc(var(--raum)*2);align-items:end}
 .ort dl{margin:0}.ort dl div{display:flex;justify-content:space-between;gap:var(--raum);padding:.6em 0;border-top:1px solid color-mix(in srgb,var(--tinte) 30%,transparent)}
@@ -693,7 +710,7 @@ css: `.ort{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:ca
 {id: "fragen", name: "Häufige Fragen", g: 0, n: [2, 4, 12], bau: c => `<section${c.attr("inhalt")}>
 ${c.h2(c.b ? "Häufige Fragen" : "Quis nostrud?")}
 <div class="fragen">
-${reihe(c.n, i => `      <details${c.edit ? " open" : ""}><summary>${c.el("span", "t" + i, c.b ? ["Wie läuft es ab?", "Was kostet es?", "Wie schnell geht es?", "Wie erreiche ich Sie?"][i] || "Noch eine Frage?" : LOREM[i] + " dolor sit?")}</summary>${c.el("p", "p" + i, SATZ[i % 6])}</details>\n`)}    </div>
+${reihe(c.n, i => `      <details${c.edit ? " open" : ""}><summary>${c.el("span", "t" + i, c.b ? (c.b.eigen?.fragen || ["Wie läuft es ab?", "Was kostet es?", "Wie schnell geht es?", "Wie erreiche ich Sie?"])[i] || "Noch eine Frage?" : LOREM[i] + " dolor sit?")}</summary>${c.el("p", "p" + i, SATZ[i % 6])}</details>\n`)}    </div>
 </section>`,
 css: `.fragen{max-width:52rem}.fragen details{border-top:max(1px,var(--rahmen)) solid color-mix(in srgb,var(--tinte) 30%,transparent)}
 .fragen summary{display:flex;justify-content:space-between;gap:var(--raum);padding:.9em 0;font:var(--staerke) var(--h3)/1.25 var(--kopf);cursor:pointer;list-style:none}
@@ -710,11 +727,12 @@ ${c.el("p", "p2", SATZ.join(" "))}</div>
 css: `.lesen p+p{margin-top:1em}.lesen div{max-width:40em}
 .lesen.v1 div{max-width:none;columns:2;column-gap:calc(var(--raum)*2)}
 @container (max-width:700px){.lesen.v1 div{columns:1}}`},
-{id: "kontakt", name: "Kontaktformular", g: 0, v: ["Mit Adresse", "Nur Formular"], bau: c => `<section${c.attr("kontakt")}>
-<div>${c.h2(c.b ? "Schreiben Sie uns" : "Consetetur")}
+{id: "kontakt", name: "Kontakt", g: 0, v: ["Mit Adresse", "Nur Formular"], bau: c => `<section${c.attr("kontakt")}>
+<div>${c.h2(c.b ? c.b.eigen?.kontakt || "Schreiben Sie uns" : "Consetetur")}
 ${c.el("p", "p", SATZ[1])}${c.v ? "" : `
-${c.el("p", "p2", anschrift(c.m) + "\n" + telefon(c.m))}`}</div>
-<form action="${c.m.ablage === "cloudflare" ? "api/kontakt" : "kontakt.php"}" method="post">
+${c.el("p", "p2", [anschrift(c.m), telefon(c.m)].filter(Boolean).join("\n"))}`}</div>
+${mitFormular(c.m) ? "" : `<div class="direkt">${c.edit ? c.el("span", "k", "E-Mail schreiben", ' class="knopf"') : `<a class="knopf" href="mailto:${esc(encodeURI(c.m.a?.mail || ""))}?subject=${encodeURIComponent((c.b?.eigen?.betreff || "Nachricht über die Webseite") + (c.m.name ? ": " + c.m.name : ""))}">${esc(c.s.x.k || "E-Mail schreiben")}</a>`}${c.m.a?.mail ? `<p>${esc(c.m.a.mail)}</p>` : ""}</div>
+</section>`}${!mitFormular(c.m) ? "" : `<form action="${c.m.ablage === "cloudflare" ? "api/kontakt" : "kontakt.php"}" method="post">
 <label>Name<input name="name" autocomplete="name" required maxlength="80"></label>
 <label>E-Mail<input type="email" name="mail" autocomplete="email" required maxlength="120"></label>
 <label>Nachricht<textarea name="nachricht" rows="5" required maxlength="4000"></textarea></label>
@@ -722,7 +740,7 @@ ${c.el("p", "p2", anschrift(c.m) + "\n" + telefon(c.m))}`}</div>
 <p class="hinweis">Ihre Angaben nutzen wir nur für die Antwort. Mehr dazu unter <a href="datenschutz.html">Datenschutz</a>.</p>
 ${c.edit ? c.el("span", "k", "Absenden", ' class="knopf"') : `<button class="knopf">${esc(c.s.x.k || "Absenden")}</button>`}
 </form>
-</section>`,
+</section>`}`,
 css: `.kontakt{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:calc(var(--raum)*2.5)}
 .kontakt.v1{grid-template-columns:minmax(0,44rem)}
 .kontakt p+p{margin-top:var(--raum)}
@@ -731,6 +749,7 @@ css: `.kontakt{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);ga
 .kontakt :is(input,textarea){font:400 max(1rem,var(--basis))/1.4 var(--text);width:100%;padding:.75em .9em;background:var(--flaeche);color:var(--tinte);border:max(1px,var(--rahmen)) solid var(--leise);border-radius:min(var(--radius),1em)}
 .kontakt .hinweis{font-size:.88em;color:var(--leise)}
 .kontakt button{font:600 var(--basis)/1.6 var(--text);cursor:pointer}
+.kontakt .direkt{display:grid;gap:var(--raum);align-content:center;justify-items:start;min-width:0}.kontakt .direkt p{margin:0;overflow-wrap:anywhere;color:var(--leise)}
 .falle{position:absolute!important;left:-9999px}
 @container (max-width:700px){.kontakt{grid-template-columns:minmax(0,1fr)}}`},
 {id: "aufruf", name: "Aufruf mit Knopf", g: 3, v: ["Links", "Mittig", "Mit Foto"], bau: c => `<section${c.attr("aufruf")}>${c.v === 2 ? "\n    " + c.foto("f") : ""}
@@ -825,7 +844,7 @@ return aus;
 
 
 
-const fotosFuer = branche => { const rang = f => f.b[0] === branche ? 0 : f.b.includes(branche) ? 1 : f.b.includes("alle") ? 2 : 3; return [0, 1, 2].flatMap(r => FOTOS.filter(f => rang(f) === r)); };
+const fotosFuer = branche => { const fest = finde(BRANCHEN, branche)?.fotos; if (fest) return [...fest.map(id => finde(FOTOS, id)), ...FOTOS.filter(f => f.b.includes("alle") && !fest.includes(f.id))]; const rang = f => f.b[0] === branche ? 0 : f.b.includes(branche) ? 1 : f.b.includes("alle") ? 2 : 3; return [0, 1, 2].flatMap(r => FOTOS.filter(f => rang(f) === r)); };
 
 const VIELE = ["karten", "galerie", "produkte"], EINZELN = {titel: 2, aufruf: 2, zeiten: 1};
 function ersterPlatz(seite, teil) {
@@ -842,7 +861,7 @@ if (art === "person") return "motiv-6";
 const slot = +(k.match(/\d+/)?.[0] || 0);
 if (z.fo === "grafik") return "motiv-" + (teil.k + slot) % 6;
 
-const alle = fotosFuer(m.branche), eigene = alle.filter(f => f.b.includes(m.branche)), [platz, bedarf] = ersterPlatz(seite, teil);
+const b = finde(BRANCHEN, m.branche), alle = fotosFuer(m.branche), eigene = alle.filter(f => f.b.includes(m.branche) || b?.fotos?.includes(f.id)), [platz, bedarf] = ersterPlatz(seite, teil);
 
 const reicht = eigene.length > bedarf, l = reicht ? eigene : alle; return l.length ? l[teil.t === "kopfbild" || l.length < 2 ? 0 : 1 + ((reicht ? seite.k * 5 : 0) + platz + slot) % (l.length - 1)].id : "motiv-" + (teil.k + slot) % 6;
 }
@@ -896,18 +915,20 @@ ${teile.join("\n")}
 }
 
 
-const hatFormular = web => web.seiten.some(s => s.teile.some(t => t.t === "kontakt"));
+const hatFormular = (web, m = {}) => mitFormular(m) && web.seiten.some(s => s.teile.some(t => t.t === "kontakt"));
 function nebenseiten(web, m) {
 const a = m.a || {}, da = (k, sonst) => a[k] || `[${sonst}]`, text = (h, p, p2 = "") => ({t: "text", x: {h, p, p2}});
-const wer = `${da("inhaber", "Name oder Firma mit Rechtsform")}\n${da("strasse", "Straße und Hausnummer")}\n${da("ort", "Postleitzahl und Ort")}`;
+const privat = istPrivat(m), wer = [da("inhaber", privat ? "Vor- und Nachname" : "Name oder Firma mit Rechtsform"), ...(privat ? [a.strasse, a.ort].filter(Boolean) : [da("strasse", "Straße und Hausnummer"), da("ort", "Postleitzahl und Ort")])].join("\n");
+const wirt = m.wirt || (m.ablage === "einfach" ? PLATZ.anschrift : ""), protokoll = m.wirt ? " Ein Protokoll der Besuche wird nicht angelegt." : wirt ? ` Dabei können Daten in die USA gelangen. Wie lange Protokolle aufbewahrt werden, steht unter ${PLATZ.regeln}.` : " Protokolle werden gelöscht nach: [Dauer bei Ihrem Anbieter]";
 const wie = [a.tel && "Telefon: " + a.tel, "E-Mail: " + da("mail", "E-Mail-Adresse")].filter(Boolean).join("\n");
 return {
 impressum: {n: "Impressum", teile: [{t: "titel", x: {h: "Impressum", p: ""}}, text(m.name && a.inhaber && m.name !== a.inhaber ? m.name : "Anbieter", wer), text("Kontakt", wie),
 ...(a.register ? [text("Register", a.register)] : []), ...(a.ustid ? [text("Umsatzsteuer", "Identifikationsnummer: " + a.ustid)] : []), ...(a.aufsicht ? [text("Aufsicht und Beruf", a.aufsicht)] : [])]},
 datenschutz: {n: "Datenschutz", teile: [{t: "titel", x: {h: "Datenschutz", p: "Diese Webseite kommt mit wenigen Daten aus. Hier steht, welche das sind."}},
 text("Verantwortlich", wer, wie),
-text("Besuch der Webseite", `Diese Webseite liegt bei ${m.wirt || "[Name und Anschrift Ihres Anbieters]"}. Beim Aufruf verarbeitet der Server Ihre IP-Adresse, den Zeitpunkt und die aufgerufene Seite. Das ist nötig, um die Webseite anzuzeigen und vor Angriffen zu schützen.`, "Rechtsgrundlage ist unser berechtigtes Interesse an einer sicheren Webseite, Art. 6 Abs. 1 lit. f DSGVO." + (m.wirt ? " Ein Protokoll der Besuche wird nicht angelegt." : " Protokolle werden gelöscht nach: [Dauer bei Ihrem Anbieter]")),
-...(hatFormular(web) ? [text("Kontaktformular", "Schreiben Sie uns über das Formular, bekommen wir Ihren Namen, Ihre E-Mail-Adresse und Ihre Nachricht als E-Mail. Auf der Webseite selbst wird davon nichts gespeichert.", "Wir nutzen die Angaben nur, um Ihnen zu antworten, Art. 6 Abs. 1 lit. b und f DSGVO. Wir löschen sie, sobald alles geklärt ist und keine Aufbewahrungspflicht besteht.")] : []),
+text("Besuch der Webseite", `Diese Webseite liegt bei ${wirt || "[Name und Anschrift Ihres Anbieters]"}. Beim Aufruf verarbeitet der Server Ihre IP-Adresse, den Zeitpunkt und die aufgerufene Seite. Das ist nötig, um die Webseite anzuzeigen und vor Angriffen zu schützen.`, "Rechtsgrundlage ist unser berechtigtes Interesse an einer sicheren Webseite, Art. 6 Abs. 1 lit. f DSGVO." + protokoll),
+...(!mitFormular(m) ? [text("E-Mail", "Schreiben Sie uns, bekommen wir Ihre E-Mail-Adresse und alles, was in Ihrer Nachricht steht.", "Wir nutzen die Angaben nur, um Ihnen zu antworten, Art. 6 Abs. 1 lit. b und f DSGVO. Wir löschen sie, sobald alles geklärt ist und keine Aufbewahrungspflicht besteht.")] : []),
+...(hatFormular(web, m) ? [text("Kontaktformular", "Schreiben Sie uns über das Formular, bekommen wir Ihren Namen, Ihre E-Mail-Adresse und Ihre Nachricht als E-Mail. Auf der Webseite selbst wird davon nichts gespeichert.", "Wir nutzen die Angaben nur, um Ihnen zu antworten, Art. 6 Abs. 1 lit. b und f DSGVO. Wir löschen sie, sobald alles geklärt ist und keine Aufbewahrungspflicht besteht.")] : []),
 text("Cookies und fremde Dienste", "Diese Webseite setzt keine Cookies. Schriften und Bilder kommen von ihr selbst, andere Anbieter erfahren nichts von Ihrem Besuch."),
 text("Ihre Rechte", "Sie können Auskunft über Ihre Daten verlangen und sie berichtigen, löschen, einschränken oder sich herausgeben lassen. Der Verarbeitung aus berechtigtem Interesse können Sie widersprechen. Eine Nachricht genügt.", "Außerdem können Sie sich bei einer Datenschutzbehörde beschweren.")]},
 danke: {n: "Danke", teile: [{t: "titel", x: {h: "Danke", p: "Ihre Nachricht ist angekommen. Wir melden uns bald."}}]},
@@ -934,7 +955,8 @@ const symbolSVG = (z, m) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 
 const alsAdresse = t => String(t).toLowerCase().replace(/[äöüß]/g, b => ({ä: "ae", ö: "oe", ü: "ue", ß: "ss"})[b]).normalize("NFD").replace(/\p{M}/gu, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+/, "").slice(0, 40).replace(/-+$/, "");
 
 const FEHLT = {inhaber: "Name oder Firma", strasse: "Straße", ort: "Ort", mail: "E-Mail"};
-const fehlendeAngaben = m => Object.keys(FEHLT).filter(k => !m.a?.[k] || (k === "mail" && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(m.a.mail)));
+
+const fehlendeAngaben = m => Object.keys(FEHLT).filter(k => !(istPrivat(m) && (k === "strasse" || k === "ort"))).filter(k => !m.a?.[k] || (k === "mail" && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(m.a.mail)));
 var Druck = (() => {
 const wurzel = document.documentElement, ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches, nacht = matchMedia("(prefers-color-scheme: dark)");
 const alle = new Set(), lager = {}; let strich, punkt;
@@ -1356,20 +1378,21 @@ $$("dialog").forEach(d => d.addEventListener("click", e => { if (e.target === d 
 
 let eigeneDa = null; 
 let fotoZiel = null, thema = "";
+const fotosZu = id => FOTOS.filter(f => f.b.includes(id) || finde(BRANCHEN, id)?.fotos?.includes(f.id));
 const MEINE = "meine", GRAFIK = "grafik";
 function oeffneFoto(i, k) {
 fotoZiel = {i, k}; const t = seite().teile[i], jetzt = t.b[k];
-thema = EIGENE.has(jetzt) ? MEINE : z.fo === "grafik" ? GRAFIK : FOTOS.some(f => f.b.includes(brief.branche)) ? brief.branche : FOTOS.length ? "alle" : GRAFIK;
+thema = EIGENE.has(jetzt) ? MEINE : z.fo === "grafik" ? GRAFIK : fotosZu(brief.branche).length ? brief.branche : FOTOS.length ? "alle" : GRAFIK;
 zeichneFotos(); $("#fotodialog").showModal();
 }
 function zeichneFotos() {
 const t = seite().teile[fotoZiel.i], k = fotoZiel.k, jetzt = fotoVon(z, INHALT, t, k, t.t === "team" ? "person" : "", seite());
-const themen = [EIGENE.size && [MEINE, "Meine Fotos"], ...BRANCHEN.filter(b => FOTOS.some(f => f.b.includes(b.id))).map(b => [b.id, b.name]), FOTOS.some(f => f.b.includes("alle")) && ["alle", "Allgemein"], [GRAFIK, "Grafik"]].filter(Boolean);
+const themen = [EIGENE.size && [MEINE, "Meine Fotos"], ...BRANCHEN.filter(b => fotosZu(b.id).length).map(b => [b.id, b.name]), FOTOS.some(f => f.b.includes("alle")) && ["alle", "Allgemein"], [GRAFIK, "Grafik"]].filter(Boolean);
 $("#fotothemen").innerHTML = themen.map(([id, n]) => `<button type="button" data-thema="${id}" aria-pressed="${id === thema}">${n}</button>`).join("");
 const kachel = (id, innen, name) => `<button type="button" data-foto="${id}" aria-pressed="${id === jetzt}" aria-label="${esc(name)}">${innen}</button>`;
 setzHTML($("#fotowahl"), thema === MEINE ? [...EIGENE].map(([id, f], n) => kachel(id, `<img src="${f.url}" alt="">`, `Eigenes Foto ${n + 1}`)).join("")
 : thema === GRAFIK ? [0, 1, 2, 3, 4, 5, 6].map(n => kachel("motiv-" + n, `<span data-css="--akzent:#${z.a};--tinte:#${z.i};--papier:#${z.p};background:#${z.f}">${motiv(n)}</span>`, `Grafik ${n + 1}`)).join("")
-: FOTOS.filter(f => f.b.includes(thema)).map(f => kachel(f.id, `<img src="${quelle(`fotos/klein/${f.id}.webp`)}" alt="" loading="lazy">`, f.d)).join(""));
+: fotosZu(thema).map(f => kachel(f.id, `<img src="${quelle(`fotos/klein/${f.id}.webp`)}" alt="" loading="lazy">`, f.d)).join(""));
 $("#foto-alt").value = t.x["a" + k] ?? finde(FOTOS, jetzt)?.d ?? ""; $("#foto-alt").disabled = /^motiv/.test(jetzt);
 }
 
@@ -1438,20 +1461,23 @@ const probenmass = new ResizeObserver(l => l.forEach(({target: t}) => { const d 
 
 
 
-const leer = () => ({branche: "", wirkung: "", zweck: "", slogan: "", logofarbe: true, name: "", ziel: "", termin: "", wer: "", mail: "", tel: "", weg: "", ablage: "cloudflare", funktionen: ["kontakt"], angaben: {}});
+const leer = () => ({branche: "", wirkung: "", zweck: "", slogan: "", logofarbe: true, name: "", ziel: "", termin: "", wer: "", mail: "", tel: "", weg: "", ablage: KUNDE ? "einfach" : "cloudflare", funktionen: ["kontakt"], angaben: {}});
 const text = w => typeof w === "string" ? w : "";
-var ABLAGEN = {webspace: "normaler Webspace", cloudflare: "Cloudflare, ohne PHP"};
-function pruefeBrief(b) { const l = leer(); return b ? {branche: finde(BRANCHEN, b.branche)?.id || "", wirkung: finde(WIRKUNGEN, b.wirkung)?.id || "", zweck: finde(ZIELE, b.zweck)?.id || "", slogan: text(b.slogan).slice(0, 60), logofarbe: b.logofarbe !== false, name: text(b.name), ziel: text(b.ziel), termin: text(b.termin), wer: text(b.wer), mail: text(b.mail), tel: text(b.tel), angaben: pruefeAngaben(b.angaben), weg: ["online", "kauf", "angebot"].includes(b.weg) ? b.weg : "", ablage: b.ablage in ABLAGEN ? b.ablage : l.ablage, funktionen: FUNKTIONEN.map(f => f.id).filter(f => (b.funktionen || l.funktionen).includes(f))} : l; }
+
+var ABLAGEN = {einfach: "eigenes Konto, nur Dateien", webspace: "normaler Webspace", cloudflare: "Cloudflare, ohne PHP"};
+function pruefeBrief(b) { const l = leer(); return b ? {branche: finde(BRANCHEN, b.branche)?.id || "", wirkung: finde(WIRKUNGEN, b.wirkung)?.id || "", zweck: !finde(BRANCHEN, b.branche)?.still && finde(ZIELE, b.zweck)?.id || "", slogan: text(b.slogan).slice(0, 60), logofarbe: b.logofarbe !== false, name: text(b.name), ziel: text(b.ziel), termin: text(b.termin), wer: text(b.wer), mail: text(b.mail), tel: text(b.tel), angaben: pruefeAngaben(b.angaben), weg: ["online", "kauf", "angebot"].includes(b.weg) ? b.weg : "", ablage: b.ablage in ABLAGEN ? b.ablage : l.ablage, funktionen: FUNKTIONEN.map(f => f.id).filter(f => (b.funktionen || l.funktionen).includes(f))} : l; }
 var brief = pruefeBrief(holeJSON("handbuch-briefing"));
 $("#b-funktionen").innerHTML = FUNKTIONEN.map(f => `<button type="button" data-funktion="${f.id}">${nenn("funktion", f)}</button>`).join("");
 
-const wegJetzt = () => brief.weg || (KUNDE ? "online" : "angebot"), PREISFELD = {kauf: "code", online: "online", angebot: "grund"};
+
+var gehostet = false;
+const wegJetzt = () => !KUNDE ? brief.weg || "angebot" : gehostet ? brief.weg || "online" : brief.weg === "angebot" ? "angebot" : "kauf", PREISFELD = {kauf: "code", online: "online", angebot: "grund"};
 
 
 function posten() {
 const p = ANBIETER.preise || {}, w = x => Number.isFinite(x) ? x : null, seiten = WEB.seiten.map(s => s.n);
 if (wegJetzt() === "online") return [{name: `Webseite online, ${nenn("stil", finde(STILE, z.st))}. Seiten: ${seiten.join(", ")}`, menge: 1, einzel: w(p.online)}];
-if (brief.weg === "kauf") return [{name: `Fertige Webseite als Code, ${nenn("stil", finde(STILE, z.st))}. Seiten: ${seiten.join(", ")}`, menge: 1, einzel: w(p.code)}];
+if (wegJetzt() === "kauf") return [{name: `Fertige Webseite als Dateien, ${nenn("stil", finde(STILE, z.st))}. Seiten: ${seiten.join(", ")}`, menge: 1, einzel: w(p.code)}];
 return [{name: KUNDE ? `Webseite, ${nenn("stil", finde(STILE, z.st))}` : `Webseite im Stil ${finde(STILE, z.st).name}`, menge: 1, einzel: w(p.grund)}, {name: "Seiten: " + seiten.join(", "), menge: seiten.length, einzel: w(p.seite)}, {name: (KUNDE ? "Bewegungen: " : "Effekte: ") + z.fx.map(f => nenn("effekt", finde(EFFEKTE, f))).join(KUNDE ? "; " : ", "), menge: z.fx.length, einzel: w(p.effekt)},
 ...brief.funktionen.map(f => ({name: finde(FUNKTIONEN, f).name, menge: 1, einzel: w(p.funktion?.[f])}))].filter(x => x.menge);
 }
@@ -1479,7 +1505,7 @@ $("#ablage").value = brief.ablage;
 const t = briefText(); zeigeBrief(t); 
 $$("[data-funktion]").forEach(b => b.setAttribute("aria-pressed", brief.funktionen.includes(b.dataset.funktion)));
 }
-function aendereBrief(teil) { brief = pruefeBrief({...brief, ...teil}); merke("handbuch-briefing", brief); if (["name", "slogan", "branche", "wirkung", "zweck", "logofarbe", "angaben"].some(k => k in teil)) zeichneInhalt(); zeichneBriefing();  }
+function aendereBrief(teil) { brief = pruefeBrief({...brief, ...teil}); merke("handbuch-briefing", brief); if (["name", "slogan", "branche", "wirkung", "zweck", "logofarbe", "angaben", "weg", "ablage"].some(k => k in teil)) zeichneInhalt(); zeichneBriefing();  }
 $("#ablage").addEventListener("change", e => aendereBrief({ablage: e.target.value}));
 const EINGABEN = {name: "#b-name", slogan: "#s-slogan", ziel: "#b-ziel", termin: "#b-termin", ...(KUNDE && {wer: "#b-wer", mail: "#b-mail2", tel: "#b-tel"})};
 const fuelle = () => { for (const k in EINGABEN) $(EINGABEN[k]).value = brief[k]; $("#s-name").value = brief.name; for (const e of $$("[data-angabe]")) e.value = brief.angaben[e.dataset.angabe] || ""; };
@@ -1512,7 +1538,8 @@ function zeichneInhalt() {
 if (!WEB?.frei) { 
 const neu = vorlageWeb(brief); if (JSON.stringify(neu) !== JSON.stringify(WEB)) { WEB = neu; seiteNr = Math.min(seiteNr, WEB.seiten.length - 1); wahl = -1; if (verlauf[stelle]) verlauf[stelle].web = WEB; }
 }
-INHALT = {name: brief.name.trim(), slogan: brief.slogan.trim(), branche: brief.branche, logo, a: brief.angaben};
+INHALT = {name: brief.name.trim(), slogan: brief.slogan.trim(), branche: brief.branche, logo, a: brief.angaben, ablage: !KUNDE || wegJetzt() === "kauf" ? brief.ablage : "cloudflare"};
+$("#s-name").placeholder = finde(BRANCHEN, brief.branche)?.beispiel || "Bäckerei Lorem";
 for (const k of ["branche", "wirkung", "zweck"]) $$(`#s-${k} button`).forEach(b => b.setAttribute("aria-pressed", b.dataset.wert === brief[k]));
 $("#s-slogan").placeholder = finde(BRANCHEN, brief.branche)?.slogan || "Ein kurzer Satz";
 $("#s-logobild").hidden = $("#s-logoweg").hidden = !logo; $("#s-logotext").textContent = logo ? "Anderes Logo" : "Logo auswählen";
@@ -1646,7 +1673,7 @@ const abschnittNur = t => { const web = {frei: true, lauf: 9, seiten: [{k: 0, n:
 const kleinbild = (s, t) => baueSeite(s, INHALT, {web: abschnittNur(t), kurz: true});
 const erstesFoto = () => fotosFuer(brief.branche)[0]?.id;
 const fotoHTML = (id, stil = z.fo) => stil === "grafik" || !id ? `<div class="bild">${motiv(1)}</div>` : `<div class="bild foto"><img src="${FOTOWEG(id)}" alt="" loading="lazy"></div>`;
-const beispiel = () => esc(INHALT.name || "Ihr Betrieb");
+const beispiel = () => esc(INHALT.name || "Ihr Name");
 const FARBEN = ["p", "i", "a", "f"], farbenVon = s => Object.fromEntries(FARBEN.map(k => [k, s[k]]));
 const stilfarben = () => farbenVon(mitLogofarbe(ausStil(z.st)));
 const gleich = (a, b) => FARBEN.every(k => a[k] === b[k]);
@@ -1660,7 +1687,7 @@ male: p => [baueCSS({...z, ...farbenVon(p), fx: [], b: 16}) + `.probe{display:gr
 foto: {breite: 600, liste: () => FOTOSTILE, wort: f => nenn("foto", f), an: f => f.id === z.fo, nimm: f => { setze({fo: f.id}); },
 male: f => [baueCSS({...z, fo: f.id, fx: []}) + ".seite>.bild{height:400px}", `<div class="seite">${fotoHTML(erstesFoto(), f.id)}</div>`]},
 schrift: {breite: 460, liste: () => SCHRIFTEN, wort: s => nenn("schrift", s), an: s => s.id === z.hf, nimm: s => waehle({hf: s.id, tf: lesbar(s)}),
-male: s => { const n = INHALT.name || "Ihr Betrieb"; return [baueCSS({...z, hf: s.id, tf: lesbar(s), fx: [], b: 17}) + `.probe{height:230px;display:grid;align-content:center;gap:12px;padding:22px 28px}.probe h3{font-size:${Math.max(30, Math.min(62, 760 / Math.max(8, n.length)))}px;line-height:1.05;overflow-wrap:anywhere}`,
+male: s => { const n = INHALT.name || "Ihr Name"; return [baueCSS({...z, hf: s.id, tf: lesbar(s), fx: [], b: 17}) + `.probe{height:230px;display:grid;align-content:center;gap:12px;padding:22px 28px}.probe h3{font-size:${Math.max(30, Math.min(62, 760 / Math.max(8, n.length)))}px;line-height:1.05;overflow-wrap:anywhere}`,
 `<div class="seite"><div class="probe"><h3>${esc(n)}</h3><p>${esc(INHALT.slogan || finde(BRANCHEN, brief.branche)?.slogan || "Schön, dass Sie da sind.")}</p></div></div>`]; }},
 kopf: {breite: 1200, liste: () => KOPFBEREICHE, wort: k => nenn("kopf", k), an: k => k.id === z.he, nimm: k => { waehle({he: k.id}); zeigeStelle(); },
 male: k => { const x = {...z, he: k.id, fx: []}; return [baueCSS(x) + ".fuss{display:none!important}.seite{min-height:750px}", kleinbild(x, "kopfbild")]; }},
@@ -1769,7 +1796,7 @@ $("#ablauf").addEventListener("click", e => { if (e.target.closest(".kachel,.mar
 
 
 let verkauf2 = null, geprueft = {}; 
-const wunschname = () => alsAdresse(brief.angaben.wunsch || INHALT.name || "ihr-betrieb");
+const wunschname = () => alsAdresse(brief.angaben.wunsch || INHALT.name || "ihre-seite");
 const adresseJetzt = () => (brief.angaben.domain || "").replace(/^https?:\/\//, "").replace(/\/.*$/, "") || (verkauf2 ? `${wunschname()}.${verkauf2.domain}` : `www.${wunschname()}.de`);
 const symbolURL = () => "data:image/svg+xml," + encodeURIComponent(symbolSVG(z, INHALT));
 function zeichneFundorte() {
@@ -1784,7 +1811,7 @@ const foto = erstesFoto(); let b = $("img", n); if (foto) { if (!b) { b = new Im
 const wunsch = $("#a-wunsch"); let wunschuhr;
 function zeichneWunsch() {
 $("#wunschfeld").hidden = !verkauf2; if (!verkauf2) return;
-$("#wunsch-ende").textContent = "." + verkauf2.domain; $("#domain-frage").textContent = "Haben Sie schon eine eigene Adresse?"; $("#a-domain").placeholder = "www.beispiel.de, sonst einfach frei lassen";
+$("#wunsch-ende").textContent = "." + verkauf2.domain;
 if (document.activeElement !== wunsch) wunsch.value = wunschname();
 }
 function pruefeWunsch(warte = 700) {
@@ -1798,6 +1825,16 @@ try { const a = await sende("frei", {name: n}), r = await a.json(); if (a.status
 }
 wunsch.addEventListener("input", () => { wunsch.removeAttribute("aria-invalid"); aendereBrief({angaben: {...brief.angaben, wunsch: alsAdresse(wunsch.value)}}); pruefeWunsch(); });
 wunsch.addEventListener("blur", () => { wunsch.value = wunschname(); });
+
+nachher.push(() => {
+const p = istPrivat(INHALT), v = verborgen(INHALT);
+$("#zweckfeld").hidden = !!finde(BRANCHEN, brief.branche)?.still; $("#firmenangaben").hidden = p;
+$("#kontakt-text").textContent = p ? "Name und E-Mail zeigen Ihren Gästen, wer hinter der Webseite steht. Ist sie nur für Familie und Freunde, darf die Anschrift frei bleiben. Geht es um Ihren Beruf oder um Werbung, gehört sie dazu."
+: "Jede geschäftliche Webseite braucht ein Impressum und eine Datenschutzerklärung. Beides entsteht aus diesen Angaben. In der Vorschau sehen Sie es sofort.";
+$("#inhaber-frage").textContent = p ? "Ihr Name" : "Ihr Name oder Ihre Firma"; $("#a-inhaber").placeholder = p ? "Lorem Ipsum" : "Lorem Ipsum oder Ipsum GmbH, vertreten durch Lorem Dolor";
+$("#a-verborgen").checked = v; $("#verborgen-text").hidden = !v; $(".treffer").hidden = v;
+});
+$("#a-verborgen").addEventListener("change", e => aendereBrief({angaben: {...brief.angaben, suche: e.target.checked ? "aus" : "an"}}));
 nachher.push(() => { if (hier("adresse") || hier("briefing")) { zeichneWunsch(); pruefeWunsch(); } });
 
 
@@ -1806,7 +1843,7 @@ function fuelleVor() {
 const a = brief.angaben, neu = {}; for (const [k, w] of [["wer", a.inhaber], ["mail", a.mail], ["tel", a.tel]]) if (!brief[k] && w) neu[k] = w;
 if (Object.keys(neu).length) { aendereBrief(neu); fuelle(); }
 }
-const LATEIN = /\b(lorem|ipsum|dolor|amet|consectetur|adipiscing|eiusmod|tempor|incididunt|labore|magna|aliqua|enim|veniam|nostrud|ullamco|laboris|aliquip|commodo|aute|irure|velit|cillum|fugiat|pariatur)\b/i;
+const LATEIN = /\b(lorem|ipsum|dolor|amet|consectetur|adipiscing|eiusmod|tempor|incididunt|labore|magna|aliqua|enim|veniam|nostrud|ullamco|laboris|aliquip|commodo|aute|irure|velit|cillum|fugiat|pariatur)\b|Muster(?:stra|stadt)|(?<![\d.,:])00(?:,00)? (?:bis|Uhr|€)/i;
 
 let gezaehlt = {};
 function beispiele() {
@@ -1815,28 +1852,29 @@ let texte = 0, fotos = 0; const seiten = new Set();
 WEB.seiten.forEach((s, nr) => { const d = document.createElement("template"); d.innerHTML = baueSeite(z, INHALT, {nr, edit: true}); const t = $$("[data-t]", d.content).filter(e => LATEIN.test(e.textContent)).length, f = $$("[data-b] img", d.content).filter(b => !/^(blob:|data:image\/jpeg)/.test(b.getAttribute("src"))).length; texte += t; fotos += f; if (t || f) seiten.add(nr); });
 return gezaehlt = {web: WEB, marke, texte, fotos, seite: Math.min(...seiten, WEB.seiten.length - 1)};
 }
+const fehltWort = l => l.map(k => k === "inhaber" && istPrivat(INHALT) ? "Ihr Name" : FEHLT[k]).join(", ");
 const zahlwort = (n, eins, viele) => `${n} ${n === 1 ? eins : viele}`;
 function zeichneStartklar() {
-const b = beispiele(), fehlt = fehlendeAngaben(INHALT), n = wunschname(), a = brief.angaben;
+const b = beispiele(), fehlt = fehlendeAngaben(INHALT), n = wunschname(), a = brief.angaben, spaeter = !gehostet && wegJetzt() === "kauf" && brief.ablage === "einfach";
 const liste = [
 [!!INHALT.name, "Name", INHALT.name || "Noch kein Name", "betrieb"],
 [!b.texte, "Texte", b.texte ? `Noch ${zahlwort(b.texte, "Beispieltext", "Beispieltexte")}` : "Alle Texte sind Ihre eigenen", "inhalt"],
 [!b.fotos, "Fotos", b.fotos ? `Noch ${zahlwort(b.fotos, "Beispielfoto", "Beispielfotos")}` : "Alle Bilder passen", "inhalt"],
-[!fehlt.length, "Impressum und Datenschutz", fehlt.length ? "Es fehlt: " + fehlt.map(k => FEHLT[k]).join(", ") : "Fertig ausgefüllt", "kontakt"],
-[verkauf2 ? geprueft[n] === true || !!meine : !!a.domain, "Adresse", verkauf2 && geprueft[n] === false && !meine ? `${n} ist schon vergeben` : verkauf2 || a.domain ? adresseJetzt() : "Noch offen", "adresse"]
+[!fehlt.length, "Impressum und Datenschutz", fehlt.length ? "Es fehlt: " + fehltWort(fehlt) : "Fertig ausgefüllt", "kontakt"],
+[verkauf2 ? geprueft[n] === true || !!meine : !!a.domain || spaeter, "Adresse", verkauf2 && geprueft[n] === false && !meine ? `${n} ist schon vergeben` : verkauf2 || a.domain ? adresseJetzt() : spaeter ? "Zuerst eine kostenlose, die eigene geht auch später" : "Noch offen", "adresse"]
 ];
 const h = liste.map(([gut, was, wie, id], i) => `<li class="${gut ? "gut" : ""}"><canvas data-stein="${"ntfia"[i]}" data-paar="${i}" aria-hidden="true"></canvas><span><b>${was}</b>${esc(wie)}</span><button type="button" data-geh="${id}" aria-label="${was} ${gut ? "ändern" : "ergänzen"}">${gut ? "Ändern" : "Ergänzen"}</button></li>`).join(""), l = $("#startklar");
 if (l.dataset.stand === h) return;
 l.dataset.stand = h; l.innerHTML = h; $$("canvas", l).forEach((c, i) => { const s = Druck.stein(c); if (liste[i][0]) setTimeout(() => s.stempeln(), 160 * i); });
 }
-$("#erledigt").innerHTML = ["Passt sich an Handy, Tablet und Computer an", "Gut lesbar, auch mit schwachen Augen oder nur mit der Tastatur", "Lädt schnell, weil nur das Nötige geladen wird", "Seiten für Impressum und Datenschutz", "Kein Cookie-Banner nötig, weil es keine Cookies gibt", "Suchmaschinen finden jede Seite", "Schönes Bild und Titel, wenn jemand den Link teilt", "Kontaktformular mit Schutz vor Werbemüll", "Verschlüsselte Verbindung und Schutz vor Angriffen"].map(t => `<li>${t}</li>`).join("");
+const erledigt = () => ["Passt sich an Handy, Tablet und Computer an", "Gut lesbar, auch mit schwachen Augen oder nur mit der Tastatur", "Lädt schnell, weil nur das Nötige geladen wird", "Seiten für Impressum und Datenschutz", "Kein Cookie-Banner nötig, weil es keine Cookies gibt", verborgen(INHALT) ? "Suchmaschinen werden gebeten, die Webseite nicht zu zeigen" : "Suchmaschinen finden jede Seite", "Schönes Bild und Titel, wenn jemand den Link teilt", hatFormular(WEB, INHALT) && "Kontaktformular mit Schutz vor Werbemüll", "Verschlüsselte Verbindung und Schutz vor Angriffen"].filter(Boolean).map(t => `<li>${t}</li>`).join("");
 const farbwort = () => { const l = KACHELN.farbe.liste(); return l.slice(1).concat(l[0]).find(p => gleich(p, z))?.wort || "eigene Mischung"; };
 const wahlworte = () => [["Eindruck", nenn("stil", finde(STILE, z.st)), "eindruck"], ["Farben", farbwort(), "farbe"], ["Fotos", nenn("foto", finde(FOTOSTILE, z.fo)), "farbe"], ["Schrift", nenn("schrift", finde(SCHRIFTEN, z.hf)), "schrift"], ["Erster Blick", nenn("kopf", finde(KOPFBEREICHE, z.he)), "anordnung"], ["Anordnung", nenn("raster", finde(RASTER, z.gr)), "anordnung"], ["Bewegung", z.fx.map(f => nenn("effekt", finde(EFFEKTE, f))).join("; ") || "ruhig, still", "bewegung"]];
 function zeichneSumme() { const h = [...wahlworte(), ["Seiten", WEB.seiten.map(s => s.n).join(", "), "inhalt"]].map(([n, w, id]) => `<dt>${n}</dt><dd>${esc(w)}</dd><dd><button type="button" data-geh="${id}" aria-label="${n} ändern">Ändern</button></dd>`).join(""); if ($("#k-summe").innerHTML !== h) $("#k-summe").innerHTML = h; }
 
 
 function briefText(mit = DIREKT) {
-bilderDabei = mit; const kauf = brief.weg === "kauf", online = wegJetzt() === "online";
+bilderDabei = mit; const kauf = wegJetzt() === "kauf", online = wegJetzt() === "online";
 return `${kauf ? "Bestellung" : "Anfrage"}: ${brief.name || "Projekt ohne Namen"}
 
 Kontakt
@@ -1862,7 +1900,22 @@ Entwurf
 ${linkZum()}`;
 }
 
-const direktVerkauf = () => ({online: verkauf2, kauf: verkauf})[wegJetzt()] || null;
+
+const direktVerkauf = () => istPrivat(INHALT) && !ANBIETER.widerruf ? null : ({online: verkauf2, kauf: verkauf})[wegJetzt()] || null;
+const ABLAGETEXT = {
+einfach: `Der Platz im Internet ist für kleine Webseiten kostenlos. Sie legen dafür ein eigenes Konto bei ${PLATZ.name} an, einem Anbieter aus den USA. Eine Adresse wie www.beispiel.de kostet extra. Nachrichten kommen als E-Mail: Statt eines Formulars gibt es einen Knopf, der das Mailprogramm öffnet.`,
+webspace: "Das Kontaktformular richten Sie mit zwei E-Mail-Adressen ein. Wie das geht, steht in der Anleitung dabei.",
+cloudflare: "Zum Hochladen brauchen Sie Übung mit dem Terminal. Das Kontaktformular ist dabei."
+};
+
+function ordneWege() {
+const f = $(".wege"), karte = w => $(`[value="${w}"]`, f).closest("label"), oben = karte(gehostet ? "online" : "kauf");
+karte("online").hidden = !gehostet; for (const w of ["online", "kauf"]) karte(w).classList.toggle("top", karte(w) === oben);
+$("legend", f).after(oben); if (gehostet) f.append(karte("kauf"));
+$("#kauf-titel").textContent = gehostet ? "Dateien mitnehmen" : "Selbst online stellen";
+$("#kauf-text").textContent = gehostet ? "Sie bekommen die ganze Webseite als Dateien, für Ihren eigenen Anbieter." : "Sie bekommen Ihre fertige Webseite und legen sie in drei Schritten auf Ihr eigenes Konto. Sie gehört Ihnen, ganz ohne Abo.";
+}
+$("#domain-frage").textContent = "Haben Sie schon eine eigene Adresse?"; $("#a-domain").placeholder = "www.beispiel.de, sonst einfach frei lassen";
 const geldwort = (n, w) => n.toLocaleString("de-DE", {style: "currency", currency: w || "EUR", minimumFractionDigits: n % 1 ? 2 : 0});
 function zeigeWeg() {
 const w = wegJetzt(), direkt = direktVerkauf(), p = ANBIETER.preise || {}, geld = n => Number.isFinite(n) ? geldwort(n, p.waehrung) + (p.hinweis ? " " + p.hinweis : "") : "";
@@ -1870,13 +1923,14 @@ $$("[data-nur]").forEach(e => e.hidden = !e.dataset.nur.split(" ").includes(w));
 $$('[name="weg"]').forEach(r => r.checked = r.value === w);
 $("#kaufpreis").textContent = geld(p.code); $("#onlinepreis").textContent = geld(p.online) + (verkauf2 ? ` für ${verkauf2.monate} Monate` : "");
 $("#online-text").textContent = "Ihre Webseite geht so online, wie Sie sie hier sehen. Texte und Bilder ändern Sie später genauso einfach." + (verkauf2 ? " Es verlängert sich nichts von selbst." : "");
+$("#ablage-text").textContent = ABLAGETEXT[brief.ablage]; $("#erledigt").innerHTML = erledigt();
 $("#agb-zeile").hidden = !direkt; $("#agb-text").replaceChildren(...agbText(w));
-$("#b-senden").textContent = direkt ? "Zahlungspflichtig bestellen" : {online: "Online stellen lassen", kauf: "Kauf anfragen", angebot: "Angebot anfordern"}[w];
-$("#b-was").textContent = direkt ? (direkt.testbetrieb ? "Testbetrieb: Es wird nichts abgebucht. " : "") + "Sie bezahlen auf der gesicherten Seite von Stripe. " + (w === "online" ? "Sobald die Zahlung bestätigt ist, steht Ihre Webseite im Internet." : "Danach startet hier der Download.") : {online: "Noch unverbindlich. Sie bekommen eine Antwort mit Preis und Termin.", kauf: "Noch unverbindlich. Sie bekommen eine Rechnung und nach der Zahlung Ihre Webseite als ZIP-Datei.", angebot: "Unverbindlich und kostenlos."}[w];
+$("#b-senden").textContent = direkt ? "Zahlungspflichtig bestellen" : {online: "Online stellen lassen", kauf: "Webseite anfragen", angebot: "Angebot anfordern"}[w];
+$("#b-was").textContent = direkt ? (direkt.testbetrieb ? "Testbetrieb: Es wird nichts abgebucht. " : "") + "Sie bezahlen auf der gesicherten Seite von Stripe. " + (w === "online" ? "Sobald die Zahlung bestätigt ist, steht Ihre Webseite im Internet." : "Danach startet hier der Download.") : {online: "Noch unverbindlich. Sie bekommen eine Antwort mit Preis und Termin.", kauf: "Noch unverbindlich. Sie bekommen eine Rechnung und nach der Zahlung Ihre Webseite mit einer kurzen Anleitung.", angebot: "Unverbindlich und kostenlos."}[w];
 }
 const verweis = (text, ziel) => { const l = document.createElement("a"); l.href = ziel; l.target = "_blank"; l.rel = "noopener"; l.textContent = text; return l; };
 
-const agbText = w => ANBIETER.widerruf ? ["Ich akzeptiere die ", verweis("Geschäftsbedingungen", ANBIETER.agb || "#"), " und möchte die Dateien sofort nach der Zahlung bekommen. Mir ist klar, dass mein ", verweis("Widerrufsrecht", ANBIETER.widerruf), " damit erlischt."]
+const agbText = w => ANBIETER.widerruf && w === "kauf" ? ["Ich akzeptiere die ", verweis("Geschäftsbedingungen", ANBIETER.agb || "#"), " und möchte die Dateien sofort nach der Zahlung bekommen. Mir ist klar, dass mein ", verweis("Widerrufsrecht", ANBIETER.widerruf), " damit erlischt."]
 : ["Ich bestelle für meinen Betrieb oder Verein, nicht privat, und akzeptiere die ", verweis("Geschäftsbedingungen", ANBIETER.agb || "#"), "." + (w === "online" ? " Texte und Bilder darf ich verwenden." : "")];
 
 
@@ -1912,7 +1966,7 @@ e.scrollIntoView({block: "nearest"});
 }
 function danke(nummer, kauf, ohneBilder) {
 const d = $("#b-danke"); $("#bform").hidden = true; d.hidden = false;
-d.innerHTML = `<h3>Danke, ${esc(brief.wer)}. Ihre ${kauf ? "Kaufanfrage" : "Anfrage"} ist verschickt.</h3><p>${kauf ? "Die Rechnung" : wegJetzt() === "online" ? "Die Antwort" : "Das Angebot"} bekommen Sie an <b>${esc(brief.mail)}</b>. ${kauf ? "Nach der Zahlung kommt Ihre Webseite als ZIP-Datei. " : ""}Ihre Vorgangsnummer ist <b>${esc(nummer)}</b>.</p>${ohneBilder ? `<p><b>${logo ? "Logo und Fotos waren" : "Ihre Fotos waren"} zu groß und fehlen in der Anfrage.</b> Schicken Sie sie bitte einfach als Antwort auf die nächste Mail.</p>` : ""}<p>Ihr Entwurf bleibt in diesem Browser gespeichert.</p><button type="button" class="knopf leer">Weitere Anfrage stellen</button>`;
+d.innerHTML = `<h3>Danke, ${esc(brief.wer)}. Ihre Anfrage ist verschickt.</h3><p>${kauf ? "Die Rechnung" : wegJetzt() === "online" ? "Die Antwort" : "Das Angebot"} bekommen Sie an <b>${esc(brief.mail)}</b>. ${kauf ? "Nach der Zahlung kommt Ihre Webseite mit einer kurzen Anleitung. " : ""}Ihre Vorgangsnummer ist <b>${esc(nummer)}</b>.</p>${ohneBilder ? `<p><b>${logo ? "Logo und Fotos waren" : "Ihre Fotos waren"} zu groß und fehlen in der Anfrage.</b> Schicken Sie sie bitte einfach als Antwort auf die nächste Mail.</p>` : ""}<p>Ihr Entwurf bleibt in diesem Browser gespeichert.</p><button type="button" class="knopf leer">Weitere Anfrage stellen</button>`;
 $("button", d).addEventListener("click", () => { d.hidden = true; $("#bform").hidden = false; $("#b-name").focus(); });
 d.focus({preventScroll: true}); d.scrollIntoView({block: "center"});
 }
@@ -1921,7 +1975,7 @@ d.focus({preventScroll: true}); d.scrollIntoView({block: "center"});
 const entwurf = () => ({entwurf: linkZum().split("#").pop(), ton: logo?.ton || "", ablage: brief.ablage, logo, fotos: eigeneFotos()});
 async function schicke(weg, felder, e) {
 const auf = async mit => {
-const r = await sende(weg, {...felder, wer: brief.wer, mail: brief.mail, weg: wegJetzt(), fuer: ANBIETER.widerruf ? "privat" : "betrieb", projekt: brief.name || "neue Webseite", text: briefText(!!mit), firma2: $("#b-firma2").value}, mit);
+const r = await sende(weg, {...felder, wer: brief.wer, mail: brief.mail, weg: wegJetzt(), fuer: ANBIETER.widerruf && wegJetzt() === "kauf" ? "privat" : "betrieb", projekt: brief.name || "neue Webseite", text: briefText(!!mit), firma2: $("#b-firma2").value}, mit);
 return {status: r.status, ...await r.json().catch(() => ({}))};
 };
 const bilder = e.logo || e.fotos.length ? e : null, r = await auf(bilder);
@@ -1931,7 +1985,7 @@ return bilder && weg === "anfrage" && [400, 413].includes(r.status) ? {...await 
 knopf.addEventListener("click", async () => {
 fehler(""); $("#b-ersatz").hidden = true;
 const w = wegJetzt(), kauf = w === "kauf", direkt = !!direktVerkauf();
-if (w === "online" && fehlendeAngaben(INHALT).length) return fehler(`Für das Impressum fehlt noch: ${fehlendeAngaben(INHALT).map(k => FEHLT[k]).join(", ")}.`, "angaben");
+if ((w === "online" || (kauf && direkt && brief.ablage === "einfach")) && fehlendeAngaben(INHALT).length) return fehler(`Es fehlt noch: ${fehltWort(fehlendeAngaben(INHALT))}.`, "angaben");
 if (w === "online" && direkt && geprueft[wunschname()] === false) return fehler("Diese Adresse ist schon vergeben. Bitte wählen Sie eine andere.", "wunsch");
 if (w === "online" && direkt && !brief.angaben.wunsch) aendereBrief({angaben: {...brief.angaben, wunsch: wunschname()}});
 if (!brief.wer.trim()) return fehler("Bitte tragen Sie Ihren Namen ein.", "wer");
@@ -2010,13 +2064,22 @@ function zeigeKasten(titel, text, knoepfe) {
 kasten.hidden = false; kasten.innerHTML = `<h3>${esc(titel)}</h3><p>${esc(text)}</p><div class="knoepfe"></div>`;
 for (const [name, tu, voll] of knoepfe) { const b = document.createElement("button"); b.type = "button"; b.className = "knopf" + (voll ? "" : " leer"); b.textContent = name; b.addEventListener("click", tu); kasten.lastElementChild.append(b); }
 }
+
+function zeigeAnleitung(nr, los) {
+zeigeKasten("Danke, Ihre Webseite ist fertig", "In drei Schritten steht sie im Internet. Am Computer geht es am einfachsten.", [[`${PLATZ.name} öffnen`, () => window.open(PLATZ.url, "_blank", "noopener"), true], ["Datei noch einmal laden", los]]);
+const l = document.createElement("ol"); l.className = "anleitung";
+l.innerHTML = `<li><b>Datei suchen</b>„webseite.zip“ liegt jetzt bei Ihren Downloads. Hat Ihr Gerät sie schon entpackt, nehmen Sie den Ordner.</li><li><b>Hineinziehen</b>Öffnen Sie ${PLATZ.name} mit dem Knopf unten und ziehen Sie die Datei auf das Feld. Die Seite ist auf Englisch.</li><li><b>Konto anlegen</b>Legen Sie dort gleich ein kostenloses Konto an. Ohne Konto verschwindet die Webseite nach etwa einer Stunde wieder.</li>`;
+$(".knoepfe", kasten).before(l);
+const p = document.createElement("p"); p.className = "klein"; p.textContent = `Bestellung ${nr}. Diese Schritte und den Link zur Datei bekommen Sie auch per E-Mail. Eine eigene Adresse verbinden Sie später in Ihrem Konto.`; kasten.append(p);
+kasten.focus({preventScroll: true});
+}
 const verwerfe = () => { localStorage.removeItem(BESTELLUNG); kasten.hidden = true; };
 async function hole(b) {
 if (!hier("briefing")) geh("briefing"); gestartet = true;
 zeigeKasten("Einen Moment", "Ihre Zahlung wird geprüft.", []); kasten.scrollIntoView({block: "center", behavior: "instant"});
 const nochmal = ["Noch einmal prüfen", () => hole(b), true];
 try {
-const a = await sende("abholen", {sitzung: b.sitzung}), r = a.ok ? {ok: true, online: /json/.test(a.headers.get("Content-Type")), nummer: a.headers.get("X-Nummer")} : await a.json();
+const a = await sende("abholen", {sitzung: b.sitzung}), r = a.ok ? {ok: true, online: /json/.test(a.headers.get("Content-Type")), nummer: a.headers.get("X-Nummer"), ablage: a.headers.get("X-Ablage")} : await a.json();
 if (a.ok && r.online) { const m = await a.json(); 
 const laden = !b.url || !!b.geliefert; merke(BESTELLUNG, {...b, nummer: m.nummer, online: true, geliefert: true}); return oeffneMeine(m.schluessel, {neu: true, laden}); }
 if (r.nummer) b = {...b, nummer: r.nummer};
@@ -2024,10 +2087,28 @@ if (r.verfallen) return zeigeKasten(`Bestellung ${b.nummer || ""} ist abgelaufen
 if (!r.ok) return zeigeKasten(`Bestellung ${b.nummer || ""}`, r.fehler || "Der Server antwortet gerade nicht.", [...(r.offen && b.url ? [["Weiter zur Zahlung", () => location.assign(b.url), true], ["Bestellung verwerfen", verwerfe]] : [nochmal])]);
 const zip = await a.blob(), los = () => lade(zip, "webseite.zip"); los();
 merke(BESTELLUNG, {...b, geliefert: true});
+if (r.ablage === "einfach") return zeigeAnleitung(b.nummer, los);
 zeigeKasten("Danke, Ihre Webseite ist fertig", `Bestellung ${b.nummer}. Die ZIP-Datei enthält ${+a.headers.get("X-Seiten")} Seiten mit allen Bildern und Schriften. Wie Sie sie online stellen, steht in der Datei LIESMICH.txt. Den Link zum Download bekommen Sie auch per E-Mail.`, [["ZIP noch einmal laden", los, true], ["Weiter am Entwurf arbeiten", () => { kasten.hidden = true; geh("inhalt"); }]]);
 kasten.focus({preventScroll: true});
 } catch { zeigeKasten(`Bestellung ${b.nummer || ""}`, "Der Server antwortet gerade nicht. Ihre Bestellung ist gespeichert, den Link dazu bekommen Sie auch per E-Mail.", [nochmal]); }
 }
+
+if (ANBIETER.widerruf && DIREKT) {
+const d = $("#widerruf"), f = $("#wform"), fertig = $("#w-danke"), felder = {wer: $("#w-wer"), bestellung: $("#w-bestellung"), mail: $("#w-mail")};
+$("#widerrufzeile").hidden = false;
+$("#w-auf").addEventListener("click", () => { f.hidden = false; fertig.hidden = true; felder.wer.value ||= brief.wer; felder.mail.value ||= brief.mail; felder.bestellung.value ||= holeJSON(BESTELLUNG)?.nummer || ""; d.showModal(); });
+const melde2 = (text, feld) => { const m = $("#w-fehler"); m.textContent = text; m.hidden = !text; for (const k in felder) k === feld ? felder[k].setAttribute("aria-invalid", "true") : felder[k].removeAttribute("aria-invalid"); felder[feld]?.focus(); };
+f.addEventListener("submit", async e => {
+e.preventDefault(); melde2(""); const b = $("button", f); b.disabled = true;
+try {
+const a = await sende("widerruf", Object.fromEntries(Object.entries(felder).map(([k, i]) => [k, i.value]))), r = await a.json();
+if (a.ok) { f.hidden = true; fertig.hidden = false; fertig.innerHTML = `<p><b>Ihr Widerruf ist am ${esc(r.wann)} Uhr eingegangen.</b></p><p>${r.bestaetigt ? `Die Bestätigung geht an ${esc(felder.mail.value.trim())}.` : "Die Bestätigung ließ sich nicht verschicken. Bitte notieren Sie sich Zeit und Nummer, wir melden uns bei Ihnen."} Vorgang ${esc(r.nummer)}.</p>`; fertig.focus(); }
+else melde2(r.fehler, r.feld);
+} catch { melde2(`Der Server antwortet gerade nicht.${ANBIETER.mail ? ` Schicken Sie den Widerruf bitte an ${ANBIETER.mail}.` : " Bitte versuchen Sie es gleich noch einmal, oder nutzen Sie die Kontaktwege im Impressum."}`); }
+b.disabled = false;
+});
+}
+
 addEventListener("load", async () => {
 if (!DIREKT) return;
 const p = new URLSearchParams(location.search), bezahlt = p.get("bezahlt"), b = holeJSON(BESTELLUNG);
@@ -2044,8 +2125,8 @@ try {
 const r = await (await fetch(ANBIETER.server + "status")).json();
 if (r.kauf && ANBIETER.agb) { verkauf = r; ANBIETER.preise = {...ANBIETER.preise, code: r.preis, waehrung: r.waehrung}; }
 
-if (r.online && ANBIETER.agb && !ANBIETER.widerruf) { verkauf2 = {...r.online, testbetrieb: r.testbetrieb}; ANBIETER.preise = {...ANBIETER.preise, online: r.online.preis, waehrung: r.waehrung}; $("#vergessen").hidden = false; }
-if (verkauf || verkauf2) { zeichneBriefing(); nachher.forEach(f => f()); }
+if (r.online && ANBIETER.agb && !ANBIETER.widerruf) { gehostet = true; ordneWege(); verkauf2 = {...r.online, testbetrieb: r.testbetrieb}; ANBIETER.preise = {...ANBIETER.preise, online: r.online.preis, waehrung: r.waehrung}; $("#vergessen").hidden = false; }
+if (verkauf || verkauf2) { zeichneInhalt(); nachher.forEach(f => f()); }
 } catch {}
 });
 }

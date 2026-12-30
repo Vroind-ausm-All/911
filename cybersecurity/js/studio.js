@@ -414,20 +414,21 @@ $$("dialog").forEach(d => d.addEventListener("click", e => { if (e.target === d 
 /* ---------- Fotos ---------- */
 let eigeneDa = null; /* erledigt, sobald eigene Fotos geladen sind */
 let fotoZiel = null, thema = "";
+const fotosZu = id => FOTOS.filter(f => f.b.includes(id) || finde(BRANCHEN, id)?.fotos?.includes(f.id));
 const MEINE = "meine", GRAFIK = "grafik";
 function oeffneFoto(i, k) {
   fotoZiel = {i, k}; const t = seite().teile[i], jetzt = t.b[k];
-  thema = EIGENE.has(jetzt) ? MEINE : z.fo === "grafik" ? GRAFIK : FOTOS.some(f => f.b.includes(brief.branche)) ? brief.branche : FOTOS.length ? "alle" : GRAFIK;
+  thema = EIGENE.has(jetzt) ? MEINE : z.fo === "grafik" ? GRAFIK : fotosZu(brief.branche).length ? brief.branche : FOTOS.length ? "alle" : GRAFIK;
   zeichneFotos(); $("#fotodialog").showModal();
 }
 function zeichneFotos() {
   const t = seite().teile[fotoZiel.i], k = fotoZiel.k, jetzt = fotoVon(z, INHALT, t, k, t.t === "team" ? "person" : "", seite());
-  const themen = [EIGENE.size && [MEINE, "Meine Fotos"], ...BRANCHEN.filter(b => FOTOS.some(f => f.b.includes(b.id))).map(b => [b.id, b.name]), FOTOS.some(f => f.b.includes("alle")) && ["alle", "Allgemein"], [GRAFIK, "Grafik"]].filter(Boolean);
+  const themen = [EIGENE.size && [MEINE, "Meine Fotos"], ...BRANCHEN.filter(b => fotosZu(b.id).length).map(b => [b.id, b.name]), FOTOS.some(f => f.b.includes("alle")) && ["alle", "Allgemein"], [GRAFIK, "Grafik"]].filter(Boolean);
   $("#fotothemen").innerHTML = themen.map(([id, n]) => `<button type="button" data-thema="${id}" aria-pressed="${id === thema}">${n}</button>`).join("");
   const kachel = (id, innen, name) => `<button type="button" data-foto="${id}" aria-pressed="${id === jetzt}" aria-label="${esc(name)}">${innen}</button>`;
   setzHTML($("#fotowahl"), thema === MEINE ? [...EIGENE].map(([id, f], n) => kachel(id, `<img src="${f.url}" alt="">`, `Eigenes Foto ${n + 1}`)).join("")
     : thema === GRAFIK ? [0, 1, 2, 3, 4, 5, 6].map(n => kachel("motiv-" + n, `<span data-css="--akzent:#${z.a};--tinte:#${z.i};--papier:#${z.p};background:#${z.f}">${motiv(n)}</span>`, `Grafik ${n + 1}`)).join("")
-    : FOTOS.filter(f => f.b.includes(thema)).map(f => kachel(f.id, `<img src="${quelle(`fotos/klein/${f.id}.webp`)}" alt="" loading="lazy">`, f.d)).join(""));
+    : fotosZu(thema).map(f => kachel(f.id, `<img src="${quelle(`fotos/klein/${f.id}.webp`)}" alt="" loading="lazy">`, f.d)).join(""));
   $("#foto-alt").value = t.x["a" + k] ?? finde(FOTOS, jetzt)?.d ?? ""; $("#foto-alt").disabled = /^motiv/.test(jetzt);
 }
 /* Ein neues Foto bringt seine eigene Beschreibung mit. */
@@ -649,20 +650,23 @@ zaehle();
 $("#promptliste").innerHTML = PROMPTS.map((p, n) => `<article><h3>${esc(p.t)}</h3><p id="pr-${n}">${esc(p.z)}</p><div class="marken"><button type="button" data-kopiere="#pr-${n}">Kopieren</button></div></article>`).join("");
 /*#ende*/
 /* ============================================================ BRIEFING */
-const leer = () => ({branche: "", wirkung: "", zweck: "", slogan: "", logofarbe: true, name: "", ziel: "", termin: "", wer: "", mail: "", tel: "", weg: "", ablage: "cloudflare", funktionen: ["kontakt"], angaben: {}});
+const leer = () => ({branche: "", wirkung: "", zweck: "", slogan: "", logofarbe: true, name: "", ziel: "", termin: "", wer: "", mail: "", tel: "", weg: "", ablage: KUNDE ? "einfach" : "cloudflare", funktionen: ["kontakt"], angaben: {}});
 const text = w => typeof w === "string" ? w : "";
-var ABLAGEN = {webspace: "normaler Webspace", cloudflare: "Cloudflare, ohne PHP"};
-function pruefeBrief(b) { const l = leer(); return b ? {branche: finde(BRANCHEN, b.branche)?.id || "", wirkung: finde(WIRKUNGEN, b.wirkung)?.id || "", zweck: finde(ZIELE, b.zweck)?.id || "", slogan: text(b.slogan).slice(0, 60), logofarbe: b.logofarbe !== false, name: text(b.name), ziel: text(b.ziel), termin: text(b.termin), wer: text(b.wer), mail: text(b.mail), tel: text(b.tel), angaben: pruefeAngaben(b.angaben), weg: ["online", "kauf", "angebot"].includes(b.weg) ? b.weg : "", ablage: b.ablage in ABLAGEN ? b.ablage : l.ablage, funktionen: FUNKTIONEN.map(f => f.id).filter(f => (b.funktionen || l.funktionen).includes(f))} : l; }
+/* Diese Worte stehen auch in der Mail an dich, js/angebot.js erkennt die Fassung daran. */
+var ABLAGEN = {einfach: "eigenes Konto, nur Dateien", webspace: "normaler Webspace", cloudflare: "Cloudflare, ohne PHP"};
+function pruefeBrief(b) { const l = leer(); return b ? {branche: finde(BRANCHEN, b.branche)?.id || "", wirkung: finde(WIRKUNGEN, b.wirkung)?.id || "", zweck: !finde(BRANCHEN, b.branche)?.still && finde(ZIELE, b.zweck)?.id || "", slogan: text(b.slogan).slice(0, 60), logofarbe: b.logofarbe !== false, name: text(b.name), ziel: text(b.ziel), termin: text(b.termin), wer: text(b.wer), mail: text(b.mail), tel: text(b.tel), angaben: pruefeAngaben(b.angaben), weg: ["online", "kauf", "angebot"].includes(b.weg) ? b.weg : "", ablage: b.ablage in ABLAGEN ? b.ablage : l.ablage, funktionen: FUNKTIONEN.map(f => f.id).filter(f => (b.funktionen || l.funktionen).includes(f))} : l; }
 var brief = pruefeBrief(holeJSON("handbuch-briefing"));
 $("#b-funktionen").innerHTML = FUNKTIONEN.map(f => `<button type="button" data-funktion="${f.id}">${nenn("funktion", f)}</button>`).join("");
 
-const wegJetzt = () => brief.weg || (KUNDE ? "online" : "angebot"), PREISFELD = {kauf: "code", online: "online", angebot: "grund"};
+/* gehostet: Dieser Server darf Webseiten selbst online stellen. Ohne diese Einrichtung legen Kunden sie auf ein eigenes Konto. */
+var gehostet = false;
+const wegJetzt = () => !KUNDE ? brief.weg || "angebot" : gehostet ? brief.weg || "online" : brief.weg === "angebot" ? "angebot" : "kauf", PREISFELD = {kauf: "code", online: "online", angebot: "grund"};
 
 /* ---------- Baukasten: Leiste am unteren Rand mit allem, was gewählt ist ---------- */
 function posten() {
   const p = ANBIETER.preise || {}, w = x => Number.isFinite(x) ? x : null, seiten = WEB.seiten.map(s => s.n);
   if (wegJetzt() === "online") return [{name: `Webseite online, ${nenn("stil", finde(STILE, z.st))}. Seiten: ${seiten.join(", ")}`, menge: 1, einzel: w(p.online)}];
-  if (brief.weg === "kauf") return [{name: `Fertige Webseite als Code, ${nenn("stil", finde(STILE, z.st))}. Seiten: ${seiten.join(", ")}`, menge: 1, einzel: w(p.code)}];
+  if (wegJetzt() === "kauf") return [{name: `Fertige Webseite als Dateien, ${nenn("stil", finde(STILE, z.st))}. Seiten: ${seiten.join(", ")}`, menge: 1, einzel: w(p.code)}];
   return [{name: KUNDE ? `Webseite, ${nenn("stil", finde(STILE, z.st))}` : `Webseite im Stil ${finde(STILE, z.st).name}`, menge: 1, einzel: w(p.grund)}, {name: "Seiten: " + seiten.join(", "), menge: seiten.length, einzel: w(p.seite)}, {name: (KUNDE ? "Bewegungen: " : "Effekte: ") + z.fx.map(f => nenn("effekt", finde(EFFEKTE, f))).join(KUNDE ? "; " : ", "), menge: z.fx.length, einzel: w(p.effekt)},
     ...brief.funktionen.map(f => ({name: finde(FUNKTIONEN, f).name, menge: 1, einzel: w(p.funktion?.[f])}))].filter(x => x.menge);
 }
@@ -740,7 +744,7 @@ function zeichneBriefing() {
   const t = briefText(); zeigeBrief(t); /*#werkstatt*/zeichneBau();/*#ende*/
   $$("[data-funktion]").forEach(b => b.setAttribute("aria-pressed", brief.funktionen.includes(b.dataset.funktion)));
 }
-function aendereBrief(teil) { brief = pruefeBrief({...brief, ...teil}); merke("handbuch-briefing", brief); if (["name", "slogan", "branche", "wirkung", "zweck", "logofarbe", "angaben"].some(k => k in teil)) zeichneInhalt(); zeichneBriefing(); /*#werkstatt*/if (form === "KI-Prompt") zeichneCode();/*#ende*/ }
+function aendereBrief(teil) { brief = pruefeBrief({...brief, ...teil}); merke("handbuch-briefing", brief); if (["name", "slogan", "branche", "wirkung", "zweck", "logofarbe", "angaben", "weg", "ablage"].some(k => k in teil)) zeichneInhalt(); zeichneBriefing(); /*#werkstatt*/if (form === "KI-Prompt") zeichneCode();/*#ende*/ }
 $("#ablage").addEventListener("change", e => aendereBrief({ablage: e.target.value}));
 const EINGABEN = {name: "#b-name", slogan: "#s-slogan", ziel: "#b-ziel", termin: "#b-termin", ...(KUNDE && {wer: "#b-wer", mail: "#b-mail2", tel: "#b-tel"})};
 const fuelle = () => { for (const k in EINGABEN) $(EINGABEN[k]).value = brief[k]; $("#s-name").value = brief.name; for (const e of $$("[data-angabe]")) e.value = brief.angaben[e.dataset.angabe] || ""; };
@@ -777,7 +781,8 @@ function zeichneInhalt() {
   if (!WEB?.frei) { /* Solange nichts umgebaut ist, folgt der Aufbau den drei Fragen. */
     const neu = vorlageWeb(brief); if (JSON.stringify(neu) !== JSON.stringify(WEB)) { WEB = neu; seiteNr = Math.min(seiteNr, WEB.seiten.length - 1); wahl = -1; if (verlauf[stelle]) verlauf[stelle].web = WEB; }
   }
-  INHALT = {name: brief.name.trim(), slogan: brief.slogan.trim(), branche: brief.branche, logo, a: brief.angaben};
+  INHALT = {name: brief.name.trim(), slogan: brief.slogan.trim(), branche: brief.branche, logo, a: brief.angaben, ablage: !KUNDE || wegJetzt() === "kauf" ? brief.ablage : "cloudflare"};
+  $("#s-name").placeholder = finde(BRANCHEN, brief.branche)?.beispiel || "Bäckerei Lorem";
   for (const k of ["branche", "wirkung", "zweck"]) $$(`#s-${k} button`).forEach(b => b.setAttribute("aria-pressed", b.dataset.wert === brief[k]));
   $("#s-slogan").placeholder = finde(BRANCHEN, brief.branche)?.slogan || "Ein kurzer Satz";
   $("#s-logobild").hidden = $("#s-logoweg").hidden = !logo; $("#s-logotext").textContent = logo ? "Anderes Logo" : "Logo auswählen";

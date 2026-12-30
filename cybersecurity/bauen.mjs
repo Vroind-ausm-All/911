@@ -98,7 +98,7 @@ export function baueOnline({z, web, name, slogan, branche, a, logo, fotos, url, 
   try { fotos.forEach(id => EIGENE.set(id, {})); return packeOnline(z, web, {name, slogan, branche, a, url, wirt, ablage: "cloudflare", logo: logo && {url: "bilder/logo.png", ton: logo.ton}}); }
   finally { EIGENE.clear(); }
 }
-export {FEHLT, SICHERKOPF, alsAdresse, fehlendeAngaben};
+export {FEHLT, PLATZ, SICHERKOPF, alsAdresse, fehlendeAngaben};
 `);
   const einbetten = vm.runInNewContext(text("kunden/seite/config.js") + ";ANBIETER.einbetten || ''").split(/\s+/).filter(Boolean);
   if (einbetten.some(e => !/^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(e))) { console.error("Abgebrochen: einbetten in config.js braucht Adressen wie https://www.example.com"); process.exit(1); }

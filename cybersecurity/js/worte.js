@@ -26,7 +26,7 @@ const WORTE = {
   /* Funktionen in Alltagsworten statt Adjektiven */
   funktion: {kontakt: "Nachrichten empfangen", login: "Eigener Bereich für Kunden", shop: "Waren verkaufen", buchung: "Termine vergeben", suche: "Etwas suchen", upload: "Dateien entgegennehmen", ki: "Fragen automatisch beantworten", import: "Inhalte anderer Seiten zeigen", kommentar: "Kommentare und Bewertungen"},
   grund: ["hell", "getönt", "dunkel", "farbig"],
-  teil: {kopfbild: "Begrüßung", titel: "Titel der Seite", karten: "Kacheln", textbild: "Text mit Foto", galerie: "Fotos", produkte: "Produkte", preise: "Preise", ablauf: "Schritt für Schritt", team: "Team", zitat: "Kundenstimme", zeiten: "Öffnungszeiten und Anfahrt", fragen: "Häufige Fragen", text: "Text", kontakt: "Kontaktformular", aufruf: "Einladung mit Knopf"}
+  teil: {kopfbild: "Begrüßung", titel: "Titel der Seite", karten: "Kacheln", textbild: "Text mit Foto", galerie: "Fotos", produkte: "Produkte", preise: "Preise", ablauf: "Schritt für Schritt", team: "Team", zitat: "Stimme, Zitat", zeiten: "Zeiten und Anfahrt", fragen: "Häufige Fragen", text: "Text", kontakt: "Kontakt", aufruf: "Einladung mit Knopf"}
 };
 /* Wo eine Bewegung passiert, und wie man sie in der großen Vorschau selbst erlebt */
 const ORTE = {

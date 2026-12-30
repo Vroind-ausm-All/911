@@ -24,7 +24,7 @@ Echte Notfälle: 112 (EU) / 911 (US).
 
 | | Werkstatt (`index.html`) | Kundenfassung (`kunden/`) |
 | --- | --- | --- |
-| Für wen | nur für dich | für Kundinnen und Kunden |
+| Für wen | nur für dich | für Betriebe, Vereine und private Anlässe |
 | Bedienung | alle Werkzeuge auf einer Seite | geführt in zehn Schritten |
 | Aussehen | schlicht, eigene Oberfläche | im Stil von Querstrich, hell und dunkel |
 | Kontakt, Öffnungszeiten, Impressum, Datenschutz, Suche und Teilen | ja | ja |
@@ -34,11 +34,11 @@ Echte Notfälle: 112 (EU) / 911 (US).
 | Platzhalterfotos und eigene Fotos | ja | ja |
 | Code, ZIP, KI-Prompt, Tokens | ja | erst nach dem Kauf, ohne Prompt und Tokens |
 | Erklärungen, Tipps, Prüfliste, Gegenmittel | ja | nicht enthalten |
-| Ergebnis | fertige Webseite und Angebot als PDF | gleich online gehen, Dateien kaufen oder Angebot anfordern |
+| Ergebnis | fertige Webseite und Angebot als PDF | Webseite für das eigene Konto kaufen oder Angebot anfordern |
 | Anrede | du | Sie |
 
 ### So führt die Kundenfassung
-Betrieb, Eindruck, Farbe, Schrift, Anordnung, Bewegung, Inhalt, Kontakt, Adresse, Fertig. Jeder Schritt stellt eine Frage und hat
+Thema, Eindruck, Farbe, Schrift, Anordnung, Bewegung, Inhalt, Kontakt, Adresse, Fertig. Jeder Schritt stellt eine Frage und hat
 schon eine Vorgabe, „Weiter“ geht also immer. Die Schritte oben sind anklickbar, die Zurück-Taste des Browsers
 funktioniert, und wer später wiederkommt, macht dort weiter.
 
@@ -49,9 +49,12 @@ funktioniert, und wer später wiederkommt, macht dort weiter.
 - In der Werkstatt steht bei Stilen, Schriften, Rastern und Effekten „Beim Kunden: …“. So findest du im
   Gespräch vom Wort zum Fachnamen.
 - „Kontakt“ sammelt Anschrift, Öffnungszeiten und Pflichtangaben. Daraus entstehen Impressum, Datenschutzseite,
-  Danke-Seite und Fehlerseite. „Adresse“ prüft, ob der Wunschname frei ist, und zeigt den Eintrag bei der Suche.
+  Danke-Seite und Fehlerseite. „Adresse“ zeigt den Eintrag bei der Suche.
+  Auf Wunsch bittet die Webseite Suchmaschinen, sie nicht zu zeigen.
 - Am Ende steht eine Liste, was noch fehlt, etwa Beispieltexte oder Beispielfotos. Ein Klick führt zur Stelle.
-  Ohne Pflichtangaben geht keine Webseite online.
+  Ohne Pflichtangaben gibt es keinen Sofortkauf der fertigen Fassung.
+- „Hochzeit, Feier“ und „Bewerbung, über mich“ sind private Anlässe: eigene Beispieltexte, Anschrift freiwillig, eine Feier
+  steht ohne eigene Entscheidung nicht in Suchmaschinen. Neue Anlässe kommen in `js/daten.js` dazu.
 - `bauen.mjs` nimmt Fachnamen und Erklärungen heraus und bricht ab, falls doch einer übrig bleibt.
 
 ### In die eigene Agenturseite einbinden, z. B. bei Querstrich
@@ -69,14 +72,32 @@ hinten an den Link: `#los-` und dahinter `["Name","gastro","edel"]` als Base64 i
 übernimmt das und macht beim Eindruck weiter. Was hinter `#` steht, schickt der Browser an keinen Server.
 Branchen und Wirkungen stehen in `js/daten.js`.
 
-### Webseiten von Kunden online stellen
+### Wer ist Anbieter der fertigen Webseite?
+**Vorgabe: der Kunde selbst.** Er kauft Dateien, zieht sie auf die Ablageseite von Netlify und legt dort ein eigenes Konto an.
+Danach zeigt der Baukasten diese drei Schritte, sie stehen auch in der Mail und in `LIESMICH.txt`. Du hast keinen Zugang,
+keine laufenden Kosten und keine fremden Inhalte auf deinem Server.
+
+| Fassung | Für wen | Kontakt |
+| --- | --- | --- |
+| Noch kein Platz im Internet (Vorgabe) | alle ohne Vorkenntnisse | Knopf öffnet das Mailprogramm |
+| Bei meinem Anbieter | wer schon Webspace hat | Formular mit `kontakt.php` |
+| Bei Cloudflare | Geübte mit Terminal | Formular ohne PHP |
+
+Name, Ablageseite und Anschrift des kostenlosen Anbieters stehen nur in `PLATZ` in `js/daten.js`. Prüfe sie ab und zu, zuletzt
+im Dezember 2026. Der kostenlose Tarif ist begrenzt: Ist das Guthaben im Monat verbraucht, pausiert die Webseite. Das Hochladen
+selbst ist nur mit einem Nachbau geprüft, probiere es vor dem Start einmal echt aus.
+
+### Optional: Webseiten von Kunden selbst online stellen
+Nur nötig, wenn du wirklich hosten willst. Du wirst dann Anbieter mit Pflichten nach dem Digital Services Act, brauchst
+Verträge zur Auftragsverarbeitung und musst erreichbar sein. Das Angebot gibt es nur für Betriebe und Vereine.
+
 Der Kunde wählt eine Adresse, bezahlt, und die Webseite steht im Netz. Danach verwaltet er sie über einen Link aus
 der Bestätigungsmail: ändern, eigene Domain verbinden, pausieren, verlängern, als Dateien mitnehmen, löschen.
 Es gibt kein Konto und kein Passwort. Bezahlt wird einmal für einen festen Zeitraum, nichts verlängert sich von selbst.
 Vor dem Ende kommt eine Erinnerung.
 
 Einzurichten sind `SEITEN_DOMAIN`, `SEITEN_PREIS`, `SEITEN_MONATE` und `SEITEN_ANBIETER`, dazu Stripe und Mailversand.
-Solange etwas davon fehlt, kommt „Online stellen“ als Anfrage zu dir. Nimm für Kundenseiten eine eigene Domain,
+Solange etwas davon fehlt, erscheint „Online stellen“ nicht. Nimm für Kundenseiten eine eigene Domain,
 nicht die deiner Agentur, und lege beim Domainanbieter einen Eintrag für `*.deine-seitendomain` an.
 
 | | Eigener Server | Cloudflare |
@@ -90,8 +111,14 @@ nicht die deiner Agentur, und lege beim Domainanbieter einen Eintrag für `*.dei
 sagt in klaren Worten, was noch fehlt. Es liest nur und verschickt nichts.
 
 **Verkauf an Betriebe und Vereine:** Steht in `config.js` nur `agb`, bestätigen Käufer, dass sie als Betrieb oder Verein kaufen.
-Mit `widerruf` richtet sich der Dateiverkauf auch an Privatleute. „Online stellen“ bleibt dann aus, weil der dafür
-vorgeschriebene Widerrufsknopf nicht eingebaut ist. Mit Kundenseiten verarbeitest du fremde Daten und haftest
+Private Anlässe kommen dann als Anfrage.
+
+**Verkauf an Privatleute:** Mit `widerruf` kaufen auch sie sofort. Dann steht unten „Vertrag widerrufen“: Name, Bestellnummer und
+E-Mail, danach „Widerruf bestätigen“. Beide Seiten bekommen sofort eine Mail mit Inhalt, Datum und Uhrzeit. Beim Kauf bestätigt
+man, dass die Lieferung sofort beginnt und das Widerrufsrecht damit erlischt. Ob das für deinen Fall reicht, gehört vor dem
+Start zu einer Fachperson. „Online stellen“ bleibt für Privatleute aus.
+
+Mit Kundenseiten verarbeitest du fremde Daten und haftest
 als Anbieter mit. AGB, Datenschutz und Vertrag zur Auftragsverarbeitung gehören vorher zu einer Fachperson.
 
 ### Backend: zwei Wege, beide ohne PHP
@@ -156,7 +183,7 @@ Dieser Weg springt auch ein, wenn der direkte Versand einmal ausfällt.
 
 ### Code direkt verkaufen
 Ohne weitere Einrichtung ist der Kauf der Dateien eine Anfrage: Du bekommst eine Mail,
-schickst eine Rechnung und danach das ZIP aus der Werkstatt. Für den Verkauf mit sofortigem Download:
+schickst eine Rechnung und danach das ZIP aus der Werkstatt. Die Wahl des Kunden, wo die Webseite liegen soll, ist dort schon eingestellt. Für den Verkauf mit sofortigem Download:
 
 1. Konto bei Stripe anlegen und einen **eingeschränkten Schlüssel** nur mit Schreibrecht für Checkout Sessions
    erzeugen, zuerst im Testmodus. Fehlt ein Recht, nennt Stripe es im Protokoll. Bei Cloudflare mit
@@ -176,8 +203,7 @@ einen Link per Mail, der 30 Tage lang in jedem Browser zum ZIP führt. Dafür li
 verschlüsselt auf dem Server und wird nach 31 Tagen gelöscht. Das gehört in deine Datenschutzerklärung. Rechtstexte, Rechnung und Umsatzsteuer bitte fachlich prüfen lassen.
 
 Im ZIP: alle Seiten, `style.css`, `script.js`, Schriften, Fotos, Logo, ein Kontaktformular, Sicherheitskopfzeilen
-und `LIESMICH.txt`. Vorgabe ist Cloudflare ohne PHP (`server/kontakt.js`, `wrangler.json`).
-Wer schon normalen Webspace hat, wählt beim Kauf die Fassung mit `kontakt.php` und `.htaccess`. Impressum und Datenschutz entstehen aus den Angaben im Schritt „Kontakt“ und sollten fachlich geprüft werden.
+und `LIESMICH.txt`. Was davon dabei ist, hängt von der Fassung ab, siehe oben. Impressum und Datenschutz entstehen aus den Angaben im Schritt „Kontakt“ und sollten fachlich geprüft werden.
 Shop, Login, Buchung und ähnliche Funktionen sind nicht enthalten.
 
 ### Von der Anfrage zum Angebot

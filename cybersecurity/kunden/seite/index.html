@@ -8,7 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23f7f7f4'/><path d='M4 40l92-5v26L4 66z' fill='%23ff4a36'/><circle cx='66' cy='58' r='26' fill='%23006d77' style='mix-blend-mode:multiply'/></svg>">
 <link rel="preload" href="marke/special-gothic-expanded.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="marke/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="app.css?60e7556d4f">
+<link rel="stylesheet" href="app.css?9ede0add7a">
 </head>
 <body>
 <a class="sprung" href="#ablauf">Direkt zur Auswahl</a>
@@ -22,13 +22,13 @@
 <main id="ablauf" class="innen ablauf">
 <div class="wahlspalte">
 
-<section class="schritt" data-schritt="betrieb" data-kurz="Betrieb">
+<section class="schritt" data-schritt="betrieb" data-kurz="Thema">
   <h1 class="tief" data-t="Worum geht es?" tabindex="-1"><span>Worum geht es?</span></h1>
   <p class="einstieg">Ihre Webseite entsteht, während Sie auswählen. Sie können nichts kaputt machen und alles später ändern.</p>
-  <div class="namensfeld"><label>Wie heißt Ihr Betrieb?<input type="text" id="s-name" maxlength="80" autocomplete="organization" placeholder="Bäckerei Lorem"></label>
+  <div class="namensfeld"><label>Wie soll die Webseite heißen?<input type="text" id="s-name" maxlength="80" autocomplete="off" placeholder="Bäckerei Lorem"></label>
     <canvas id="wand" class="wand" data-zeilen="2" aria-hidden="true"></canvas></div>
-  <fieldset><legend>Was machen Sie?</legend><div class="marken" id="s-branche"></div></fieldset>
-  <fieldset><legend>Was soll die Webseite für Sie tun?</legend><div class="marken" id="s-zweck"></div></fieldset>
+  <fieldset><legend>Wofür ist sie?</legend><div class="marken" id="s-branche"></div></fieldset>
+  <fieldset id="zweckfeld"><legend>Was soll die Webseite für Sie tun?</legend><div class="marken" id="s-zweck"></div></fieldset>
   <label class="gross satzfeld">Ein Satz, der Sie beschreibt<input type="text" id="s-slogan" maxlength="60" autocomplete="off" placeholder="Ein kurzer Satz"></label>
   <fieldset class="logofeld"><legend>Haben Sie ein Logo?</legend>
     <div class="logozeile"><label class="knopf leer" for="s-logo" id="s-logotext">Logo auswählen</label><input type="file" id="s-logo" class="unsichtbar" accept="image/png,image/jpeg,image/webp,image/svg+xml">
@@ -65,8 +65,8 @@
   <h1 class="tief" data-t="Wie ist alles angeordnet?" tabindex="-1"><span>Wie ist alles angeordnet?</span></h1>
   <h2>Der erste Blick</h2>
   <div class="kacheln" id="k-kopf" role="group" aria-label="Der erste Blick"></div>
-  <h2>Ihre Angebote</h2>
-  <div class="kacheln" id="k-raster" role="group" aria-label="Anordnung der Angebote"></div>
+  <h2>Ihre Inhalte</h2>
+  <div class="kacheln" id="k-raster" role="group" aria-label="Anordnung der Inhalte"></div>
   <div class="zuege">
     <div class="zugfeld"><span>eng</span><input type="range" id="z-d" min="8" max="44" step="2" aria-label="Von eng bis luftig"><span>luftig</span></div>
     <div class="zugfeld"><span>eckig</span><input type="range" id="z-r" min="0" max="48" step="2" aria-label="Von eckig bis weich"><span>weich</span></div>
@@ -93,15 +93,15 @@
 
 <section class="schritt" data-schritt="kontakt" data-kurz="Kontakt" hidden>
   <h1 class="tief" data-t="Wer steckt dahinter?" tabindex="-1"><span>Wer steckt dahinter?</span></h1>
-  <p class="einstieg">Jede geschäftliche Webseite braucht ein Impressum und eine Datenschutzerklärung. Beides entsteht aus diesen Angaben. In der Vorschau sehen Sie es sofort.</p>
+  <p class="einstieg" id="kontakt-text">Jede geschäftliche Webseite braucht ein Impressum und eine Datenschutzerklärung. Beides entsteht aus diesen Angaben. In der Vorschau sehen Sie es sofort.</p>
   <div class="felder">
-    <label class="breit">Ihr Name oder Ihre Firma<input type="text" data-angabe="inhaber" id="a-inhaber" autocomplete="name" placeholder="Lorem Ipsum oder Ipsum GmbH, vertreten durch Lorem Dolor"></label>
+    <label class="breit"><span id="inhaber-frage">Ihr Name oder Ihre Firma</span><input type="text" data-angabe="inhaber" id="a-inhaber" autocomplete="name" placeholder="Lorem Ipsum oder Ipsum GmbH, vertreten durch Lorem Dolor"></label>
     <label>Straße und Hausnummer<input type="text" data-angabe="strasse" id="a-strasse" autocomplete="street-address" placeholder="Musterstraße 1"></label>
     <label>Postleitzahl und Ort<input type="text" data-angabe="ort" id="a-ort" placeholder="12345 Musterstadt"></label>
     <label>E-Mail<input type="email" data-angabe="mail" id="a-mail" autocomplete="email" placeholder="hallo@beispiel.de"></label>
     <label>Telefon<input type="tel" data-angabe="tel" id="a-tel" autocomplete="tel" placeholder="01234 567890"></label>
   </div>
-  <details class="vertiefung"><summary>Eingetragene Firma, Handwerk oder Heilberuf?</summary><div class="felder">
+  <details class="vertiefung" id="firmenangaben"><summary>Eingetragene Firma, Handwerk oder Heilberuf?</summary><div class="felder">
     <label class="breit">Registereintrag<input type="text" data-angabe="register" placeholder="Amtsgericht Musterstadt, HRB 12345"></label>
     <label class="breit">Umsatzsteuer-ID<input type="text" data-angabe="ustid" placeholder="DE123456789"></label>
     <label class="breit">Beruf, Kammer oder Aufsicht<input type="text" data-angabe="aufsicht" placeholder="Zahnärztin, Deutschland, Zahnärztekammer Musterland"></label></div></details>
@@ -112,6 +112,8 @@
   <h1 class="tief" data-t="Wie findet man Sie?" tabindex="-1"><span>Wie findet man Sie?</span></h1>
   <div class="namensfeld" id="wunschfeld" hidden><label>Ihre Wunschadresse<span class="wunsch"><input type="text" id="a-wunsch" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="wunsch-stand"><span id="wunsch-ende"></span></span></label><p id="wunsch-stand" role="status"></p></div>
   <label class="gross" id="domainfeld"><span id="domain-frage">Welche Adresse soll Ihre Webseite haben?</span><input type="text" data-angabe="domain" id="a-domain" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="www.beispiel.de"></label>
+  <div class="sichtbar"><label class="haken"><input type="checkbox" id="a-verborgen"> Nicht in Suchmaschinen zeigen</label>
+    <p class="klein" id="verborgen-text" hidden>Wer die Adresse kennt, kann die Webseite trotzdem öffnen. Schreiben Sie nichts Vertrauliches hinein.</p></div>
   <div class="fundorte" aria-hidden="true">
     <figure class="treffer"><figcaption>In der Suche</figcaption><div><p><img alt=""><span></span></p><b></b><p></p></div></figure>
     <figure class="nachricht"><figcaption>Als Nachricht geteilt</figcaption><div><span></span><b></b><p></p></div></figure>
@@ -127,14 +129,15 @@
   <ul id="startklar" class="startklar" aria-label="Was noch fehlt"></ul>
   <form id="bform" autocomplete="off">
     <fieldset class="wege"><legend>Wie geht es weiter?</legend>
-      <label class="top"><input type="radio" name="weg" value="online"><span><b>Online stellen<i id="onlinepreis"></i></b><span id="online-text">Ihre Webseite geht so online, wie Sie sie hier sehen. Texte und Bilder ändern Sie später genauso einfach.</span></span></label>
+      <label class="top"><input type="radio" name="weg" value="kauf"><span><b><span id="kauf-titel">Selbst online stellen</span><i id="kaufpreis"></i></b><span id="kauf-text">Sie bekommen Ihre fertige Webseite und legen sie in drei Schritten auf Ihr eigenes Konto. Sie gehört Ihnen, ganz ohne Abo.</span></span></label>
       <label><input type="radio" name="weg" value="angebot"><span><b>Einrichten lassen</b>Sie bekommen ein Angebot. Texte und Fotos werden für Sie eingesetzt.</span></label>
-      <label><input type="radio" name="weg" value="kauf"><span><b>Dateien mitnehmen<i id="kaufpreis"></i></b>Sie bekommen die ganze Webseite als Dateien, für Ihren eigenen Anbieter.</span></label></fieldset>
+      <label hidden><input type="radio" name="weg" value="online"><span><b>Online stellen<i id="onlinepreis"></i></b><span id="online-text"></span></span></label></fieldset>
     <label data-nur="angebot">Was ist Ihnen besonders wichtig?<textarea id="b-ziel" rows="3" maxlength="600" placeholder="Neue Gäste aus der Umgebung finden unsere Öffnungszeiten."></textarea></label>
     <fieldset data-nur="angebot"><legend>Was soll die Webseite können?</legend><div class="marken" id="b-funktionen"></div></fieldset>
     <label data-nur="angebot">Bis wann?<input type="text" id="b-termin" maxlength="60" placeholder="Im Frühjahr"></label>
-    <label data-nur="kauf">Wo soll die Webseite liegen?<select id="ablage"><option value="cloudflare">Bei Cloudflare, ich habe noch keinen Anbieter</option><option value="webspace">Bei meinem Anbieter, z. B. Ionos oder Strato</option></select></label>
-    <div class="felder"><label>Name des Betriebs<input type="text" id="b-name" maxlength="80" placeholder="Bäckerei Lorem"></label>
+    <label data-nur="kauf">Wo soll die Webseite liegen?<select id="ablage"><option value="einfach">Ich habe noch keinen Platz im Internet</option><option value="webspace">Bei meinem Anbieter, z. B. Ionos oder Strato</option><option value="cloudflare">Bei Cloudflare, für Geübte</option></select></label>
+    <p class="klein" data-nur="kauf" id="ablage-text"></p>
+    <div class="felder"><label>Name der Webseite<input type="text" id="b-name" maxlength="80" placeholder="Bäckerei Lorem"></label>
     <label>Ihr Name<input type="text" id="b-wer" maxlength="80" autocomplete="name" aria-describedby="b-fehler"></label>
     <label>E-Mail<input type="email" id="b-mail2" maxlength="120" autocomplete="email" aria-describedby="b-fehler"></label>
     <label>Telefon, wenn Sie möchten<input type="tel" id="b-tel" maxlength="40" autocomplete="tel"></label>
@@ -175,7 +178,7 @@
 </div>
 </main>
 
-<footer class="innen schluss"><p id="anbieter"></p><p>Platzhaltertexte und Beispielfotos lassen sich ersetzen. Schriften der Entwürfe unter der <a href="fonts/LIZENZEN.txt">SIL Open Font License</a>. Keine Cookies, keine fremden Server.</p><p id="recht" hidden></p></footer>
+<footer class="innen schluss"><p id="anbieter"></p><p>Platzhaltertexte und Beispielfotos lassen sich ersetzen. Schriften der Entwürfe unter der <a href="fonts/LIZENZEN.txt">SIL Open Font License</a>. Keine Cookies, keine fremden Server.</p><p id="recht" hidden></p><p id="widerrufzeile" hidden><button type="button" class="knopf leer" id="w-auf">Vertrag widerrufen</button></p></footer>
 
 <nav class="fuehrung" aria-label="Weiter und zurück"><div class="innen">
   <button type="button" class="knopf leer" id="f-zurueck">Zurück</button>
@@ -189,12 +192,21 @@
   <div class="fotokopf"><div><label class="knopf" for="foto-datei">Eigenes Foto hochladen</label><input type="file" id="foto-datei" class="unsichtbar" accept="image/png,image/jpeg,image/webp"></div>
   <label>Was ist zu sehen?<input type="text" id="foto-alt" maxlength="140" placeholder="Hilft Menschen, die das Bild nicht sehen"></label></div>
   <div class="marken" id="fotothemen"></div><div id="fotowahl" class="fotowahl"></div></dialog>
+<dialog id="widerruf" aria-labelledby="wd-titel"><div class="dialogkopf"><h3 id="wd-titel">Vertrag widerrufen</h3><button type="button" class="knopf leer" data-zu>Schließen</button></div>
+  <form id="wform" novalidate><p>Hiermit widerrufe ich den Vertrag über meine Webseite.</p>
+    <div class="felder"><label class="breit">Ihr Name<input type="text" id="w-wer" maxlength="80" autocomplete="name" aria-describedby="w-fehler"></label>
+    <label>Bestellnummer<input type="text" id="w-bestellung" maxlength="40" autocomplete="off" aria-describedby="w-hilfe w-fehler"></label>
+    <label>E-Mail für die Bestätigung<input type="email" id="w-mail" maxlength="120" autocomplete="email" aria-describedby="w-fehler"></label></div>
+    <p class="klein" id="w-hilfe">Die Bestellnummer beginnt mit B und steht in Ihrer Bestätigung.</p>
+    <p id="w-fehler" class="wichtig" role="alert" hidden></p>
+    <div class="knoepfe"><button class="knopf gross">Widerruf bestätigen</button></div></form>
+  <div id="w-danke" tabindex="-1" hidden></div></dialog>
 <div id="meldung" role="status"></div>
 
 <noscript><p class="altbrowser">Zum Gestalten wird JavaScript gebraucht. Bitte schalten Sie es in Ihrem Browser ein.</p></noscript>
 <p class="altbrowser" id="altbrowser" hidden>Ihr Browser ist zu alt für diese Seite. Bitte aktualisieren Sie ihn oder nehmen Sie eine neue Fassung von Chrome, Safari, Firefox, Edge oder Samsung Internet.</p>
 <script src="alt.js"></script>
 <script src="config.js"></script>
-<script src="app.js?36586366fc"></script>
+<script src="app.js?40c4660399"></script>
 </body>
 </html>

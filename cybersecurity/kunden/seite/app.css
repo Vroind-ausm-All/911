@@ -632,6 +632,12 @@ body:has(:is(input[type=text],input[type=email],input[type=tel],textarea):focus)
 #b-fehler,.wichtig{color:var(--rot-text);font-weight:600}
 .meineadresse{display:block;font:400 clamp(1.1rem,1.7vw,1.5rem)/1.2 var(--breit);letter-spacing:-.03em;overflow-wrap:anywhere;margin-bottom:10px}
 .danke>div:last-child:has(>details){margin-top:26px}.danke .vertiefung+.vertiefung{margin-top:-3px}
+.sichtbar .klein{margin:0}
+.kunde .wege:has(label[hidden]) label{grid-column:1/-1}
+.anleitung{display:grid;gap:16px;margin:20px 0 24px;padding:0;list-style:none;counter-reset:a}
+.anleitung li{counter-increment:a;position:relative;padding-left:58px;min-height:44px}.anleitung b{display:block;font-size:1.12rem}
+.anleitung li::before{content:counter(a);position:absolute;left:0;top:2px;width:42px;height:42px;display:grid;place-items:center;background:var(--gelb);color:#00201c;font:400 1.1rem/1 var(--breit)}
+#widerruf form,#w-danke{padding:0 0 8px}#wform>p:first-child{margin-bottom:18px}
 .eintrag{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;margin:14px 0;padding:16px;background:var(--feld)}.eintrag dd{margin:0;font-weight:700;overflow-wrap:anywhere;user-select:all}
 
 
