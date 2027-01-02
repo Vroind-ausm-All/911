@@ -6,6 +6,7 @@ import {existsSync} from "node:fs";
 import {readFile, readdir} from "node:fs/promises";
 import {join} from "node:path";
 import {ANGABEN, JPG, PNG, aufbau, entpacke, kurzcode, postfachNachbau, unterschrift} from "./hilfe.mjs";
+import {pflege} from "../kunden/server/online.js";
 
 test("Anfrage kommt mit Bildern an, Umbrüche in Kopfzeilen fallen weg", async t => {
   const {ruf, post, wer} = await aufbau(t);
@@ -73,6 +74,51 @@ test("Nach dem Kauf: ändern ohne neue Zahlung, nur mit bezahlter Bestellung und
   stripe.sitzungen[b.sitzung].created -= 20 * tag; assert.equal((await ruf("aendern", neu)).status, 200); assert.ok(Math.abs(await ende() - Date.now() - 11 * tag * 1000) < 60000);
   stripe.sitzungen[b.sitzung].created -= 11 * tag; assert.equal((await ruf("aendern", neu)).status, 410);
   assert.equal((await ruf("aendern", {...neu, sitzung: "cs_test_999999999999"})).status, 404); assert.equal((await ruf("aendern", neu, {kopf: {Origin: "https://example.com"}})).status, 403);
+});
+
+test("Nach der Frist: gegen eine zweite Zahlung geht es weiter, ohne Einstellung bleibt alles beim Alten", async t => {
+  const TAG = 86400, kauf = async a => { const b = await a.bestelle({ablage: "einfach"}); a.stripe.zahle(b.sitzung); return b; };
+  const ohne = await aufbau(t), x = await kauf(ohne); assert.doesNotMatch(entpacke((await ohne.ruf("abholen", {sitzung: x.sitzung})).roh).get("LIESMICH.txt").toString(), /Später geht es/);
+  ohne.stripe.sitzungen[x.sitzung].created -= 31 * TAG; const zu = await ohne.ruf("abholen", {sitzung: x.sitzung}); assert.equal(zu.status, 410); assert.equal(zu.nachkauf, undefined);
+  assert.equal((await ohne.ruf("verlaengern", {sitzung: x.sitzung, zustimmung: true})).status, 503); assert.equal((await (await fetch(ohne.O + "/api/status")).json()).nachkauf, undefined);
+
+  const {ruf, stripe, post, DATEN, O, ...rest} = await aufbau(t, {NACHKAUF_PREIS: "9.00"}), b = await kauf({stripe, ...rest}), neu = {sitzung: b.sitzung, entwurf: kurzcode("Gasthaus Ähre", "natur", ANGABEN, "Heute Kuchen"), ton: "", ablage: "einfach"};
+  assert.deepEqual((await (await fetch(O + "/api/status")).json()).nachkauf, {preis: 9, tage: 30, waehrung: "EUR"});
+  const lies = entpacke((await ruf("abholen", {sitzung: b.sitzung})).roh).get("LIESMICH.txt").toString(); assert.match(lies, /Später geht es über denselben Link weiter, für 9,00\s€ weitere 30 Tage/); assert.match(post.at(-1).text, /Danach geht es für 9,00\s€ weitere 30 Tage weiter/);
+  const [datei] = await readdir(DATEN), ende = async () => (Number((await readFile(join(DATEN, datei))).readBigUInt64BE(0)) - Date.now()) / 1000 / TAG; assert.ok(Math.abs(await ende() - 396) < .1, "bleibt ein Jahr länger liegen");
+  assert.equal((await ruf("verlaengern", {sitzung: b.sitzung, zustimmung: true})).url, undefined, "in der Frist gibt es nichts zu bezahlen"); assert.equal(Object.keys(stripe.sitzungen).length, 1);
+
+  stripe.sitzungen[b.sitzung].created -= 100 * TAG;
+  for (const r of [await ruf("abholen", {sitzung: b.sitzung}), await ruf("aendern", neu)]) { assert.equal(r.status, 410); assert.equal(r.nachkauf.preis, 9); }
+  assert.equal((await ruf("verlaengern", {sitzung: b.sitzung})).feld, "agb");
+  const v = await ruf("verlaengern", {sitzung: b.sitzung, zustimmung: true, preis: 1}); assert.equal(v.status, 200); const id = v.url.split("/").pop(), s = stripe.sitzungen[id];
+  assert.equal(s.amount_total, 900); assert.equal(s.customer_email, "mia@example.org"); assert.equal(s.success_url, `${O}/?bezahlt=${b.sitzung}#briefing`);
+  assert.equal((await ruf("verlaengern", {sitzung: b.sitzung, zustimmung: true})).url, v.url, "keine zweite Zahlung nebenher"); assert.equal(Object.keys(stripe.sitzungen).length, 2);
+  assert.equal((await ruf("aendern", neu)).status, 410, "erst bezahlen"); assert.equal((await ruf("abholen", {sitzung: id})).status, 404, "die zweite Zahlung ist keine eigene Bestellung");
+  stripe.sitzungen[id].status = "complete"; assert.equal((await ruf("aendern", neu)).status, 402, "Zahlung ist noch unterwegs"); stripe.zahle(id);
+  const vorher = post.length, r = await ruf("aendern", neu); assert.equal(r.status, 200); assert.ok(+r.kopf.get("x-bis") > Date.now() + 29 * 864e5); assert.match(entpacke(r.roh).get("index.html").toString(), /Heute Kuchen/);
+  await ruf("abholen", {sitzung: b.sitzung}); await ruf("abholen", {sitzung: b.sitzung}); assert.equal(post.length, vorher + 1); assert.match(post.at(-1).subject, /30 weitere Tage/); assert.ok(post.at(-1).text.includes(`?bezahlt=${b.sitzung}#briefing`));
+  /* Auch danach noch einmal */
+  s.created -= 31 * TAG; const w = await ruf("verlaengern", {sitzung: b.sitzung, zustimmung: true}); assert.notEqual(w.url, v.url);
+  /* Ist der Entwurf weg, wird nichts verkauft */
+  await rest.dienst.speicher.delete(datei); stripe.sitzungen[w.url.split("/").pop()].status = "expired"; const weg = await ruf("abholen", {sitzung: b.sitzung}); assert.equal(weg.status, 410); assert.equal(weg.nachkauf, undefined); assert.equal((await ruf("verlaengern", {sitzung: b.sitzung, zustimmung: true})).status, 410);
+});
+
+test("Meldung von Stripe bestätigt auch die Verlängerung, genau einmal", async t => {
+  const geheim = "whsec_test", {ruf, stripe, post, bestelle, O} = await aufbau(t, {NACHKAUF_PREIS: "9", STRIPE_MELDUNG: geheim}), b = await bestelle({ablage: "einfach"}); stripe.zahle(b.sitzung); stripe.sitzungen[b.sitzung].created -= 40 * 86400;
+  const id = (await ruf("verlaengern", {sitzung: b.sitzung, zustimmung: true})).url.split("/").pop(); stripe.zahle(id); const vorher = post.length, text = JSON.stringify({type: "checkout.session.completed", data: {object: {id}}});
+  for (let i = 0; i < 2; i++) assert.equal((await fetch(O + "/api/stripe", {method: "POST", body: text, headers: {"Stripe-Signature": unterschrift(text, geheim)}})).status, 200);
+  assert.equal(post.length, vorher + 1); assert.match(post.at(-1).text, /Bezahlt: 9,00/);
+});
+
+test("Zähler: nur Summen, nur wenn eingeschaltet, montags als E-Mail", async t => {
+  const aus = await aufbau(t); assert.equal((await aus.ruf("schritt", {punkte: ["farbe"]})).status, 404); assert.equal((await (await fetch(aus.O + "/api/status")).json()).zaehler, undefined); assert.equal((await readdir(aus.DATEN)).length, 0);
+  const {ruf, post, DATEN, dienst, O} = await aufbau(t, {ZAEHLER: "1"}); assert.equal((await (await fetch(O + "/api/status")).json()).zaehler, true);
+  for (const p of [["betrieb", "eindruck", "farbe", "farbe"], ["betrieb", "eindruck", "__proto__", "<b>", 7], ["betrieb", "schnell"], "betrieb"]) assert.equal((await ruf("schritt", {punkte: p})).status, 200);
+  assert.equal((await ruf("schritt", {punkte: ["farbe"]}, {kopf: {Origin: "https://example.com"}})).status, 403);
+  const [datei, ...rest] = await readdir(DATEN); assert.match(datei, /^zaehler-\d+$/); assert.equal(rest.length, 0); const inhalt = (await readFile(join(DATEN, datei))).subarray(8).toString(); assert.deepEqual(JSON.parse(inhalt), {betrieb: 3, eindruck: 2, farbe: 1, schnell: 1});
+  await pflege(dienst.umgebung); assert.equal(post.length, 0, "die laufende Woche bleibt liegen");
+  await pflege(dienst.umgebung, Date.now() + 7 * 864e5); assert.equal(post.length, 1); assert.equal(post[0].to, "ich@example.com"); assert.match(post[0].text, /Thema +3 .*\nEindruck +2 .*\nFarbe +1 /); assert.match(post[0].text, /Schnellen Entwurf genommen: 1/); assert.equal((await readdir(DATEN)).length, 0);
 });
 
 test("Private Anlässe: Anschrift freiwillig, auf Wunsch nicht in Suchmaschinen", async t => {

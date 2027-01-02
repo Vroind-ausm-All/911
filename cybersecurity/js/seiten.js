@@ -46,7 +46,7 @@ const TEILE = [
     <div>${c.titel(c.seite.n, 13)}
     ${c.el("p", "p", SATZ[0], ' class="vorspann"')}</div>${c.v === 2 ? "\n    " + c.foto("f") : ""}
   </section>`,
-   css: `.titel h1{font-size:calc(clamp(calc(var(--h1)*.4),9cqi,calc(var(--h1)*.8))*var(--mass,1));max-width:none}
+   css: `.titel h1{font-size:calc(clamp(calc(var(--h1)*.4),9cqi,calc(var(--h1)*.8))*var(--mass,1)*var(--gh,1));max-width:none}
 .titel.v1{text-align:center}.titel.v1 .vorspann{margin-inline:auto}
 .titel.v2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(var(--raum)*2);align-items:center}
 .titel .bild{aspect-ratio:3/2;border-radius:var(--radius)}
@@ -105,7 +105,7 @@ ${reihe(c.n, i => `      <div>${c.el("h3", "t" + i, LOREM[i])}${c.el("p", "e" + 
   {id: "ablauf", name: "Ablauf", g: 1, v: ["Nebeneinander", "Untereinander"], n: [2, 4, 8], bau: c => `<section${c.attr("inhalt")}>
     ${c.h2(c.b ? c.b.eigen?.ablauf[0] || "So läuft es ab" : "Et justo duo")}
     <ol class="schritte">
-${reihe(c.n, i => `      <li>${c.el("h3", "t" + i, c.b ? (c.b.eigen?.ablauf.slice(1) || ["Sie melden sich", "Wir sprechen darüber", "Wir legen los", "Fertig"])[i] || "Schritt " + (i + 1) : LOREM[i])}${c.el("p", "p" + i, SATZ[i % 6])}</li>\n`)}    </ol>
+${reihe(c.n, i => `      <li>${c.el("h3", "t" + i, c.b ? (c.b.eigen?.ablauf.slice(1) || ["Sie melden sich", "Ein kurzes Gespräch", "Es geht los", "Fertig"])[i] || "Schritt " + (i + 1) : LOREM[i])}${c.el("p", "p" + i, SATZ[i % 6])}</li>\n`)}    </ol>
   </section>`,
    css: `.schritte{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:calc(var(--raum)*1.5) var(--raum)}
 .schritte li{counter-increment:s;display:grid;grid-template-columns:minmax(0,1fr);gap:.6em;align-content:start}
@@ -125,7 +125,7 @@ ${reihe(c.n, i => `      <div>${c.foto("f" + i, "person")}${c.el("h3", "t" + i, 
     ${c.el("blockquote", "q", "At vero eos et accusam et justo duo dolores et ea rebum.")}
     ${c.el("p", "p", "Stet Clita, Kasd Gubergren")}
   </section>`,
-   css: `.zitat blockquote{margin:0;max-width:22em;font:var(--lage) var(--staerke) var(--h2)/1.12 var(--kopf);letter-spacing:inherit;text-wrap:balance}
+   css: `.zitat blockquote{margin:0;max-width:22em;font:var(--lage) var(--staerke) calc(var(--h2)*var(--gh,1))/1.12 var(--kopf);letter-spacing:inherit;text-wrap:balance}
 .zitat p{margin-top:var(--raum);color:var(--leise)}
 .zitat.v1{text-align:center}.zitat.v1 blockquote{margin-inline:auto}`},
   {id: "zeiten", name: "Zeiten und Anfahrt", g: 1, v: ["Ohne Foto", "Mit Foto"], n: [1, 3, 7], bau: c => `<section${c.attr("ort")}>
@@ -198,7 +198,7 @@ ${reihe(c.n, i => `      <details${c.edit ? " open" : ""}><summary>${c.el("span"
 
 /* ---------- Webseite anlegen und prüfen ---------- */
 const HOECHSTENS = {seiten: 12, teile: 20};
-const neuerTeil = (web, t) => ({t, k: web.lauf++, v: 0, g: finde(TEILE, t).g, n: 0, x: {}, b: {}, l: {}});
+const neuerTeil = (web, t) => ({t, k: web.lauf++, v: 0, g: finde(TEILE, t).g, n: 0, x: {}, b: {}, l: {}, o: {}});
 function neueSeite(web, name, vorlage = name) {
   const s = {k: web.lauf++, n: name, teile: []};
   s.teile = (VORLAGEN[vorlage] || ["titel", "textbild", "text"]).map(t => neuerTeil(web, t));
@@ -239,7 +239,7 @@ function pruefeWeb(roh) {
     for (const t of s.teile.slice(0, HOECHSTENS.teile)) {
       const art = finde(TEILE, t?.t); if (!art) continue;
       seite.teile.push({t: art.id, k: kennung(t.k), v: art.v?.[t.v] ? +t.v : 0, g: GRUENDE[t.g] ? +t.g : art.g, n: art.n && t.n >= art.n[0] && t.n <= art.n[2] ? Math.round(t.n) : 0,
-        x: karte(t.x, w => typeof w === "string" ? kurztext(w, 900) : null), b: karte(t.b, w => FOTOKENNUNG.test(w) || finde(FOTOS, w) ? w : null), l: karte(t.l, w => Number.isInteger(w) ? w : null)});
+        x: karte(t.x, w => typeof w === "string" ? kurztext(w, 900) : null), b: karte(t.b, w => FOTOKENNUNG.test(w) || finde(FOTOS, w) ? w : null), l: karte(t.l, w => Number.isInteger(w) ? w : null), o: pruefeFein(t.o)});
     }
     web.seiten.push(seite);
   }
@@ -252,14 +252,14 @@ const packe64 = t => btoa(String.fromCharCode(...new TextEncoder().encode(t))).r
 const entpacke64 = t => new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0)));
 function webCode(web, m) {
   const leer = o => Object.keys(o).length ? o : 0;
-  return packe64(JSON.stringify([m.name || "", m.slogan || "", m.branche || "", web.frei ? 1 : 0, web.seiten.map(s => [s.k, s.n, s.teile.map(t => { const r = [t.t, t.k, t.v, t.g, t.n, leer(t.x), leer(t.b), leer(t.l)]; while (r.length > 4 && !r.at(-1)) r.pop(); return r; })]), ...(m.a && Object.keys(m.a).length ? [m.a] : [])]));
+  return packe64(JSON.stringify([m.name || "", m.slogan || "", m.branche || "", web.frei ? 1 : 0, web.seiten.map(s => [s.k, s.n, s.teile.map(t => { const r = [t.t, t.k, t.v, t.g, t.n, leer(t.x), leer(t.b), leer(t.l), leer(t.o || {})]; while (r.length > 4 && !r.at(-1)) r.pop(); return r; })]), ...(m.a && Object.keys(m.a).length ? [m.a] : [])]));
 }
 /* Liefert {web, name, slogan, branche, a} oder null */
 function ausWebCode(code) {
   const teil = String(code).trim().split("~")[1]; if (!teil || teil.length > 120000) return null;
   try {
     const [name, slogan, branche, frei, seiten, a] = JSON.parse(entpacke64(teil));
-    const web = pruefeWeb({frei: !!frei, seiten: seiten.map(([k, n, teile]) => ({k, n, teile: teile.map(([t, k, v, g, n, x, b, l]) => ({t, k, v, g, n, x, b, l}))}))});
+    const web = pruefeWeb({frei: !!frei, seiten: seiten.map(([k, n, teile]) => ({k, n, teile: teile.map(([t, k, v, g, n, x, b, l, o]) => ({t, k, v, g, n, x, b, l, o}))}))});
     return web && {web, name: kurztext(name, 80), slogan: kurztext(slogan, 60), branche: finde(BRANCHEN, branche)?.id || "", a: pruefeAngaben(a)};
   } catch { return null; }
 }
@@ -307,6 +307,13 @@ function masse(t, z, platz) {
   return m < .97 ? ` class="m${Math.max(3, Math.floor(m * 10))}"` : "";
 }
 
+/* Im Laufband steht, was es gibt: die Titel vom ersten Abschnitt mit mehreren Einträgen, sonst die der Branche. */
+function band(web, b) {
+  const t = web.seiten[0].teile.find(t => ["karten", "produkte", "preise"].includes(t.t) && t.x.t0), n = t && (t.n || finde(TEILE, t.t).n[1]);
+  const worte = (t ? Array.from({length: n}, (_, i) => t.x["t" + i]) : b?.karten || []).filter(Boolean).slice(0, 6);
+  return worte.length ? `<div class="band"><div>${worte.map(w => `<span>${esc(w)}</span>`).join("").repeat(worte.length < 4 ? 12 : 6)}</div></div>` : BAND;
+}
+
 /* ---------- Eine Seite als HTML ----------
    edit: mit Anfassern für den Baukasten. kurz: nur der Anfang, für kleine Vorschauen. */
 function baueSeite(z, m = INHALT, {web = WEB, nr = 0, edit = false, kurz = false} = {}) {
@@ -317,9 +324,9 @@ function baueSeite(z, m = INHALT, {web = WEB, nr = 0, edit = false, kurz = false
   const abschnitt = (s, i) => {
     const art = finde(TEILE, s.t), an = (k, w) => edit ? ` data-${w}="${k}"` : "";
     const c = {z, m, b, s, seite, edit, branche: m.branche, v: s.v, n: art.n ? s.n || art.n[1] : 0,
-      attr: k => ` class="teil ${k}${s.v ? " v" + s.v : ""}${s.g ? " g" + s.g : ""}"${edit ? ` data-teil="${i}"` : ""}`,
+      attr: k => ` class="teil ${k}${s.v ? " v" + s.v : ""}${s.g ? " g" + s.g : ""}${feinKlassen(s, z)}"${edit ? ` data-teil="${i}"` : ""}`,
       /* Leere Texte verschwinden auf der fertigen Seite und bleiben im Baukasten anklickbar. */
-      el: (tag, k, vor, attr = "") => (s.x[k] ?? vor) === "" && !edit ? "" : `<${tag}${attr}${an(k, "t")}>${html(s.x[k] ?? vor)}</${tag}>`,
+      el: (tag, k, vor, attr = "") => (s.x[k] ?? vor) === "" && !edit ? "" : edit && /^(d[dt]|h3)$/.test(tag) ? `<${tag}${attr}><span${an(k, "t")}>${html(s.x[k] ?? vor)}</span></${tag}>` : `<${tag}${attr}${an(k, "t")}>${html(s.x[k] ?? vor)}</${tag}>`,
       h2: vor => s.x.h === "" && !edit ? "" : `<h2><span${an("h", "t")}>${html(s.x.h ?? vor)}</span></h2>`,
       titel: (vor, platz) => { const t = s.x.h ?? vor; return `<h1${masse(t, z, platz)}${edit ? ` data-platz="${platz}"` : ""} data-text="${esc(t)}"><span${an("h", "t")}>${html(t)}</span></h1>`; },
       knopf: (k, vor, ziel, cls = "") => { const auf = web.seiten.find(x => x.k === s.l[k]) || (ziel === "kontakt" ? kontaktseite : zweite); return s.x[k] === "" && !edit ? "" : `<a class="knopf${cls}" href="${adresse(auf.k)}"${an(k, "t")}>${html(s.x[k] ?? vor)}</a>`; },
@@ -334,7 +341,7 @@ function baueSeite(z, m = INHALT, {web = WEB, nr = 0, edit = false, kurz = false
   const marke = m.logo ? `<img class="logo${matt}" src="${m.logo.url}" alt="${esc(m.name || "Logo")}">` : esc(m.name || "Lorem");
   const menue = web.seiten.slice(1).map(s => `<a href="${adresse(s.k)}"${s === seite ? ' aria-current="page"' : ""}${edit ? ` data-seite="${s.k}"` : ""}>${esc(s.n)}</a>`).join("");
   const teile = (kurz ? seite.teile.slice(0, 3) : seite.teile).map(abschnitt);
-  if (z.fx.includes("laufband") && nr === 0) teile.splice(1, 0, "  " + BAND.replace('class="band"', 'class="band" aria-hidden="true"'));
+  if (z.fx.includes("laufband") && nr === 0) teile.splice(1, 0, "  " + band(web, b).replace('class="band"', 'class="band" aria-hidden="true"'));
   return `<div class="seite">
   <header class="kopf">
     <a class="marke" href="${adresse(web.seiten[0].k)}"${edit ? ` data-seite="${web.seiten[0].k}"` : ""}>${marke}</a>
@@ -376,6 +383,12 @@ function baueNeben(z, web, m, name) {
   const {n, teile} = nebenseiten(web, m)[name];
   const s = {k: 1e6, n, teile: teile.map((t, i) => ({v: 0, g: 0, n: 0, b: {}, l: {}, ...t, k: 1e6 + 1 + i}))}, ganz = {...web, seiten: [...web.seiten, s]};
   return baueSeite(z, m, {web: ganz, nr: web.seiten.length}).split(`<a href="${dateien(ganz).get(s.k)}" aria-current="page">${esc(n)}</a>`).join("").replace('<main>', '<main class="amtlich">');
+}
+/* Macht aus allem, was jemand als Adresse eintippt oder kopiert, den reinen Namen: „https://www.beispiel.de/start“ wird www.beispiel.de. Unbrauchbares wird leer. */
+function alsHost(w) {
+  let d = String(w || "").trim().toLowerCase().replace(/^https?:\/\//, "").replace(/[/?#:].*$/, "").replace(/\.$/, "");
+  if (/[^\x20-\x7e]/.test(d)) try { d = new URL("https://" + d).hostname; } catch { return ""; }
+  return /^(?=.{4,100}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]$/.test(d) ? d : "";
 }
 /* So heißt die Webseite in Suchmaschinen, im Browser und beim Teilen. Ohne eigene Worte entsteht ein Vorschlag. */
 const ortsname = m => (m.a?.ort || "").replace(/^(?:[A-Z]{1,2}-)?\d{4,5}\s+/, "");

@@ -63,7 +63,7 @@ function bremse(grenze) {
 }
 
 /* ---------- Ablage: eine Datei je Eintrag. Die ersten acht Bytes sagen, wann er verfällt. ---------- */
-const NAMEN = /^(bestellung-[0-9a-f]{64}|(seite|platz)-[a-z0-9-]{1,40}|(zugang|zahlung)-[0-9a-f]{64}|adresse-[a-z0-9.-]{1,100}|bild-[a-z0-9-]{1,40}-(logo\.png|eigen-[a-z0-9]{8}\.jpg))$/;
+const NAMEN = /^(bestellung-[0-9a-f]{64}|(seite|platz)-[a-z0-9-]{1,40}|(zugang|zahlung)-[0-9a-f]{64}|adresse-[a-z0-9.-]{1,100}|zaehler-\d{4,6}|bild-[a-z0-9-]{1,40}-(logo\.png|eigen-[a-z0-9]{8}\.jpg))$/;
 function ablage(ordner) {
   const ort = name => { if (!NAMEN.test(name)) throw new Error("Name"); return join(ordner, name); };
   const lies = async name => { try { return await readFile(ort(name)); } catch (f) { if (f.code === "ENOENT") return null; throw f; } };
@@ -100,8 +100,8 @@ export async function starte(env = process.env, {mail, cname} = {}) {
   const adresse = (env.ADRESSE || "").replace(/\/$/, ""), hinterProxy = env.HINTER_PROXY === "1";
   if (!/^(https:\/\/[a-z0-9.-]+(:\d+)?|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)$/i.test(adresse)) throw new Error("ADRESSE fehlt oder ist ungültig, z. B. https://baukasten.example.com");
   const seite = ladeSeite(), speicher = ablage(env.DATEN || fileURLToPath(new URL("../daten/", import.meta.url)));
-  const {EMPFAENGER, ABSENDER, STRIPE_SCHLUESSEL, STRIPE_MELDUNG, STRIPE_TESTADRESSE, PREIS, WAEHRUNG, SICHERHEITSKONTAKT, SEITEN_DOMAIN, SEITEN_PREIS, SEITEN_MONATE, SEITEN_ANBIETER, GESPERRT} = env;
-  const umgebung = {EMPFAENGER, ABSENDER, STRIPE_SCHLUESSEL, STRIPE_MELDUNG, STRIPE_TESTADRESSE, PREIS, WAEHRUNG, SICHERHEITSKONTAKT, SEITEN_DOMAIN, SEITEN_PREIS, SEITEN_MONATE, SEITEN_ANBIETER, GESPERRT, ADRESSE: adresse,
+  const {EMPFAENGER, ABSENDER, STRIPE_SCHLUESSEL, STRIPE_MELDUNG, STRIPE_TESTADRESSE, PREIS, WAEHRUNG, SICHERHEITSKONTAKT, SEITEN_DOMAIN, SEITEN_PREIS, SEITEN_MONATE, SEITEN_ANBIETER, GESPERRT, NACHKAUF_PREIS, ZAEHLER} = env;
+  const umgebung = {EMPFAENGER, ABSENDER, STRIPE_SCHLUESSEL, STRIPE_MELDUNG, STRIPE_TESTADRESSE, PREIS, WAEHRUNG, SICHERHEITSKONTAKT, SEITEN_DOMAIN, SEITEN_PREIS, SEITEN_MONATE, SEITEN_ANBIETER, GESPERRT, NACHKAUF_PREIS, ZAEHLER, ADRESSE: adresse,
     CNAME: cname || (d => resolveCname(d).catch(() => [])),
     ASSETS: {fetch: async a => datei(seite, a instanceof Request ? a : new Request(a))}, BREMSE: bremse(+env.GRENZE || 6), BREMSE_GESAMT: bremse(+env.GRENZE_GESAMT || 60), ABLAGE: speicher, MAIL: mail || (env.SMTP ? await postfach(env.SMTP) : undefined)};
 

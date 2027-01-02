@@ -96,6 +96,25 @@
 .vertiefung>:not(summary){margin-top:18px}
 .vertiefung[open]{padding-bottom:22px}
 
+/* Abkürzung: Schnellweg im ersten Schritt, Texthelfer beim Inhalt */
+.abkuerzung{display:flex;align-items:center;justify-content:space-between;gap:14px 24px;flex-wrap:wrap;padding:20px 22px;background:var(--gelb);color:#00201c}
+.abkuerzung p{flex:1 1 15em;margin:0;line-height:1.4}.abkuerzung b{display:block;margin-bottom:3px;font:400 1.3rem/1.12 var(--breit);letter-spacing:-.03em}
+.kunde .abkuerzung .knopf{flex:none;background:#00201c;color:#fff}.kunde .abkuerzung .knopf:hover{background:#006069;color:#fff}.abkuerzung :focus-visible{outline-color:#00201c}
+#helfer{width:min(980px,calc(100vw - 24px))}
+#helfer [tabindex="-1"]{outline:0}
+.hform,.hwahl{display:grid;gap:26px}.hform :is(fieldset,div,label){min-width:0}.hform[hidden],.hwahl[hidden]{display:none}
+.hform legend{margin-bottom:10px;font-size:1.15rem;font-weight:600}.hform .marken button{min-height:46px;padding:0 15px;font-size:16.5px}.hform .klein{margin:12px 0 0;max-width:62ch}
+.hform .knoepfe{margin:0}#h-hinweis:empty{display:none}.kurzfeld{max-width:340px}
+.dazu{display:flex;align-items:end;gap:10px;margin-top:16px;max-width:520px}.dazu label{flex:1}.dazu .knopf{flex:none}
+.nachtrag{margin-top:24px;padding-top:18px;border-top:2px solid var(--linie-h)}.nachtrag p{margin:0}.nachtrag b{display:block}
+.angebotsliste{margin:14px 0 0;padding:0;list-style:none}.angebotsliste:empty{display:none}
+.angebotsliste li{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:2px solid var(--linie-h);font-weight:600}.angebotsliste span{flex:1 1 9em;min-width:0;overflow-wrap:anywhere}
+.kunde .angebotsliste input{flex:0 1 230px;min-width:0;height:46px;margin:0;font-weight:400}.angebotsliste button{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none}.angebotsliste button:hover{color:var(--rot-text)}
+.hwahl h4{margin:0;font:400 1.5rem/1.1 var(--breit);letter-spacing:-.03em}.hwahl .kachel b{padding-right:0}.hwahl .knoepfe{margin:0}
+#h-ki{margin-top:34px}#h-ki textarea{height:auto}#h-ki .knoepfe{margin:10px 0 0}#h-kistand{font-weight:600}#h-kistand:empty{display:none}
+#genauer .marken{margin-top:18px}#genauer .zugfeld{grid-template-columns:96px minmax(0,1fr) 76px}#genauer>.knopf{margin-top:14px}
+#domain-stand:empty{display:none}#domain-stand{margin:-14px 0 0}
+
 /* Kacheln: Bild zuerst, darunter die Wahrnehmungsworte */
 .kacheln{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 18px}
 .kachel{position:relative;display:flex;flex-direction:column;padding:0;border:0;background:none;text-align:left}
@@ -245,6 +264,7 @@
   .kachel.vorschlag::after{font-size:13.5px;padding:5px 8px}
   .luecken:not([hidden]){padding:6px 6px 6px 10px;gap:8px}.luecken p{font-size:15px}.kunde .luecken .knopf{padding:0 10px;font-size:14.5px}
   .felder,.fundorte{grid-template-columns:minmax(0,1fr)}
+  #genauer .zugfeld{grid-template-columns:76px minmax(0,1fr) 62px;font-size:16px}.angebotsliste li{flex-wrap:wrap}.kunde .angebotsliste input{order:3;flex:1 1 100%}.dazu{flex-wrap:wrap}.dazu label{flex-basis:100%}
 }
 @media(max-width:430px){.fuehrung .knopf span{display:none}#k-stil,#k-kopf,#k-raster{grid-template-columns:minmax(0,1fr)}.summe{grid-template-columns:minmax(0,1fr) auto}.summe dt{grid-column:1/-1;min-height:0;padding:10px 0 0;border:0}.startklar li{grid-template-columns:44px minmax(0,1fr) auto;gap:11px}.startklar canvas{width:44px;height:44px}.wunsch{flex-wrap:wrap}.kunde .wunsch input{flex-basis:100%}.wunsch>span{padding:0 0 8px}}
 @media(max-width:360px){.luecken:not([hidden]){flex-wrap:wrap}.fuehrung>div{gap:6px}.kunde .fuehrung .knopf{padding:0 10px}.kunde .marke{font-size:1.02rem}}

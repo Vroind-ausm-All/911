@@ -57,6 +57,14 @@ funktioniert, und wer später wiederkommt, macht dort weiter.
   Ohne Pflichtangaben gibt es keinen Sofortkauf der fertigen Fassung.
 - „Hochzeit, Feier“ und „Bewerbung, über mich“ sind private Anlässe: eigene Beispieltexte, Anschrift freiwillig, eine Feier
   steht ohne eigene Entscheidung nicht in Suchmaschinen. Neue Anlässe kommen in `js/daten.js` dazu.
+- **Schnell zum Entwurf:** Name, Ort, Angebot und drei Eigenschaften ergeben vier fertige Webseiten mit Texten zur Auswahl. „Vier andere
+  zeigen“ bringt neue. Danach geht es im Schritt „Inhalt“ weiter. Der Link `…/#schnell` öffnet das Fenster direkt, etwa aus einer Anzeige.
+- **Texte vorschlagen lassen:** Dieselben Stichworte ersetzen die Beispieltexte auf allen Seiten, in Wir- oder Ich-Form. Die Sätze stehen
+  in `js/texte.js` und entstehen im Browser, ohne KI-Dienst und ohne laufende Kosten. Eigene Worte werden nie überschrieben. Preise, Namen,
+  Uhrzeiten und Kundenstimmen erfindet der Helfer nicht, sie bleiben als Beispiel markiert.
+  Wer ein eigenes KI-Programm nutzt, kopiert dort einen fertigen Auftrag hinein und fügt die Antwort wieder ein. Anschrift, E-Mail und Telefon stehen nicht darin.
+- **Für Detailverliebte:** Unter „Inhalt“ hat jeder Abschnitt einen Feinschliff (Ausrichtung, Breite, Abstände, Größe der Überschrift, Spalten,
+  Form der Fotos) und eine Liste, in der sich einzelne Kacheln, Preise oder Fotos umordnen lassen. In der Werkstatt gibt es beides auch.
 - `bauen.mjs` nimmt Fachnamen und Erklärungen heraus und bricht ab, falls doch einer übrig bleibt.
 
 ### In die eigene Agenturseite einbinden, z. B. bei Querstrich
@@ -207,13 +215,25 @@ Auf einem anderen Gerät öffnet der Link aus der Bestätigung denselben Entwurf
 und gehört in deine Geschäftsbedingungen. Ändern lässt sich dabei alles, auch der Name. Wer das ausnutzt, baut mit einem Kauf
 mehrere Webseiten, bei diesem Preis ist das verschmerzbar.
 
+**Bild beim Teilen:** Ein verschickter Link zeigt nur dann ein Foto, wenn die Webseite ihre Adresse kennt. Beim kostenlosen Platz steht die
+erst nach dem Hochladen fest. Der Baukasten fragt deshalb nach dem Kauf danach und liefert eine neue Fassung mit Bild.
+
+**Nach den 30 Tagen verlängern (aus, bis du es einschaltest):** Mit `NACHKAUF_PREIS`, zum Beispiel `9.00`, können Käufer danach für weitere 30 Tage
+bezahlen. Es ist eine eigene, einmalige Zahlung über denselben Link, nichts verlängert sich von selbst. Damit dann noch etwas zum Ändern da ist,
+bleibt der verschlüsselte Entwurf ein Jahr länger gespeichert. Das gilt für Bestellungen ab dem Einschalten und gehört samt Preis vorher in
+Bedingungen und Datenschutzerklärung.
+
+**Sehen, wo Besucher aufhören (aus, bis du es einschaltest):** Mit `ZAEHLER=1` kommt jeden Montag eine Mail, wie oft jeder Schritt geöffnet wurde und wie viele zur
+Bezahlung gingen. Gespeichert werden nur Summen je Woche, ohne Cookies und ohne einzelne Besuche. Browser mit dem Datenschutzsignal
+„Global Privacy Control“ zählen nicht mit. Die Zahlen sind ungefähr. Erwähne es in der Datenschutzerklärung.
+
 **Festpreis für „Einrichten lassen“:** Mit `preise.einrichten` in `config.js` steht auf der Karte gleich ein Endpreis für alle Seiten und das
 Kontaktformular. Shop, Login und Ähnliches kommen weiter auf Anfrage dazu.
 
 Bei jeder Bestellung kommt vorab eine Mail mit dem Entwurf, Logo und Fotos an dich, auch wenn die Zahlung
 danach abgebrochen wird. Maßgeblich ist das Stripe-Konto. Der Käufer bekommt
 einen Link per Mail, der 30 Tage lang in jedem Browser zum ZIP und zum Entwurf führt. Dafür liegt der bestellte Entwurf
-verschlüsselt auf dem Server und wird nach 31 Tagen gelöscht. Das gehört in deine Datenschutzerklärung. Rechtstexte, Rechnung und Umsatzsteuer bitte fachlich prüfen lassen.
+verschlüsselt auf dem Server und wird nach 31 Tagen gelöscht, mit `NACHKAUF_PREIS` ein Jahr später. Das gehört in deine Datenschutzerklärung. Rechtstexte, Rechnung und Umsatzsteuer bitte fachlich prüfen lassen.
 
 Im ZIP: alle Seiten, `style.css`, `script.js`, Schriften, Fotos, Logo, ein Kontaktformular, Sicherheitskopfzeilen
 und `LIESMICH.txt`. Was davon dabei ist, hängt von der Fassung ab, siehe oben. Impressum und Datenschutz entstehen aus den Angaben im Schritt „Kontakt“ und sollten fachlich geprüft werden.
@@ -244,7 +264,7 @@ Ausgerichtet an den OWASP Top 10 von 2025:
 | Einschleusen | Der Server prüft jede Eingabe neu, erkennt Bilder am Inhalt und nimmt nur bekannte Dateinamen. Texte erscheinen nie als HTML. |
 | Fremde Seiten und Spam | Prüfung von `Origin`, `Sec-Fetch-Site` und eigener Kopfzeile, unsichtbares Feld, Bremse je Anschluss und insgesamt, Grenze von 10 MB |
 | Fehlerfälle (A10) | Fehler enden ohne technische Einzelheiten und ohne ZIP. Protokolle enthalten keine Kundendaten. |
-| Datenschutz | Keine Cookies, keine gespeicherten Anfragen. Webseiten von Kunden liegen bis zum Ende ihrer Laufzeit auf dem Server. Bestellungen liegen verschlüsselt und höchstens 31 Tage, der Schlüssel entsteht aus der Kennung der Zahlung und liegt nicht daneben. Fotos werden im Browser neu gezeichnet, der Aufnahmeort fällt dabei weg. |
+| Datenschutz | Keine Cookies, keine gespeicherten Anfragen. Webseiten von Kunden liegen bis zum Ende ihrer Laufzeit auf dem Server. Bestellungen liegen verschlüsselt und höchstens 31 Tage (mit `NACHKAUF_PREIS` ein Jahr länger), der Schlüssel entsteht aus der Kennung der Zahlung und liegt nicht daneben. Fotos werden im Browser neu gezeichnet, der Aufnahmeort fällt dabei weg. |
 
 Mit `SICHERHEITSKONTAKT` (z. B. `mailto:…`) in `wrangler.jsonc` gibt es dazu eine `security.txt`.
 Selbst zu tun: Zwei-Faktor-Anmeldung bei Cloudflare, Stripe, Domainanbieter und GitHub, bei der Domain SPF, DKIM
@@ -252,7 +272,7 @@ und DMARC setzen, `wrangler` gelegentlich aktualisieren. Das ersetzt keinen exte
 
 ### Browser
 Ab Chrome und Edge 111, Safari 16.4, Firefox 121 und Samsung Internet 22. Ältere bekommen einen Hinweis.
-Von Hand gestartete Browsertests liefen mit Chromium, Firefox 162 und WebKitGTK 2.52 (dem Motor von Safari) in Breiten von 320 bis 1440 px.
+Von Hand gestartete Browsertests liefen mit Chromium, Firefox 162 und WebKitGTK 2.52 (dem Motor von Safari) in Breiten von 320 bis 1920 px.
 Auf einem echten iPhone und einem Samsung-Gerät ist es noch nicht geprüft.
 
 ### Tests
@@ -278,6 +298,8 @@ neu gebaut (Node, keine Dependencies):
 | `js/fotos.js`, `fotos/` | Platzhalterfotos mit Branche, Bildbeschreibung, Urheber und Quelle. Das erste Foto einer Branche ist das Kopfbild. |
 | `js/seiten.js` | Seiten und Abschnitte der Webseite, für Vorschau und Export gemeinsam |
 | `js/bau.js` | Erzeugt das CSS aus Stil, Schriften, Raster und Effekten |
+| `js/texte.js` | Sätze und Regeln für die Textvorschläge, Auftrag für das eigene KI-Programm |
+| `js/schnell.js` | Fenster für den schnellen Entwurf und die Textvorschläge, nur Kundenfassung |
 | `js/export.js` | Baut das ZIP mit allen Seiten |
 | `js/sicherheit.js` | 18 Fehlerklassen, Prüfliste, Prompt-Bausteine |
 | `js/studio.js`, `css/handbuch.css` | Vorschau und Bearbeiten für beide Fassungen, Oberfläche der Werkstatt |
@@ -287,6 +309,7 @@ neu gebaut (Node, keine Dependencies):
 | `kunden/server/server.js` | Mailversand, Verkauf und Auslieferung |
 | `kunden/server/online.js` | Webseiten von Kunden: Adresse, Veröffentlichen, Verwalten, Ablauf |
 | `kunden/server/gemein.js` | Prüfungen und Bausteine, die beide brauchen |
+| `kunden/server/zaehler.js` | Zähler je Schritt und Wochenmail |
 | `kunden/startklar.mjs` | prüft vor dem Verkaufsstart, was noch fehlt |
 | `kunden/wrangler.jsonc` | Einrichtung für Cloudflare |
 | `kunden/server/node.js`, `Dockerfile`, `compose.yaml`, `Caddyfile` | dasselbe für den eigenen Server |

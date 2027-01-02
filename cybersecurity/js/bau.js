@@ -128,7 +128,7 @@ const HERO = {
 .hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,var(--papier) 12%,color-mix(in srgb,var(--papier) 72%,transparent) 55%,transparent)}
 @container (max-width:540px){.hero{min-height:36rem}}`,
   plakat:`.hero{padding-block:calc(var(--raum)*2.5)}
-.hero h1{font-size:calc(clamp(calc(var(--h1)*.62),17.5cqi,calc(var(--h1)*2.1))*var(--mass,1));max-width:none}
+.hero h1{font-size:calc(clamp(calc(var(--h1)*.62),17.5cqi,calc(var(--h1)*2.1))*var(--mass,1)*var(--gh,1));max-width:none}
 .hero-text{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--raum)}
 .hero .bild{display:none}`
 };
@@ -148,6 +148,37 @@ function gruende(z) {
     satz(2, z.i, bisLesbar(z.p, [z.i, tief], 4.5), kontrast(z.a, z.i) >= 3 ? z.a : bisLesbar(z.a, [z.i], 3), tief),
     satz(3, z.a, auf, auf, mische(z.a, auf === "ffffff" ? "000000" : "ffffff", .16))
   ].join("\n");
+}
+/* ---------- Feinschliff: eigene Maße für einzelne Abschnitte ----------
+   Kurzname -> [kleinster, größter Wert]. a Ausrichtung, b Breite, o und u Abstand oben und unten, h Größe der Überschrift, s Spalten, f Form der Fotos.
+   Daraus werden Klassen wie fo3. Style-Attribute gehen nicht, die verbietet der Schutz der fertigen Webseite. */
+const FEIN = {a: [0, 2], b: [0, 3], o: [0, 8], u: [0, 8], h: [0, 6], s: [1, 4], f: [0, 3]};
+const FEIN_NUR = {a: ["kopfbild", "titel", "karten", "textbild", "galerie", "produkte", "preise", "ablauf", "team", "zitat", "text", "aufruf"], s: ["karten", "galerie", "produkte", "preise", "ablauf", "team"], f: ["kopfbild", "titel", "karten", "textbild", "galerie", "produkte", "team", "zeiten"]};
+const RANDLOS = ["galerie", "karten", "produkte"];
+/* Passt diese Einstellung zu diesem Abschnitt? Ein Foto im Hintergrund hat zum Beispiel keine eigene Form. */
+const feinGeht = (k, t, z) => (!FEIN_NUR[k] || FEIN_NUR[k].includes(t.t)) && !(k === "f" && (t.t === "kopfbild" ? ["voll", "plakat"].includes(z.he) : t.t === "titel" ? t.v !== 2 : t.t === "karten" ? t.v === 1 : t.t === "zeiten" && !t.v));
+const feinKlassen = (t, z) => Object.keys(FEIN).filter(k => t.o?.[k] !== undefined && feinGeht(k, t, z) && !(k === "b" && t.o.b === 3 && !RANDLOS.includes(t.t))).map(k => ` f${k}${t.o[k]}`).join("");
+const pruefeFein = o => Object.fromEntries(Object.entries(FEIN).filter(([k, [von, bis]]) => Number.isInteger(o?.[k]) && o[k] >= von && o[k] <= bis).map(([k]) => [k, o[k]]));
+function feinRegel(k, n) {
+  const c = `.teil.f${k}${n}`, c2 = ".teil" + c, rand = "calc(var(--raum)*2)", schmal = "max(1.1rem,calc(var(--raum)*.9))";
+  if (k === "o") return `${c}{padding-top:calc(var(--raum)*${n * .75})}`;
+  if (k === "u") return `${c}{padding-bottom:calc(var(--raum)*${n * .75})}`;
+  if (k === "h") return `${c}{--gh:${[.55, .7, .85, 1, 1.12, 1.24, 1.36][n]}}`;
+  if (k === "b") return n === 3 ? `${c}{padding-inline:0}\n${c}>h2{padding-inline:${rand}}\n@container (max-width:540px){${c}>h2{padding-inline:${schmal}}}`
+    : n === 2 ? `${c}{padding-inline:${rand}}\n@container (max-width:540px){${c}{padding-inline:${schmal}}}`
+    : `${c}{padding-inline:max(${rand},calc(50cqi - ${[21, 33][n]}rem))}\n@container (max-width:540px){${c}{padding-inline:${schmal}}}`;
+  if (k === "a") return `${c2}{text-align:${["left", "center", "right"][n]}}\n${c2} :is(h1,h2,p,blockquote,.lesen>div){margin-inline:${["0", "auto", "auto 0"][n]}}\n${c2} .knoepfe{justify-content:${["flex-start", "center", "flex-end"][n]}}\n${c2} .karte-text{justify-items:${["start", "center", "end"][n]}}`;
+  if (k === "f") return `.teil${c2} .bild{aspect-ratio:${["21/9", "3/2", "1", "4/5"][n]};height:auto;min-height:0;flex:none}`;
+  const alle = `${c2} :is(.raster,.galerie,.waren,.pakete,.liste,.schritte,.leute)`, sp = m => `repeat(${m},minmax(0,1fr))`;
+  return `${alle}{display:grid;columns:auto;grid-template-columns:${sp(n)};grid-auto-rows:auto;overflow:visible}
+${c2} .raster>:nth-child(n){grid-column:auto;grid-row:auto}\n${c2} .raster>:nth-child(n):not(:hover){translate:0 0}\n${c2} .raster .bild{flex:none;aspect-ratio:3/2;height:auto}
+${c2}.v1 .galerie{display:block;columns:${n}}${n === 1 ? `\n${c2} .galerie .bild:nth-child(n){grid-column:auto;grid-row:auto}\n${c2}.v2 .galerie .bild:first-child{aspect-ratio:3/2}` : ""}${n > 2 ? `\n@container (max-width:820px){${alle}{grid-template-columns:${sp(2)}}${c2}.v1 .galerie{columns:2}}` : ""}${n > 1 ? `\n@container (max-width:540px){${c2} :is(.raster,.pakete,.liste,.schritte){grid-template-columns:${sp(1)}}}` : ""}`;
+}
+/* Nur die Maße, die vorkommen. Ohne Angabe alle, für die Vorschau. */
+function feinCSS(z, web) {
+  const da = web && new Set(web.seiten.flatMap(s => s.teile.flatMap(t => feinKlassen(t, z).trim().split(" "))));
+  const l = Object.entries(FEIN).flatMap(([k, [von, bis]]) => Array.from({length: bis - von + 1}, (_, i) => [k, von + i])).filter(([k, n]) => !da || da.has(`f${k}${n}`));
+  return l.length ? `\n/* Maße einzelner Abschnitte */\n${l.map(x => feinRegel(...x)).join("\n")}\n` : "";
 }
 /* Nur die Abschnitte, die eine Webseite wirklich nutzt. Ohne Angabe alle, für die Vorschau. */
 function teileCSS(web) {
@@ -176,8 +207,8 @@ function baueCSS(z, {fonts = false, web = null} = {}) {
 .seite,.seite *,.seite ::before{box-sizing:border-box}
 .seite{position:relative;container-type:inline-size;overflow-x:clip;background:var(--papier);color:var(--tinte);font:${staerke(tf, z.tw)} var(--basis)/1.6 var(--text);overflow-wrap:break-word}
 h1,h2,h3{font-family:var(--kopf);font-weight:var(--staerke);font-style:var(--lage);letter-spacing:${eng}em;line-height:1.04;margin:0;text-wrap:balance${z.up ? ";text-transform:uppercase" : ""}}
-h1{font-size:max(calc(var(--basis)*1.5),calc(clamp(calc(var(--h1)*.42),${(h1 / 11.4).toFixed(2)}cqi,var(--h1))*var(--mass,1)));overflow-wrap:break-word;line-height:.98;max-width:12em}
-h2{font-size:clamp(calc(var(--h2)*.66),${(z.b * z.q ** 3 * breit * schmaler / 10).toFixed(2)}cqi,var(--h2))}
+h1{font-size:max(calc(var(--basis)*1.5),calc(clamp(calc(var(--h1)*.42),${(h1 / 11.4).toFixed(2)}cqi,var(--h1))*var(--mass,1)*var(--gh,1)));overflow-wrap:break-word;line-height:.98;max-width:12em}
+h2{font-size:calc(clamp(calc(var(--h2)*.66),${(z.b * z.q ** 3 * breit * schmaler / 10).toFixed(2)}cqi,var(--h2))*var(--gh,1))}
 h3{font-size:var(--h3);line-height:1.15}
 p{margin:0;text-wrap:pretty}
 a{color:inherit}
@@ -232,7 +263,7 @@ ${HERO[z.he]}
 ${teileCSS(web)}
 /* Raster: ${finde(RASTER, z.gr).name} */
 ${rasterCSS(z.gr, z)}
-${z.fx.map(id => { const e = finde(EFFEKTE, id); return `\n/* Effekt: ${e.name} */\n${e.css}\n`; }).join("")}${["heben", "invert", "kippen"].filter(id => z.fx.includes(id)).length > 1 ? "\n/* Mehrere Karteneffekte zusammen */\n.karte{transition:translate .35s ease,box-shadow .35s ease,background-color .2s,color .2s,transform .25s ease-out}\n" : ""}
+${feinCSS(z, web)}${z.fx.map(id => { const e = finde(EFFEKTE, id); return `\n/* Effekt: ${e.name} */\n${e.css}\n`; }).join("")}${["heben", "invert", "kippen"].filter(id => z.fx.includes(id)).length > 1 ? "\n/* Mehrere Karteneffekte zusammen */\n.karte{transition:translate .35s ease,box-shadow .35s ease,background-color .2s,color .2s,transform .25s ease-out}\n" : ""}
 @media (prefers-reduced-motion:reduce){.seite *,.seite ::before{animation:none!important;transition:none!important}}
 `;
 }

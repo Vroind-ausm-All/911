@@ -33,6 +33,8 @@ zeile(!!s.kauf || !!s.online, "Sofort kaufen ist möglich", "STRIPE_SCHLUESSEL u
 zeile(s.online ? true : null, s.online ? "Webseiten online stellen ist möglich" : "Du stellst keine Webseiten von Kunden online", "Das ist die Vorgabe. Kunden legen ihre Webseite auf ein eigenes Konto, du bist nicht ihr Anbieter.");
 zeile(a.widerruf ? true : null, a.widerruf ? "Verkauf auch an Privatleute, mit Knopf „Vertrag widerrufen“" : "Sofortkauf nur für Betriebe und Vereine", "Für Privatleute widerruf in config.js verlinken und vorher fachlich prüfen lassen.");
 if (s.online && a.widerruf) zeile(false, "Online stellen wird angeboten", "widerruf in config.js ist gesetzt, der Verkauf richtet sich also auch an Privatleute. Online stellen gibt es nur für Betriebe und Vereine, deshalb bleibt es aus.");
+if (s.kauf) zeile(s.nachkauf ? true : null, s.nachkauf ? "Nach den 30 Tagen lässt sich die Zeit zum Ändern verlängern" : "Nach den 30 Tagen ist Ändern nicht mehr möglich", "Auf Wunsch NACHKAUF_PREIS setzen und in Bedingungen und Datenschutzerklärung ergänzen.");
+zeile(s.zaehler ? true : null, s.zaehler ? "Zähler je Schritt läuft" : "Du erfährst nicht, bei welchem Schritt Besucher aufhören", "Auf Wunsch ZAEHLER=1 setzen.");
 if (s.kauf || s.online) zeile(!s.testbetrieb, "Echte Zahlungen", "Es ist noch ein Testschlüssel von Stripe hinterlegt. Erst mit einer Testkarte kaufen, dann tauschen.");
 const meldung = await hole("/api/stripe", {method: "POST", body: "{}"});
 zeile(!!meldung && meldung.status !== 404, "Stripe kann Zahlungen melden", "Webhook anlegen und STRIPE_MELDUNG setzen. Sonst geht nichts online, wenn jemand nach der Zahlung den Browser schließt.");

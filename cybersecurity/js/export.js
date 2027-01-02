@@ -152,12 +152,14 @@ function liesmich(z, web, m) {
 2. Die Datei webseite.zip auf das Feld ziehen. Hat Ihr Gerät sie schon entpackt, nehmen Sie den ganzen Ordner.
 3. Dort gleich ein kostenloses Konto anlegen. Ohne Konto verschwindet die Webseite nach etwa einer Stunde, und bis dahin schützt sie ein Passwort.
 
-Die Webseite liegt dann auf Ihrem eigenen Konto. Sie können sie dort jederzeit ändern, umziehen oder löschen.
+Die Webseite liegt dann auf Ihrem eigenen Konto. Sie können sie dort jederzeit austauschen oder löschen.${m.url ? "" : "\n\nTeilen mit Bild\nDamit beim Verschicken des Links ein Foto erscheint, muss Ihre Webseite ihre Adresse kennen. Tragen Sie die Adresse im Baukasten im Schritt „Adresse“ ein und laden Sie die Webseite noch einmal."}
+
+Eigene Adresse
 Eine eigene Adresse wie www.beispiel.de verbinden Sie später im selben Konto. Sie kostet beim Domainanbieter extra.
 Der kostenlose Platz hat eine Obergrenze für Besuche im Monat. Für kleine Seiten reicht er in der Regel. Die Regeln dafür legt ${PLATZ.name} fest.
 
 Impressum und Datenschutz sind Vorlagen und keine Rechtsberatung. Lassen Sie sie prüfen.
-` + liesmichFuss;
+` + liesmichFuss(m);
   return liesmichKopf(m) + `1. ${wolke ? "Im Ordner webseite " : ""}impressum.html und datenschutz.html öffnen und alles in eckigen Klammern ergänzen. Beides ist für geschäftliche Seiten Pflicht. Lassen Sie die Texte prüfen, sie sind eine Vorlage und keine Rechtsberatung.
 ${wolke ? `2. Node.js installieren (nodejs.org) und in diesem Ordner ein Terminal öffnen.
 3. "npx wrangler@4 login" eingeben und sich bei Cloudflare anmelden.
@@ -169,27 +171,26 @@ ${formular ? `6. Für das Kontaktformular bei Cloudflare unter Email Ihre Domain
    Danach das Formular einmal selbst ausprobieren.
 ` : ""}` : `2. Alles in diesem Ordner auf Ihren Webspace laden, am besten per SFTP. Dazu gehört auch die Datei .htaccess, manche Programme blenden sie aus.
 3. Beim Anbieter das kostenlose SSL-Zertifikat einschalten, damit die Seite mit https:// läuft.
-${formular ? "4. In kontakt.php oben zwei E-Mail-Adressen eintragen. Danach das Formular einmal selbst ausprobieren.\n" : ""}`}` + liesmichFuss;
+${formular ? "4. In kontakt.php oben zwei E-Mail-Adressen eintragen. Danach das Formular einmal selbst ausprobieren.\n" : ""}`}` + liesmichFuss(m);
 }
 const liesmichKopf = m => `${m.name || "Ihre Webseite"}\n\nSo geht die Seite online\n`;
-const liesmichFuss = `
-Texte ändern
-Jede Seite ist eine HTML-Datei. Öffnen Sie sie in einem Texteditor und ersetzen Sie den Text zwischen den spitzen Klammern.
+/* m.aendern: {bis, danach} bei einer Bestellung im Baukasten. Der Link dorthin steht nur in der E-Mail, denn diese Datei kann mit ins Internet geraten. */
+const liesmichFuss = m => `
+Etwas ändern
+${m.aendern ? `Bis ${m.aendern.bis} ändern Sie Texte, Fotos und Aussehen im Baukasten, so oft Sie möchten und ohne neu zu bezahlen. Den Link dazu haben Sie per E-Mail bekommen. Danach laden Sie die neue Fassung und ersetzen damit die alte.${m.aendern.danach ? ` Später geht es über denselben Link weiter, ${m.aendern.danach}.` : ""}
 
-Bilder ändern
-Die Bilder liegen im Ordner bilder. Speichern Sie Ihr eigenes Bild unter demselben Namen, dann erscheint es überall.
+` : ""}Ein Foto tauschen Sie auch ohne Baukasten: Die Fotos liegen im Ordner „bilder“. Speichern Sie Ihr eigenes unter demselben Namen dort ab, dann erscheint es überall.
 
-Farben und Schriften ändern
-Ganz oben in style.css stehen die Werte unter „Tokens“. Eine Änderung dort wirkt auf allen Seiten.
+Wer sich mit Webseiten auskennt, kann alle Dateien frei bearbeiten. Farben, Schriften und Abstände stehen ganz oben in style.css.
 
-Rechte
-Der Code gehört Ihnen. Die Schriften stehen unter der SIL Open Font License, siehe fonts/LIZENZEN.txt.
-Die Platzhalterfotos sind mit CC0 freigegeben, siehe bilder/NACHWEIS.txt.
+Was Ihnen gehört
+Die Webseite gehört Ihnen, Sie dürfen sie verändern und weitergeben. Die Schriften stehen unter der SIL Open Font License, siehe fonts/LIZENZEN.txt.
+Die Beispielfotos sind frei verwendbar (CC0), siehe bilder/NACHWEIS.txt.
 `;
 /* Alle Dateien der Webseite. hole(pfad) liefert ein Uint8Array oder null. m.ablage: "einfach" (nur Dateien, zum Hineinziehen), "webspace" (mit PHP) oder "cloudflare" (ohne)
    EIGENE wird nur vor dem ersten Warten gelesen. Auf dem Server laufen mehrere Bestellungen zugleich. */
 async function packe({z, web, m, hole}) {
-  if (!m.url && /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(m.a?.domain || "")) m = {...m, url: "https://" + m.a.domain};
+  const host = alsHost(m.a?.domain); if (!m.url && host) m = {...m, url: "https://" + host};
   const enc = new TextEncoder(), aus = [], fehlt = [], namen = [...dateien(web).values()];
   const text = (name, t) => aus.push({name, daten: enc.encode(t)});
   web.seiten.forEach((_, nr) => text(namen[nr], baueHTML(z, nr, web, m)));

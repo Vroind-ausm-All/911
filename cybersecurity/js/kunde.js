@@ -16,7 +16,7 @@ const nameSetzen = () => wand.setze(brief.name.trim());
 const merkeSchritt = () => merke("handbuch-schritt", {id: SCHRITTE[schritt].id, weit, selbst});
 function geh(id, {neu = true, fokus = true} = {}) {
   const n = SCHRITTE.findIndex(s => s.id === id); if (n < 0) return;
-  schritt = n; weit = Math.max(weit, n); merkeSchritt();
+  schritt = n; weit = Math.max(weit, n); merkeSchritt(); zaehle(id);
   SCHRITTE.forEach((s, i) => { s.e.hidden = i !== n; });
   $("#ablauf").dataset.jetzt = id; $("#hinweis").textContent = "";
   schalteGross(false); edit = id === "inhalt"; wahl = -1; neben = id === "kontakt" ? "impressum" : ""; if (!edit) seiteNr = 0;
@@ -32,8 +32,15 @@ function geh(id, {neu = true, fokus = true} = {}) {
   if (fokus) { scrollTo({top: 0, behavior: "instant"}); $("h1", SCHRITTE[n].e).focus({preventScroll: true}); }
 }
 /* Einstieg: über die Adresse, sonst dort weiter, wo man aufgehört hat */
-let gestartet = false;
+/* Welche Schritte in diesem Besuch offen waren. Beim Verlassen geht die Liste einmal zum Server, der nur Summen speichert.
+   Nichts davon bleibt auf dem Gerät. Ohne ZAEHLER auf dem Server oder mit dem Datenschutzsignal des Browsers wird nichts gesendet. */
+const offenePunkte = new Set(), gemeldet = new Set(); let zaehlt = false;
+const zaehle = p => { if (!gemeldet.has(p)) { gemeldet.add(p); offenePunkte.add(p); } };
+const meldePunkte = () => { if (!zaehlt || !offenePunkte.size || navigator.globalPrivacyControl) return; const f = new FormData(); f.append("felder", JSON.stringify({punkte: [...offenePunkte]})); offenePunkte.clear(); fetch(ANBIETER.server + "schritt", {method: "POST", headers: {"X-Baukasten": "1"}, body: f, keepalive: true}).catch(() => {}); };
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") meldePunkte(); }); addEventListener("pagehide", meldePunkte);
+let gestartet = false, SCHNELL = null; /* SCHNELL öffnet das Fenster aus js/schnell.js, auch über den Link #schnell */
 function aufSchritt(h) {
+  if (h === "schnell" && SCHNELL) { history.replaceState(null, "", location.pathname + location.search); setTimeout(SCHNELL); }
   const id = SCHRITTE.some(s => s.id === h) ? h : gestartet ? SCHRITTE[0].id : zuletzt.id || SCHRITTE[0].id, erstes = !gestartet; gestartet = true;
   if (!erstes && hier(id)) return;
   geh(SCHRITTE.some(s => s.id === id) ? id : SCHRITTE[0].id, {neu: false, fokus: !erstes});
@@ -140,7 +147,8 @@ let maluhr;
 nachher.push(() => {
   merkeSchritt(); markiereKacheln(); clearTimeout(maluhr); maluhr = setTimeout(maleKacheln, 180);
   const hf = finde(SCHRIFTEN, z.hf); $("#z-w").disabled = hf.min === hf.max; $("#z-w").value = hf.min === hf.max ? 50 : (staerke(hf, z.w) - hf.min) / (hf.max - hf.min) * 100;
-  for (const k of ["q", "b", "d", "r", "lw", "tw"]) $("#z-" + k).value = z[k];
+  for (const k of ["q", "b", "d", "r", "lw", "tw", "sp", "bw"]) $("#z-" + k).value = z[k];
+  $("#l-sp").hidden = finde(RASTER, z.gr).fest; $$("[data-sh]").forEach(b => b.setAttribute("aria-pressed", b.dataset.sh === z.sh));
   $$("[data-up]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.up === z.up));
   $("#mehr-schriften").setAttribute("aria-expanded", alleSchriften); $("#mehr-schriften").textContent = alleSchriften ? "Weniger Schriften zeigen" : "Alle Schriften zeigen";
   if (document.activeElement !== $("#k-eigen")) $("#k-eigen").value = "#" + z.a;
@@ -152,7 +160,13 @@ $("#k-eigen").addEventListener("input", e => setze(repariere({...z, a: e.target.
 $("#z-w").addEventListener("input", e => { const hf = finde(SCHRIFTEN, z.hf); setze({w: Math.round((hf.min + (hf.max - hf.min) * e.target.value / 100) / 50) * 50}, {sofort: false}); });
 $("#s-gross").addEventListener("click", e => { const b = e.target.closest("[data-up]"); if (b) setze({up: +b.dataset.up}); });
 $("#mehr-schriften").addEventListener("click", () => { alleSchriften = !alleSchriften; zeichne(); });
-for (const k of ["q", "b", "d", "r", "lw", "tw"]) $("#z-" + k).addEventListener("input", e => setze({[k]: +e.target.value}, {sofort: false}));
+for (const k of ["q", "b", "d", "r", "lw", "tw", "sp", "bw"]) $("#z-" + k).addEventListener("input", e => setze({[k]: +e.target.value}, {sofort: false}));
+$("#s-tiefe").addEventListener("click", e => { const b = e.target.closest("[data-sh]"); if (b) { setze({sh: b.dataset.sh}); zeigeStelle(".karte"); } });
+/* Führt zum ersten Abschnitt mit mehreren Kacheln und klappt dort alles auf, was sich fein einstellen lässt. */
+$("#fein-auf").addEventListener("click", () => {
+  geh("inhalt"); waehleTeil(Math.max(0, seite().teile.findIndex(t => finde(TEILE, t.t).n)), true);
+  const l = $$("#teileliste [data-auf=fein]"); l.forEach(x => { x.open = true; }); $("#teileliste .gewaehlt")?.scrollIntoView({block: "center", behavior: RUHIG ? "auto" : "smooth"}); $("summary", l[0])?.focus({preventScroll: true});
+});
 
 /* ============================================================ BEWEGUNGEN
    Jede Kachel führt ihren Effekt vor: erst ohne, dann mit. Das braucht keine Maus und läuft auch am Handy. */
@@ -217,7 +231,7 @@ $("#ablauf").addEventListener("click", e => { if (e.target.closest(".kachel,.mar
    Unter welcher Adresse steht die Webseite, und wie sieht sie in der Suche und als geteilter Link aus? */
 let verkauf2 = null, geprueft = {}; /* verkauf2: {preis, monate, domain, eigene}, sobald der Server Webseiten online stellen kann */
 const wunschname = () => alsAdresse(brief.angaben.wunsch || INHALT.name || "ihre-seite");
-const adresseJetzt = () => (brief.angaben.domain || "").replace(/^https?:\/\//, "").replace(/\/.*$/, "") || (verkauf2 ? `${wunschname()}.${verkauf2.domain}` : `www.${wunschname()}.de`);
+const adresseJetzt = () => alsHost(brief.angaben.domain) || (verkauf2 ? `${wunschname()}.${verkauf2.domain}` : `www.${wunschname()}.de`);
 const symbolURL = () => "data:image/svg+xml," + encodeURIComponent(symbolSVG(z, INHALT));
 function zeichneFundorte() {
   const host = adresseJetzt(), titel = suchtitel(INHALT), text = suchtext(INHALT), zeichen = symbolURL();
@@ -256,6 +270,9 @@ nachher.push(() => {
 });
 $("#a-verborgen").addEventListener("change", e => aendereBrief({angaben: {...brief.angaben, suche: e.target.checked ? "aus" : "an"}}));
 nachher.push(() => { if (hier("adresse") || hier("briefing")) { zeichneWunsch(); pruefeWunsch(); } });
+/* Unvollständige Adressen fallen erst auf, wenn jemand das Feld verlässt, nicht beim Tippen. */
+const zeigeDomain = () => { const w = (brief.angaben.domain || "").trim(), gut = !w || !!alsHost(w); $("#domain-stand").textContent = gut ? "" : "Diese Adresse ist noch nicht vollständig. Richtig wäre zum Beispiel www.beispiel.de."; $("#a-domain").toggleAttribute("aria-invalid", !gut); if (!gut) $("#a-domain").setAttribute("aria-invalid", "true"); };
+$("#a-domain").addEventListener("change", zeigeDomain); $("#a-domain").addEventListener("input", () => { $("#domain-stand").textContent = ""; });
 
 /* ============================================================ LETZTER SCHRITT */
 /* Was schon bekannt ist, muss niemand zweimal eintippen. */
@@ -263,7 +280,6 @@ function fuelleVor() {
   const a = brief.angaben, neu = {}; for (const [k, w] of [["wer", a.inhaber], ["mail", a.mail], ["tel", a.tel]]) if (!brief[k] && w) neu[k] = w;
   if (Object.keys(neu).length) { aendereBrief(neu); fuelle(); }
 }
-const LATEIN = /\b(lorem|ipsum|dolor|amet|consectetur|adipiscing|eiusmod|tempor|incididunt|labore|magna|aliqua|enim|veniam|nostrud|ullamco|laboris|aliquip|commodo|aute|irure|velit|cillum|fugiat|pariatur)\b|Muster(?:stra|stadt)|(?<![\d.,:])00(?:,00)? (?:bis|Uhr|€)/i;
 /* Zählt, wo noch Beispiele stehen. Das Ergebnis gilt, bis sich etwas ändert. */
 let gezaehlt = {};
 function beispiele() {
@@ -308,14 +324,16 @@ function zeichneStartklar() {
     [!b.texte, "Texte", b.texte ? `Noch ${zahlwort(b.texte, "Beispieltext", "Beispieltexte")}` : "Alle Texte sind Ihre eigenen", "inhalt"],
     [!b.fotos, "Fotos", b.fotos ? `Noch ${zahlwort(b.fotos, "Beispielfoto", "Beispielfotos")}` : "Alle Bilder passen", "inhalt"],
     [!fehlt.length, "Impressum und Datenschutz", fehlt.length ? "Es fehlt: " + fehltWort(fehlt) : "Fertig ausgefüllt", "kontakt"],
-    [verkauf2 ? geprueft[n] === true || !!meine : !!a.domain || spaeter, "Adresse", verkauf2 && geprueft[n] === false && !meine ? `${n} ist schon vergeben` : verkauf2 || a.domain ? adresseJetzt() : spaeter ? "Zuerst eine kostenlose, die eigene geht auch später" : "Noch offen", "adresse"]
+    [verkauf2 ? geprueft[n] === true || !!meine : !!alsHost(a.domain) || spaeter && !a.domain, "Adresse", verkauf2 && geprueft[n] === false && !meine ? `${n} ist schon vergeben` : a.domain && !alsHost(a.domain) ? "Noch nicht vollständig" : verkauf2 || a.domain ? adresseJetzt() : spaeter ? "Zuerst eine kostenlose, die eigene geht auch später" : "Noch offen", "adresse"]
   ];
   $("#b-luecken").textContent = (b.texte || b.fotos ? `Auf Ihrer Webseite stehen noch ${[b.texte && zahlwort(b.texte, "Beispieltext", "Beispieltexte"), b.fotos && zahlwort(b.fotos, "Beispielfoto", "Beispielfotos")].filter(Boolean).join(" und ")}. ` : "") + (direktVerkauf() ? "Nach dem Kauf können Sie 30 Tage lang alles ändern, ohne noch einmal zu bezahlen." : "");
   const h = liste.map(([gut, was, wie, id], i) => `<li class="${gut ? "gut" : ""}"><canvas data-stein="${"ntfia"[i]}" data-paar="${i}" aria-hidden="true"></canvas><span><b>${was}</b>${esc(wie)}</span><button type="button" data-geh="${id}"${!gut && id === "inhalt" ? ` data-luecke="${was === "Fotos" ? "foto" : "text"}"` : ""} aria-label="${was} ${gut ? "ändern" : "ergänzen"}">${gut ? "Ändern" : "Ergänzen"}</button></li>`).join(""), l = $("#startklar");
   if (l.dataset.stand === h) return;
   l.dataset.stand = h; l.innerHTML = h; $$("canvas", l).forEach((c, i) => { const s = Druck.stein(c); if (liste[i][0]) setTimeout(() => s.stempeln(), 160 * i); });
 }
-const erledigt = () => ["Passt sich an Handy, Tablet und Computer an", "Gut lesbar, auch mit schwachen Augen oder nur mit der Tastatur", "Lädt schnell, weil nur das Nötige geladen wird", "Seiten für Impressum und Datenschutz", "Kein Cookie-Banner nötig, weil es keine Cookies gibt", verborgen(INHALT) ? "Suchmaschinen werden gebeten, die Webseite nicht zu zeigen" : "Suchmaschinen finden jede Seite", "Schönes Bild und Titel, wenn jemand den Link teilt", hatFormular(WEB, INHALT) && "Kontaktformular mit Schutz vor Werbemüll", "Verschlüsselte Verbindung und Schutz vor Angriffen"].filter(Boolean).map(t => `<li>${t}</li>`).join("");
+/* Das Bild beim Teilen braucht die vollständige Adresse. Ohne sie gibt es nur Titel und Text. */
+const bildBeimTeilen = () => wegJetzt() === "online" || !!alsHost(brief.angaben.domain);
+const erledigt = () => ["Passt sich an Handy, Tablet und Computer an", "Gut lesbar, auch mit schwachen Augen oder nur mit der Tastatur", "Lädt schnell, weil nur das Nötige geladen wird", "Seiten für Impressum und Datenschutz", "Kein Cookie-Banner nötig, weil es keine Cookies gibt", verborgen(INHALT) ? "Suchmaschinen werden gebeten, die Webseite nicht zu zeigen" : "Suchmaschinen finden jede Seite", bildBeimTeilen() ? "Schönes Bild und Titel, wenn jemand den Link teilt" : "Titel und Text, wenn jemand den Link teilt. Das Bild kommt dazu, sobald Ihre Adresse feststeht", hatFormular(WEB, INHALT) && "Kontaktformular mit Schutz vor Werbemüll", "Verschlüsselte Verbindung und Schutz vor Angriffen"].filter(Boolean).map(t => `<li>${t}</li>`).join("");
 const farbwort = () => { const l = KACHELN.farbe.liste(); return l.slice(1).concat(l[0]).find(p => gleich(p, z))?.wort || "eigene Mischung"; };
 const wahlworte = () => [["Eindruck", nenn("stil", finde(STILE, z.st)), "eindruck"], ["Farben", farbwort(), "farbe"], ["Fotos", nenn("foto", finde(FOTOSTILE, z.fo)), "farbe"], ["Schrift", nenn("schrift", finde(SCHRIFTEN, z.hf)), "schrift"], ["Überschriften", WORTE.schnitt[schnittJetzt().id] + (z.up ? ", alles groß" : ""), "schrift"], ["Texte", nenn("schrift", finde(SCHRIFTEN, z.tf)), "schrift"], ["Erster Blick", nenn("kopf", finde(KOPFBEREICHE, z.he)), "anordnung"], ["Anordnung", nenn("raster", finde(RASTER, z.gr)), "anordnung"], ["Bewegung", z.fx.map(f => nenn("effekt", finde(EFFEKTE, f))).join("; ") || "ruhig, still", "bewegung"]];
 function zeichneSumme() { const h = [...wahlworte(), ["Seiten", WEB.seiten.map(s => s.n).join(", "), "inhalt"]].map(([n, w, id]) => `<dt>${n}</dt><dd>${esc(w)}</dd><dd><button type="button" data-geh="${id}" aria-label="${n} ändern">Ändern</button></dd>`).join(""); if ($("#k-summe").innerHTML !== h) $("#k-summe").innerHTML = h; }
@@ -382,7 +400,7 @@ function zeigeWeg() {
 }
 const verweis = (text, ziel) => { const l = document.createElement("a"); l.href = ziel; l.target = "_blank"; l.rel = "noopener"; l.textContent = text; return l; };
 /* Ohne Widerrufsbelehrung in config.js richtet sich der Verkauf nur an Betriebe und Vereine. */
-const agbText = w => ANBIETER.widerruf && w === "kauf" ? ["Ich akzeptiere die ", verweis("Geschäftsbedingungen", ANBIETER.agb || "#"), " und möchte die Dateien sofort nach der Zahlung bekommen. Mir ist klar, dass mein ", verweis("Widerrufsrecht", ANBIETER.widerruf), " damit erlischt."]
+const agbText = (w, sofort = "die Dateien sofort nach der Zahlung bekommen") => ANBIETER.widerruf && w === "kauf" ? ["Ich akzeptiere die ", verweis("Geschäftsbedingungen", ANBIETER.agb || "#"), ` und möchte ${sofort}. Mir ist klar, dass mein `, verweis("Widerrufsrecht", ANBIETER.widerruf), " damit erlischt."]
   : ["Ich bestelle für meinen Betrieb oder Verein, nicht privat, und akzeptiere die ", verweis("Geschäftsbedingungen", ANBIETER.agb || "#"), "." + (w === "online" ? " Texte und Bilder darf ich verwenden." : "")];
 
 /* ---------- Anfragen, kaufen, abholen ---------- */
@@ -451,11 +469,11 @@ knopf.addEventListener("click", async () => {
     await eigeneDa;
     if (direkt) {
       const {logo: l, fotos, ...felder} = entwurf(), stand = standJetzt(), r = await schicke("bestellen", {...felder, zustimmung: true}, {logo: l, fotos});
-      if (r.ok && (/^https:\/\/([\w-]+\.)*stripe\.com\//.test(r.url) || /^http:\/\/(localhost|127\.0\.0\.1):/.test(r.url))) { merke(BESTELLUNG, {sitzung: r.sitzung, nummer: r.nummer, url: r.url, zeit: Date.now(), stand}); location.assign(r.url); return; }
+      if (r.ok && (/^https:\/\/([\w-]+\.)*stripe\.com\//.test(r.url) || /^http:\/\/(localhost|127\.0\.0\.1):/.test(r.url))) { merke(BESTELLUNG, {sitzung: r.sitzung, nummer: r.nummer, url: r.url, zeit: Date.now(), stand}); zaehle("bestellung"); location.assign(r.url); return; }
       if (r.status === 422) fehler(r.fehler, r.feld); else ersatz(r.fehler || "Die Bezahlung ist gerade nicht erreichbar.");
     } else {
       const r = await schicke("anfrage", {}, entwurf());
-      if (r.ok) danke(r.nummer, kauf, r.ohneBilder);
+      if (r.ok) { zaehle("anfrage"); danke(r.nummer, kauf, r.ohneBilder); }
       else if (r.status === 422) fehler(r.fehler, r.feld);
       else ersatz(r.fehler || "Der direkte Versand ist gerade nicht erreichbar.");
     }
@@ -572,6 +590,7 @@ function zeigeGekauft() {
   const neu = gekauft.stand && gekauft.stand !== standJetzt();
   zeigeKasten(neu ? "Ihre Änderungen sind bereit" : `Ihre Bestellung ${gekauft.nummer || ""}`, neu ? "Laden Sie die neue Fassung. Sie ist schon bezahlt." : `Bis ${tag(gekauft.bis || gekauft.zeit + TAG30)} können Sie alles ändern und neu laden, so oft Sie möchten. Bezahlt ist es schon.`,
     neu ? [["Neue Fassung laden", ladeNeu, true], ["Bisherige Fassung laden", () => hole(gekauft)], wiederBestellen] : [["Etwas ändern", aendereHier, true], ["Webseite laden", () => hole(gekauft)], wiederBestellen]);
+  if (!neu && brief.ablage === "einfach") frageAdresse();
 }
 nachher.push(() => { if (gekauft?.stand && hier("briefing") && !kasten.hidden && kastenstand !== standJetzt()) zeigeGekauft(); });
 /* Auf einem anderen Gerät kommt der bestellte Entwurf erst vom Server. */
@@ -580,6 +599,7 @@ async function aendereHier() {
     zeigeKasten("Einen Moment", "Ihr Entwurf wird geladen.", []);
     try {
       const a = await sende("abholen", {sitzung: gekauft.sitzung, oeffnen: true}), r = await a.json();
+      if (r.nachkauf) return zeigeAbgelaufen(gekauft, r.nachkauf);
       if (!a.ok || !await uebernimm(r)) return zeigeKasten("Das hat nicht geklappt", r.fehler || "Der Entwurf lässt sich nicht öffnen.", [["Noch einmal", aendereHier, true]]);
       if (ABLAGEN[r.ablage]) aendereBrief({ablage: r.ablage});
       merkeKauf({...gekauft, bis: r.bis, stand: standJetzt()});
@@ -591,15 +611,46 @@ async function ladeNeu(e) {
   const b = e.currentTarget; b.disabled = true; b.textContent = "Wird gepackt";
   try {
     await eigeneDa; const {logo: l, fotos, ...felder} = entwurf(), stand = standJetzt(), a = await sende("aendern", {...felder, sitzung: gekauft.sitzung}, {logo: l, fotos});
-    if (!a.ok) { const r = await a.json(); zeigeGekauft(); if (r.feld) return fehler(r.fehler, r.feld); return hinweisImKasten(r.fehler); }
+    if (!a.ok) { const r = await a.json(); zeigeGekauft(); if (r.nachkauf) return zeigeAbgelaufen(gekauft, r.nachkauf); if (r.feld) return fehler(r.fehler, r.feld); return hinweisImKasten(r.fehler); }
     const zip = await a.blob(), los = () => lade(zip, "webseite.zip"); los(); merkeKauf({...gekauft, stand}); zeigeNeueFassung(a.headers.get("X-Ablage"), los);
   } catch { zeigeGekauft(); hinweisImKasten("Der Server antwortet gerade nicht. Bitte versuchen Sie es gleich noch einmal."); }
 }
 function hinweisImKasten(text) { const p = document.createElement("p"); p.className = "wichtig"; p.setAttribute("role", "alert"); p.textContent = text; $(".knoepfe", kasten).before(p); }
+/* Beim Teilen eines Links erscheint nur dann ein Bild, wenn die Webseite ihre eigene Adresse kennt. Die steht oft erst nach dem Hochladen fest. */
+function frageAdresse() {
+  if (bildBeimTeilen() || !gekauft?.stand) return;
+  const f = document.createElement("form"); f.className = "nachtrag"; f.noValidate = true;
+  f.innerHTML = `<p><b>Mit Bild verschicken</b>Steht Ihre Webseite im Internet? Tragen Sie hier die Adresse ein, die Sie dort bekommen haben. Dann erscheint beim Verschicken des Links Ihr Foto.</p><div class="dazu"><label>Adresse Ihrer Webseite<input type="text" inputmode="url" id="nt-adresse" autocomplete="off" maxlength="120" placeholder="beispiel.netlify.app" autocapitalize="off" spellcheck="false"></label><button class="knopf leer">Neue Fassung laden</button></div>`;
+  f.addEventListener("submit", e => {
+    e.preventDefault(); const i = $("input", f), d = alsHost(i.value); $(".wichtig", kasten)?.remove();
+    if (!d) { i.setAttribute("aria-invalid", "true"); i.focus(); return hinweisImKasten("Diese Adresse ist noch nicht vollständig. Am einfachsten kopieren Sie sie oben aus dem Browser."); }
+    aendereBrief({angaben: {...brief.angaben, domain: d}}); fuelle(); ladeNeu({currentTarget: $("button", f)});
+  });
+  kasten.append(f);
+}
 function zeigeNeueFassung(ablage, los) {
   const einfach = ablage === "einfach";
   zeigeKasten("Die neue Fassung ist geladen", einfach ? "So ersetzen Sie die bisherige. Ihre Adresse bleibt gleich." : "Ersetzen Sie damit die bisherigen Dateien bei Ihrem Anbieter.", [...(einfach ? [[`Mein Konto bei ${PLATZ.name} öffnen`, () => window.open(PLATZ.konto, "_blank", "noopener"), true]] : []), ["Datei noch einmal laden", los, !einfach], ...(einfach ? [["Noch gar nicht online?", () => zeigeAnleitung(gekauft.nummer, los)]] : [])]);
   if (einfach) { const l = document.createElement("ol"); l.className = "anleitung"; l.innerHTML = `<li><b>Konto öffnen</b>Melden Sie sich bei ${PLATZ.name} an und wählen Sie dort Ihre Webseite aus. Die Seite ist auf Englisch.</li><li><b>Hineinziehen</b>Ziehen Sie die neue Datei „webseite.zip“ auf das Feld bei „Production deploys“. Hat Ihr Gerät sie schon entpackt, nehmen Sie den Ordner.</li>`; $(".knoepfe", kasten).before(l); }
+  frageAdresse(); kasten.focus({preventScroll: true});
+}
+/* Die Frist ist um. Die Webseite im Internet läuft davon unabhängig weiter. */
+function zeigeAbgelaufen(b, v) {
+  merkeKauf(b);
+  const weiter = async e => {
+    const k = e.currentTarget, hk = $("#nk-agb"); $(".wichtig", kasten)?.remove();
+    if (!hk.checked) { hk.setAttribute("aria-invalid", "true"); hk.focus(); return hinweisImKasten("Bitte bestätigen Sie die Bedingungen."); }
+    k.disabled = true;
+    try {
+      const r = await (await sende("verlaengern", {sitzung: b.sitzung, zustimmung: true})).json();
+      if (r.ok && !r.url) return hole({...b, verlaengert: true});
+      if (r.ok && (/^https:\/\/([\w-]+\.)*stripe\.com\//.test(r.url) || /^http:\/\/(localhost|127\.0\.0\.1):/.test(r.url))) { merke(BESTELLUNG, {...b, verlaengert: true}); return location.assign(r.url); }
+      hinweisImKasten(r.fehler || "Die Bezahlung ist gerade nicht erreichbar.");
+    } catch { hinweisImKasten("Der Server antwortet gerade nicht. Bitte versuchen Sie es gleich noch einmal."); }
+    k.disabled = false;
+  };
+  zeigeKasten(`Die ${v.tage} Tage zum Ändern sind um`, `Ihre Webseite im Internet bleibt, wie sie ist. Möchten Sie noch etwas ändern, geht es für ${geldwort(v.preis, v.waehrung)} weitere ${v.tage} Tage weiter, so oft Sie möchten. Das ist ein einmaliger Preis, nichts verlängert sich von selbst.`, [["Zahlungspflichtig bestellen", weiter, true], ["Nein, danke", verwerfe]]);
+  const l = document.createElement("label"); l.className = "haken"; l.innerHTML = `<input type="checkbox" id="nk-agb"><span></span>`; $("span", l).append(...agbText("kauf", "sofort weiter ändern können")); $(".knoepfe", kasten).before(l);
   kasten.focus({preventScroll: true});
 }
 /* Drei Schritte bis online, auf dem eigenen Konto des Kunden */
@@ -608,7 +659,7 @@ function zeigeAnleitung(nr, los) {
   const l = document.createElement("ol"); l.className = "anleitung";
   l.innerHTML = `<li><b>Datei suchen</b>„webseite.zip“ liegt jetzt bei Ihren Downloads. Hat Ihr Gerät sie schon entpackt, nehmen Sie den Ordner.</li><li><b>Hineinziehen</b>Öffnen Sie ${PLATZ.name} mit dem Knopf unten und ziehen Sie die Datei auf das Feld. Die Seite ist auf Englisch.</li><li><b>Konto anlegen</b>Legen Sie dort gleich ein kostenloses Konto an. Ohne Konto verschwindet die Webseite nach etwa einer Stunde wieder.</li>`;
   $(".knoepfe", kasten).before(l);
-  const p = document.createElement("p"); p.className = "klein"; p.textContent = `Bestellung ${nr}. Diese Schritte und den Link zur Datei bekommen Sie auch per E-Mail. Eine eigene Adresse verbinden Sie später in Ihrem Konto. Etwas vergessen? Bis ${tag(gekauft.bis)} ändern Sie alles, ohne neu zu bezahlen.`; kasten.append(p);
+  const p = document.createElement("p"); p.className = "klein"; p.textContent = `Bestellung ${nr}. Diese Schritte und den Link zur Datei bekommen Sie auch per E-Mail. Eine eigene Adresse verbinden Sie später in Ihrem Konto. Etwas vergessen? Bis ${tag(gekauft.bis)} ändern Sie alles, ohne neu zu bezahlen.`; kasten.append(p); frageAdresse();
   kasten.focus({preventScroll: true});
 }
 const verwerfe = () => { localStorage.removeItem(BESTELLUNG); merkeKauf(null); kasten.hidden = true; };
@@ -621,9 +672,12 @@ async function hole(b) {
     if (a.ok && r.online) { const m = await a.json(); /* Kommt der Käufer gerade von der Bezahlung zurück, ist der Entwurf noch da. Sonst gilt die Fassung vom Server. */
       const laden = !b.url || !!b.geliefert; merke(BESTELLUNG, {...b, nummer: m.nummer, online: true, geliefert: true}); return oeffneMeine(m.schluessel, {neu: true, laden}); }
     if (r.nummer) b = {...b, nummer: r.nummer};
+    if (r.nachkauf) return zeigeAbgelaufen(b, r.nachkauf);
     if (r.verfallen) return zeigeKasten(`Bestellung ${b.nummer || ""} ist abgelaufen`, "Es wurde nichts abgebucht. Ihr Entwurf ist noch da, Sie können ihn neu bestellen.", [["Schließen", verwerfe]]);
     if (!r.ok) return zeigeKasten(`Bestellung ${b.nummer || ""}`, r.fehler || "Der Server antwortet gerade nicht.", [...(r.offen && b.url ? [["Weiter zur Zahlung", () => location.assign(b.url), true], ["Bestellung verwerfen", verwerfe]] : [nochmal])]);
-    const zip = await a.blob(), los = () => lade(zip, "webseite.zip"); los();
+    const zip = await a.blob(), los = () => lade(zip, "webseite.zip");
+    if (b.verlaengert) { const {verlaengert, ...rest} = b; merkeKauf({...rest, geliefert: true, bis: r.bis}); return zeigeGekauft(); }
+    los();
     /* stand gibt es nur in dem Browser, in dem bestellt wurde. Dort liegt auch der Entwurf dazu. */
     merkeKauf({...b, geliefert: true, bis: r.bis});
     /* Nach dem Bestellen noch etwas geändert? Geliefert wurde das Bestellte, die neue Fassung liegt einen Klick weiter. */
@@ -653,18 +707,20 @@ if (ANBIETER.widerruf && DIREKT) {
 
 addEventListener("load", async () => {
   if (!DIREKT) return;
-  const p = new URLSearchParams(location.search), bezahlt = p.get("bezahlt"), b = holeJSON(BESTELLUNG);
+  const p = new URLSearchParams(location.search), bezahlt = p.get("bezahlt"), b = holeJSON(BESTELLUNG); let abgelaufen = null;
   if (bezahlt || p.has("abgebrochen")) { p.delete("bezahlt"); p.delete("abgebrochen"); history.replaceState(null, "", location.pathname + (p.size ? "?" + p : "") + location.hash); }
   /* Der Link aus der Bestätigung funktioniert in jedem Browser, auch ohne gemerkte Bestellung. */
   if (schluesselAusLink) oeffneMeine(schluesselAusLink);
   else if (bezahlt && /^cs_\w+$/.test(bezahlt) && b?.sitzung !== bezahlt) hole({sitzung: bezahlt, zeit: Date.now()});
   else if (b?.sitzung && b.geliefert && !bezahlt) {
-    if (Date.now() > (b.bis || b.zeit + TAG30)) verwerfe();
+    if (Date.now() > (b.bis || b.zeit + TAG30)) { if (b.online) verwerfe(); else abgelaufen = b; }
     else if (b.online) zeigeKasten("Ihre Webseite", "Sie können sie hier weiter bearbeiten.", [["Webseite ändern", () => hole(b), true], ["Ausblenden", () => { kasten.hidden = true; }]]);
     else { merkeKauf(b); zeigeGekauft(); }
   } else if (b?.sitzung) hole(b);
   try {
     const r = await (await fetch(ANBIETER.server + "status")).json();
+    zaehlt = !!r.zaehler;
+    if (abgelaufen) r.nachkauf ? zeigeAbgelaufen(abgelaufen, r.nachkauf) : verwerfe();
     if (r.kauf && ANBIETER.agb) { verkauf = r; ANBIETER.preise = {...ANBIETER.preise, code: r.preis, waehrung: r.waehrung}; }
     /* Webseiten online zu stellen ist ein laufender Dienst mit eigenen Pflichten gegenüber Privatleuten. Hier gibt es das nur für Betriebe und Vereine. */
     if (r.online && ANBIETER.agb && !ANBIETER.widerruf) { gehostet = true; ordneWege(); verkauf2 = {...r.online, testbetrieb: r.testbetrieb}; ANBIETER.preise = {...ANBIETER.preise, online: r.online.preis, waehrung: r.waehrung}; $("#vergessen").hidden = false; }

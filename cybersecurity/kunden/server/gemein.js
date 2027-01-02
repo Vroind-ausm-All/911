@@ -1,7 +1,7 @@
 /* Was server.js und online.js gemeinsam brauchen: Eingaben prüfen, bremsen, Mails, Stripe, verschlüsselte Ablage. */
 import {pruefeEntwurf} from "./generator.js";
 
-const MB = 1024 * 1024, GRENZE = 10 * MB, BILDER = 24, TAGE = 30, KENNUNG = /^cs_(live|test)_\w{10,200}$/;
+const MB = 1024 * 1024, GRENZE = 10 * MB, BILDER = 24, TAGE = 30, LAENGER = 365 /* so viele Tage bleibt ein Entwurf länger liegen, wenn sich die Frist verlängern lässt */, KENNUNG = /^cs_(live|test)_\w{10,200}$/;
 const KOPF = {
   "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer",
   "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'", "Cross-Origin-Resource-Policy": "same-origin",
@@ -76,7 +76,8 @@ function einstellungen(u) {
   /* Webseiten von Kunden auf diesem Server: unter welcher Domain, für wie lange, zu welchem Preis, und wer steht als Anbieter in deren Datenschutzerklärung? */
   const domain = (u.SEITEN_DOMAIN || "").trim().toLowerCase(), onlineCent = Math.round(+u.SEITEN_PREIS * 100) || 0, monate = Math.min(36, Math.max(1, Math.round(+u.SEITEN_MONATE) || 12)), wirt = zeile(u.SEITEN_ANBIETER, 300);
   const eigen = (u.ADRESSE || "").match(/^https?:\/\/([a-z0-9.-]+)(:\d+)?\/?$/i)?.[1].toLowerCase() || ""; /* der Baukasten selbst */
-  return {an, von, schluessel, waehrung, cent, stripe, mail, kasse, kauf: kasse && cent >= 50, domain, eigen, onlineCent, monate, wirt, online: kasse && !!eigen && onlineCent >= 50 && !!wirt && /^(localhost|([a-z0-9-]+\.)+[a-z]{2,})$/.test(domain)};
+  const kauf = kasse && cent >= 50, nochmal = Math.round(+u.NACHKAUF_PREIS * 100) || 0;
+  return {an, von, schluessel, waehrung, cent, stripe, mail, kasse, kauf, nachkauf: kauf && nochmal >= 50 ? nochmal : 0, zaehler: mail && !!u.ABLAGE && u.ZAEHLER === "1", domain, eigen, onlineCent, monate, wirt, online: kasse && !!eigen && onlineCent >= 50 && !!wirt && /^(localhost|([a-z0-9-]+\.)+[a-z]{2,})$/.test(domain)};
 }
 const geld = (cent, w) => new Intl.NumberFormat("de-DE", {style: "currency", currency: w}).format(cent / 100);
 
@@ -105,14 +106,14 @@ async function stripe(e, weg, daten, einmalig) {
 }
 
 /* Legt eine Zahlung an. Der Preis kommt immer vom Server, nie aus dem Browser. */
-async function zurKasse(e, {nr, mail, seite, cent, name, beschreibung, marken, frist}) {
+async function zurKasse(e, {nr, mail, seite, cent, name, beschreibung, marken, frist, zurueck, einmalig = nr}) {
   const m = {quelle: "web-baukasten", nummer: nr, ...marken};
   const s = await stripe(e, "checkout/sessions", {
     mode: "payment", locale: "de", customer_email: mail, client_reference_id: nr, ...(frist && {expires_at: Math.floor(Date.now() / 1000) + frist}),
-    success_url: seite + "?bezahlt={CHECKOUT_SESSION_ID}#briefing", cancel_url: seite + "?abgebrochen=1#briefing",
+    success_url: zurueck || seite + "?bezahlt={CHECKOUT_SESSION_ID}#briefing", cancel_url: seite + "?abgebrochen=1#briefing",
     line_items: {0: {quantity: 1, price_data: {currency: e.waehrung.toLowerCase(), unit_amount: cent, product_data: {name, description: beschreibung}}}},
     metadata: m, payment_intent_data: {metadata: m}
-  }, nr);
+  }, einmalig);
   if (typeof s.url !== "string" || typeof s.id !== "string") throw new Halt(502, "Der Zahlungsdienst antwortet gerade nicht. Bitte versuchen Sie es gleich noch einmal.");
   return s;
 }
@@ -135,14 +136,14 @@ async function fach(id) {
   const name = new Uint8Array(await crypto.subtle.deriveBits(art("name"), kern, 256));
   return {name: "bestellung-" + [...name].map(b => b.toString(16).padStart(2, "0")).join(""), schluessel: await crypto.subtle.deriveKey(art("inhalt"), kern, {name: "AES-GCM", length: 256}, false, ["encrypt", "decrypt"])};
 }
-/* ab: Zeitpunkt der Bestellung in Sekunden. So verlängert eine spätere Änderung die Frist nicht.
+/* ab: Beginn der Frist in Sekunden. So verlängert eine spätere Änderung die Frist nicht.
    Aufbau: 12 Byte Zufall, dann verschlüsselt: 4 Byte Länge, Angaben als JSON, die Bilder hintereinander */
 async function lege(u, id, felder, dabei, ab = Date.now() / 1000) {
-  const {name, schluessel} = await fach(id), kopf = enc.encode(JSON.stringify({felder, bilder: [...dabei].map(([n, d]) => [n, d.length])}));
+  const {name, schluessel} = await fach(id), tage = TAGE + 1 + (einstellungen(u).nachkauf ? LAENGER : 0), kopf = enc.encode(JSON.stringify({felder, bilder: [...dabei].map(([n, d]) => [n, d.length])}));
   const laenge = new Uint8Array(4); new DataView(laenge.buffer).setUint32(0, kopf.length);
   const klar = await new Blob([laenge, kopf, ...dabei.values()]).arrayBuffer(), iv = crypto.getRandomValues(new Uint8Array(12));
   const geheim = await crypto.subtle.encrypt({name: "AES-GCM", iv}, schluessel, klar);
-  await u.ABLAGE.put(name, await new Blob([iv, geheim]).arrayBuffer(), {expirationTtl: Math.max(3600, Math.ceil(ab + (TAGE + 1) * 86400 - Date.now() / 1000))});
+  await u.ABLAGE.put(name, await new Blob([iv, geheim]).arrayBuffer(), {expirationTtl: Math.max(3600, Math.ceil(ab + tage * 86400 - Date.now() / 1000))});
 }
 async function nimm(u, id) {
   const {name, schluessel} = await fach(id), d = await u.ABLAGE.get(name, "arrayBuffer");

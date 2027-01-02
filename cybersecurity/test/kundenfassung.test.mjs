@@ -77,3 +77,35 @@ test("Entwurf mitnehmen und nach dem Kauf ändern ist eingebaut", () => {
 test("Widerruf in zwei Stufen mit den vorgeschriebenen Beschriftungen", () => {
   assert.match(seite, /<button type="button"[^>]*>Vertrag widerrufen<\/button>/); assert.match(seite, /<button[^>]*>Widerruf bestätigen<\/button>/);
 });
+
+const mitTexten = ausdruck => JSON.parse(vm.runInNewContext(["js/daten.js", "js/fotos.js", "js/bau.js", "js/seiten.js", "js/texte.js", "js/zip.js", "js/export.js"].map(lies).join("\n") + `;JSON.stringify((() => { ${ausdruck} })())`, {TextEncoder, TextDecoder, btoa, atob, structuredClone, crypto, URL, Blob}));
+
+test("Texthelfer: füllt Beispiele, lässt eigene Worte stehen, erfindet keine Preise und Namen", () => {
+  const r = mitTexten(`return BRANCHEN.flatMap(b => [false, true].map(ich => {
+    const m = {name: "Ahorn", slogan: "", branche: b.id, a: {ort: "12345 Musterdorf"}}, h = pruefeAntworten({angebot: (ANGEBOTE[b.id] || []).slice(0, 4).map(([n], i) => [n, i ? "" : "49"]), werte: ["ehrlich", "ruhig"], ich, seit: b.id === "feier" ? "Samstag, 12. Juni" : "1998"}), web = vorlageWeb(m);
+    web.seiten[0].teile[0].x.p = "Das habe ich selbst geschrieben."; const {web: neu, gesetzt} = schreibeTexte(web, m, h, t => LATEIN.test(t)), noch = schreibeTexte(neu, m, h, t => LATEIN.test(t) || gesetzt.includes(t));
+    return {b: b.id, ich, gesetzt, eigen: neu.seiten[0].teile[0].x.p, gleich: JSON.stringify(noch.web) === JSON.stringify(neu), gueltig: JSON.stringify(pruefeWeb(neu)) === JSON.stringify({...neu, frei: neu.frei !== false})}; }))`);
+  for (const {b, ich, gesetzt, eigen, gleich, gueltig} of r) {
+    const wo = `${b}${ich ? ", ich" : ""}: `, alle = gesetzt.join("\n"); assert.ok(gesetzt.length > 3, wo + "zu wenig Text"); assert.equal(eigen, "Das habe ich selbst geschrieben."); assert.ok(gleich, wo + "zweimal ergibt dasselbe"); assert.ok(gueltig, wo + "bleibt beim Speichern erhalten");
+    assert.doesNotMatch(alle, /[[\]|]|undefined|null|NaN|lorem|\b(?:du|dir|dich|deine?)\b|\s[.,]|\.\.|  /i, wo + "unsauberer Satz"); assert.deepEqual((alle.match(/\d+,\d\d/g) || []).filter(p => p !== "49,00"), [], wo + "erfundener Preis");
+    if (ich && !["feier", "ich"].includes(b)) assert.doesNotMatch(alle, /\b(?:[Ww]ir|[Uu]ns|[Uu]nsere?[mnrs]?)\b/, wo + "spricht in der Mehrzahl"); if (!ich && b !== "ich") assert.doesNotMatch(alle, /\b(?:[Ii]ch|[Mm]ir|[Mm]ich)\b/, wo + "spricht in der Einzahl");
+  }
+});
+
+test("Antwort des eigenen KI-Programms: nur nummerierte Zeilen zählen, der Auftrag enthält keine Kontaktdaten", () => {
+  const r = mitTexten(`const a = liesAntwort("Gern!\\n1: Eins\\n**2.** „Zwei“\\n- 3) Drei\\n99: Zu viel\\nOhne Zahl", 3), m = {name: "Ahorn", branche: "handwerk", slogan: "", a: {ort: "12345 Musterdorf", mail: "geheim@example.org", tel: "0123", strasse: "Weg 1"}};
+    return {a: [...a], auftrag: kiAuftrag([{was: "Begrüßung", max: 40}], m, leereAntworten())}`);
+  assert.deepEqual(r.a, [[1, "Eins"], [2, "Zwei"], [3, "Drei"]]); assert.match(r.auftrag, /1: Begrüßung, höchstens 40 Zeichen/); assert.match(r.auftrag, /Musterdorf/); assert.doesNotMatch(r.auftrag, /geheim|0123|Weg 1|12345/);
+});
+
+test("Feinschliff: bleibt im Link erhalten, Fremdes fliegt raus, fertige Seiten tragen nur Benutztes", () => {
+  const r = mitTexten(`const z = ausStil("swiss"), m = {name: "A", slogan: "", branche: "handwerk", a: {}}, ohne = vorlageWeb(m), web = structuredClone(ohne), t = web.seiten[0].teile.find(t => t.t === "karten"); t.o = {a: 1, s: 2, h: 6, o: 0};
+    const zurueck = ausWebCode("x~" + webCode(web, m)).web.seiten[0].teile.find(t => t.t === "karten").o;
+    return {zurueck, fremd: [pruefeFein({a: 9, s: 0, h: 2.5, x: 1, o: "<b>"}), pruefeFein(null), pruefeFein([1])], mit: startCSS(z, web), ohne: startCSS(z, ohne), html: baueHTML(z, 0, web, m), html0: baueHTML(z, 0, ohne, m)}`);
+  assert.deepEqual(r.zurueck, {a: 1, s: 2, h: 6, o: 0}); for (const f of r.fremd) assert.deepEqual(f, {});
+  for (const k of ["fa1", "fs2", "fh6", "fo0"]) { assert.match(r.html, new RegExp(`class="teil [^"]*\\b${k}\\b`)); assert.match(r.mit, new RegExp(`\\.${k}\\b`)); assert.doesNotMatch(r.ohne, new RegExp(`\\.${k}\\b`)); } assert.doesNotMatch(r.html0, /\bf[abouhsf]\d\b/); assert.doesNotMatch(r.mit, /\.fs3\b/);
+});
+
+test("Adressen: eingetippt, eingefügt oder Unsinn", () => {
+  assert.deepEqual(mitTexten(`return ["https://ahorn-1a2b.netlify.app/", " WWW.Beispiel.de/start?x=1 ", "bäckerei.de", "beispiel", "a b.de", "javascript:alert(1)", "<b>.de", ""].map(alsHost)`), ["ahorn-1a2b.netlify.app", "www.beispiel.de", "xn--bckerei-5wa.de", "", "", "", "", ""]);
+});

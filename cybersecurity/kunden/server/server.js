@@ -6,18 +6,22 @@
    POST /api/bestellen   legt die Zahlung bei Stripe an
    POST /api/abholen     prüft die Zahlung, baut dann das ZIP oder stellt die Webseite online
    POST /api/aendern     ersetzt den bezahlten Entwurf innerhalb der Frist, ohne neue Zahlung
+   POST /api/verlaengern nach der Frist noch einmal 30 Tage ändern, gegen eine kleine Zahlung. Nur mit NACHKAUF_PREIS
    POST /api/stripe      Meldung von Stripe über Zahlungen, für die Bestätigung an den Kunden
    POST /api/frei        ist eine Wunschadresse noch frei?
    POST /api/meine       eine Webseite ändern, verbinden, verlängern oder löschen, siehe online.js
    POST /api/widerruf    nimmt einen Widerruf an und bestätigt ihn sofort per E-Mail
    POST /api/vergessen   schickt den Link zum Ändern noch einmal an den Kunden
+   POST /api/schritt     zählt, wie weit Besucher kommen, siehe zaehler.js. Nur mit ZAEHLER=1
 
    Ohne Webseiten von Kunden wird nur eins gespeichert: der Entwurf einer Bestellung, verschlüsselt und höchstens 31 Tage.
+   Mit NACHKAUF_PREIS bleibt er ein Jahr länger liegen, sonst gäbe es nach der Frist nichts mehr zu ändern.
    Den Schlüssel dazu kennen nur der Käufer und das Stripe-Konto. Anfragen und IP-Adressen werden nicht gespeichert.
    Was für Webseiten von Kunden dazukommt, steht in online.js. */
 import {FEHLT, PLATZ, baueWebseite, fehlendeAngaben} from "./generator.js";
 import {Halt, KENNUNG, KOPF, MB, TAGE, alsText64, angaben, bremse, einstellungen, enc, entwurf, fach, formular, geld, istMail, json, lege, lies, nimm, nummer, sende, stripe, vomSelbenHaus, zeile, zurKasse} from "./gemein.js";
 import {auskunft, bestelleOnline, darf, frei, meine, pflege, stelleOnline, vergessen, zeige} from "./online.js";
+import {zaehle} from "./zaehler.js";
 
 /* ---------- Wege ---------- */
 async function anfragen(anfrage, u, e) {
@@ -59,51 +63,90 @@ async function bestaetige(s, u, e, seite) {
   const m = s.metadata, kunde = s.customer_details?.email || s.customer_email;
   if (m.geliefert || !istMail(kunde)) return;
   await stripe(e, `checkout/sessions/${s.id}`, {metadata: {geliefert: new Date().toISOString()}});
-  const nr = zeile(m.nummer, 20), text = `Danke für Ihre Bestellung.\n\nBestellung: ${nr}\nBezahlt: ${geld(s.amount_total, e.waehrung)}\n\nHier laden Sie Ihre Webseite als ZIP-Datei, auch auf einem anderen Gerät:\n${seite}?bezahlt=${s.id}#briefing\n\nUnter demselben Link können Sie ${TAGE} Tage lang noch etwas ändern und die neue Fassung laden, so oft Sie möchten und ohne neu zu bezahlen. Wer den Link hat, kann das auch, geben Sie ihn also nicht weiter.\n\n${m.ablage === "einfach" ? `So kommt sie ins Internet:\n1. ${PLATZ.url} öffnen, am besten am Computer. Die Seite ist auf Englisch.\n2. Die Datei webseite.zip auf das Feld ziehen. Hat Ihr Gerät sie schon entpackt, nehmen Sie den Ordner.\n3. Dort gleich ein kostenloses Konto anlegen, sonst verschwindet die Webseite nach etwa einer Stunde.\n\n` : "Wie Sie sie online stellen, steht in der Datei LIESMICH.txt.\n\n"}${m.fuer === "privat" ? "Sie haben zugestimmt, dass die Lieferung sofort beginnt, und bestätigt, dass Ihr Widerrufsrecht damit erlischt.\n\n" : ""}Klappt etwas nicht, antworten Sie einfach auf diese Nachricht.\n`;
+  const nr = zeile(m.nummer, 20), text = `Danke für Ihre Bestellung.\n\nBestellung: ${nr}\nBezahlt: ${geld(s.amount_total, e.waehrung)}\n\nHier laden Sie Ihre Webseite als ZIP-Datei, auch auf einem anderen Gerät:\n${seite}?bezahlt=${s.id}#briefing\n\nUnter demselben Link können Sie ${TAGE} Tage lang noch etwas ändern und die neue Fassung laden, so oft Sie möchten und ohne neu zu bezahlen.${danach(e) ? ` Danach geht es ${danach(e)} weiter, aber nur, wenn Sie das möchten.` : ""} Wer den Link hat, kann das auch, geben Sie ihn also nicht weiter.\n\n${m.ablage === "einfach" ? `So kommt sie ins Internet:\n1. ${PLATZ.url} öffnen, am besten am Computer. Die Seite ist auf Englisch.\n2. Die Datei webseite.zip auf das Feld ziehen. Hat Ihr Gerät sie schon entpackt, nehmen Sie den Ordner.\n3. Dort gleich ein kostenloses Konto anlegen, sonst verschwindet die Webseite nach etwa einer Stunde.\n\n` : "Wie Sie sie online stellen, steht in der Datei LIESMICH.txt.\n\n"}${m.fuer === "privat" ? "Sie haben zugestimmt, dass die Lieferung sofort beginnt, und bestätigt, dass Ihr Widerrufsrecht damit erlischt.\n\n" : ""}Klappt etwas nicht, antworten Sie einfach auf diese Nachricht.\n`;
   if (!await sende(u, e, {an: kunde, antwort: e.an, betreff: `Ihre Webseite, Bestellung ${nr}`, text}))
     await sende(u, e, {an: e.an, antwort: kunde, betreff: `Bitte weiterleiten: Bestätigung für Bestellung ${nr}`, text: `Diese Bestätigung kam bei ${kunde} nicht an. Bitte schick sie selbst.\n\n${text}`});
 }
 const meldetStripe = u => /^whsec_\w+$/.test(u.STRIPE_MELDUNG || "");
 
-/* Gibt die bezahlte Bestellung zurück, sonst bricht der Vorgang ab. Die Kennung der Zahlung kennt nur der Käufer. */
-async function bezahlte(id, e) {
+/* Sucht die bezahlte Bestellung, sonst bricht der Vorgang ab. Die Kennung der Zahlung kennt nur der Käufer.
+   Wurde die Frist später verlängert, zählt sie ab der letzten bezahlten Verlängerung. */
+const UNTERWEGS = "Ihre Zahlung ist unterwegs, aber noch nicht bestätigt. Schauen Sie später noch einmal hier vorbei.";
+async function bestellung(id, e) {
   if (!e.kasse) throw new Halt(503, "Der direkte Kauf ist noch nicht eingerichtet.");
   if (typeof id !== "string" || !KENNUNG.test(id)) throw new Halt(400, "Diese Bestellung gibt es nicht.");
   const s = await stripe(e, `checkout/sessions/${id}`), m = s.metadata || {}, nr = {nummer: zeile(m.nummer, 20)};
-  if (m.quelle !== "web-baukasten") throw new Halt(404, "Diese Bestellung gibt es nicht.");
-  if (s.payment_status !== "paid") throw new Halt(402, s.status === "complete" ? "Ihre Zahlung ist unterwegs, aber noch nicht bestätigt. Schauen Sie später noch einmal hier vorbei." : "Diese Bestellung ist noch nicht bezahlt.", {offen: s.status === "open", verfallen: s.status === "expired", ...nr});
-  if (!(s.created > Date.now() / 1000 - TAGE * 86400)) throw new Halt(410, `Ändern und laden ging ${TAGE} Tage lang. Bitte melden Sie sich kurz, dann bekommen Sie die Dateien noch einmal.`, nr);
-  return {s, m, nr, bis: (s.created + TAGE * 86400) * 1000};
+  if (m.quelle !== "web-baukasten" || m.art === "nachkauf") throw new Halt(404, "Diese Bestellung gibt es nicht.");
+  if (s.payment_status !== "paid") throw new Halt(402, s.status === "complete" ? UNTERWEGS : "Diese Bestellung ist noch nicht bezahlt.", {offen: s.status === "open", verfallen: s.status === "expired", ...nr});
+  let ab = s.created; const v = KENNUNG.test(m.nachkauf || "") ? await stripe(e, `checkout/sessions/${m.nachkauf}`) : null;
+  if (v?.metadata?.zu === s.id && v.payment_status === "paid") ab = Math.max(ab, v.created);
+  return {s, m, nr, ab, v, bis: (ab + TAGE * 86400) * 1000};
 }
+async function bezahlte(id, u, e) {
+  const b = await bestellung(id, e); if (b.bis > Date.now()) return b;
+  if (b.v?.status === "complete" && b.v.payment_status !== "paid") throw new Halt(402, UNTERWEGS, b.nr);
+  /* Angeboten wird eine Verlängerung nur, solange der Entwurf noch da ist. */
+  const geht = e.nachkauf && !b.m.art && await nimm(u, b.s.id);
+  throw new Halt(410, geht ? `Ändern und laden ging ${TAGE} Tage lang. Auf Wunsch geht es noch einmal ${TAGE} Tage weiter.` : `Ändern und laden ging ${TAGE} Tage lang. Bitte melden Sie sich kurz, dann bekommen Sie die Dateien noch einmal.`, {...b.nr, ...(geht && {nachkauf: nachkauf(e)})});
+}
+const nachkauf = e => ({preis: e.nachkauf / 100, tage: TAGE, waehrung: e.waehrung});
+
+/* Weitere 30 Tage ändern, gegen eine eigene Zahlung. Es verlängert sich nichts von selbst. */
+async function verlaengern(anfrage, u, e) {
+  const {felder: f} = await formular(anfrage), {s, m, nr, v, bis} = await bestellung(f.sitzung, e);
+  if (!e.nachkauf || m.art) throw new Halt(503, "Verlängern ist hier nicht möglich. Bitte melden Sie sich kurz.", nr);
+  if (bis > Date.now()) return json(200, {ok: true, ...nr, bis});
+  if (v?.status === "complete" && v.payment_status !== "paid") throw new Halt(402, UNTERWEGS, nr);
+  if (f.zustimmung !== true) throw new Halt(422, "Bitte bestätigen Sie die Bedingungen.", {feld: "agb"});
+  /* Eine angefangene Zahlung geht weiter, statt dass eine zweite entsteht. Sonst könnte jemand doppelt zahlen. */
+  if (v?.status === "open" && v.url) return json(200, {ok: true, ...nr, url: v.url});
+  const da = await nimm(u, s.id), seite = new URL(anfrage.url).origin + "/";
+  if (!da) throw new Halt(410, "Dieser Entwurf ist nicht mehr gespeichert. Bitte melden Sie sich kurz.", nr);
+  await lege(u, s.id, da.felder, da.dabei); /* bleibt liegen, bis die neue Frist sicher vorbei ist */
+  const x = await zurKasse(e, {nr: nr.nummer, mail: s.customer_details?.email || s.customer_email, seite, cent: e.nachkauf, name: `Webseite weitere ${TAGE} Tage ändern`, beschreibung: `Zu Bestellung ${nr.nummer}, einmalig`,
+    marken: {art: "nachkauf", zu: s.id, fuer: m.fuer || ""}, zurueck: `${seite}?bezahlt=${s.id}#briefing`, einmalig: `nachkauf-${s.id}-${m.nachkauf || "erster"}`});
+  await stripe(e, `checkout/sessions/${s.id}`, {metadata: {nachkauf: x.id}});
+  return json(200, {ok: true, ...nr, url: x.url});
+}
+async function bestaetigeNachkauf(v, u, e, seite) {
+  const m = v.metadata, kunde = v.customer_details?.email || v.customer_email;
+  if (m.geliefert || !istMail(kunde)) return;
+  await stripe(e, `checkout/sessions/${v.id}`, {metadata: {geliefert: new Date().toISOString()}});
+  const nr = zeile(m.nummer, 20);
+  await sende(u, e, {an: kunde, antwort: e.an, betreff: `${TAGE} weitere Tage für Ihre Webseite, Bestellung ${nr}`, text: `Danke. Sie können Ihre Webseite jetzt bis ${datum((v.created + TAGE * 86400) * 1000)} wieder ändern und neu laden, so oft Sie möchten.\n\nBestellung: ${nr}\nBezahlt: ${geld(v.amount_total, e.waehrung)}\n\nHier geht es weiter:\n${seite}?bezahlt=${m.zu}#briefing\n\nEs verlängert sich nichts von selbst.\n${m.fuer === "privat" ? "\nSie haben zugestimmt, dass es sofort weitergeht, und bestätigt, dass Ihr Widerrufsrecht damit erlischt.\n" : ""}`});
+}
+const datum = ms => new Intl.DateTimeFormat("de-DE", {dateStyle: "long", timeZone: "Europe/Berlin"}).format(ms);
+const danach = e => e.nachkauf ? `für ${geld(e.nachkauf, e.waehrung)} weitere ${TAGE} Tage` : "";
+
 async function packe({felder, dabei}, {bis, ...nr}, u, adresse) {
   const w = entwurf(felder), logo = dabei.get("logo.png"), hole = async pfad => { const a = await u.ASSETS.fetch(new URL("/" + pfad, adresse)); return a.ok ? new Uint8Array(await a.arrayBuffer()) : null; };
-  const fertig = await baueWebseite({...w, logo: logo && {daten: logo, ton: w.ton}, fotos: new Map([...dabei].filter(([n]) => n !== "logo.png").map(([n, d]) => [n.slice(0, -4), d])), hole});
+  const fertig = await baueWebseite({...w, logo: logo && {daten: logo, ton: w.ton}, fotos: new Map([...dabei].filter(([n]) => n !== "logo.png").map(([n, d]) => [n.slice(0, -4), d])), aendern: {bis: datum(bis), danach: danach(einstellungen(u))}, hole});
   if (fertig.fehlt.length) { console.error("Dateien fehlen:", fertig.fehlt.join(", ")); throw new Halt(500, "Ihre Webseite ließ sich nicht vollständig packen. Bitte melden Sie sich kurz, dann bekommen Sie die Dateien.", nr); }
   return new Response(fertig.blob, {headers: {...KOPF, "Content-Type": "application/zip", "Content-Disposition": 'attachment; filename="webseite.zip"', "X-Seiten": String(fertig.seiten), "X-Nummer": nr.nummer, "X-Ablage": w.ziel, "X-Bis": String(bis)}});
 }
 const NOCH_NICHT_DA = "Ihre Zahlung ist da, Ihre Webseite wird noch bereitgestellt. Bitte versuchen Sie es in einer Minute noch einmal. Klappt es dann nicht, melden Sie sich kurz mit der Bestellnummer.";
 
 async function abholen(anfrage, u, e) {
-  const {felder: f} = await formular(anfrage), {s, m, nr, bis} = await bezahlte(f.sitzung, e), adresse = new URL(anfrage.url);
+  const {felder: f} = await formular(anfrage), {s, m, nr, bis, v} = await bezahlte(f.sitzung, u, e), adresse = new URL(anfrage.url);
   if (m.art) return json(200, {ok: true, online: true, ...nr, ...auskunft(await stelleOnline(s, u, e, adresse.origin))});
   const da = await nimm(u, s.id);
   if (!da) throw new Halt(503, NOCH_NICHT_DA, nr);
   /* oeffnen: den bestellten Entwurf zum Weiterbearbeiten, auch auf einem anderen Gerät */
   if (f.oeffnen === true) return json(200, {ok: true, ...nr, bis, entwurf: da.felder.entwurf, ton: da.felder.ton, ablage: da.felder.ablage, bilder: alsText64(da.dabei)});
   const zip = await packe(da, {...nr, bis}, u, adresse);
-  if (!meldetStripe(u)) await bestaetige(s, u, e, adresse.origin + "/");
+  if (!meldetStripe(u)) { await bestaetige(s, u, e, adresse.origin + "/"); if (v?.payment_status === "paid") await bestaetigeNachkauf(v, u, e, adresse.origin + "/"); }
   return zip;
 }
 
 /* Wer bezahlt hat, darf bis zum Ende der Frist ändern, ohne noch einmal zu zahlen. Die neue Fassung ersetzt die alte. */
 async function aendern(anfrage, u, e) {
-  const {felder: f, bilder: dabei} = await formular(anfrage), {s, m, nr, bis} = await bezahlte(f.sitzung, e);
+  const {felder: f, bilder: dabei} = await formular(anfrage), {s, m, nr, ab, bis} = await bezahlte(f.sitzung, u, e);
   if (m.art) throw new Halt(400, "Diese Webseite ändern Sie über den Link aus Ihrer Bestätigung.", nr);
   const w = entwurf(f), felder = {entwurf: f.entwurf, ton: f.ton, ablage: f.ablage};
   if (w.ziel === "einfach" && fehlendeAngaben(w).length) throw new Halt(422, `Es fehlt noch: ${fehlendeAngaben(w).map(k => FEHLT[k]).join(", ")}.`, {feld: "angaben"});
   /* Erst packen, dann ablegen: Geht beim Packen etwas schief, bleibt die bisherige Fassung erhalten. */
   const zip = await packe({felder, dabei}, {...nr, bis}, u, new URL(anfrage.url));
-  await lege(u, s.id, felder, dabei, s.created);
+  await lege(u, s.id, felder, dabei, ab);
   return zip;
 }
 
@@ -142,11 +185,11 @@ async function meldung(anfrage, u, e) {
   const s = await stripe(e, `checkout/sessions/${id}`);
   if (s.metadata?.quelle !== "web-baukasten") return json(200, {ok: true});
   if (s.status === "expired") await u.ABLAGE.delete((await fach(id)).name);
-  else if (s.payment_status === "paid") await (s.metadata.art ? stelleOnline(s, u, e, new URL(anfrage.url).origin) : bestaetige(s, u, e, new URL(anfrage.url).origin + "/"));
+  else if (s.payment_status === "paid") await (s.metadata.art === "nachkauf" ? bestaetigeNachkauf(s, u, e, new URL(anfrage.url).origin + "/") : s.metadata.art ? stelleOnline(s, u, e, new URL(anfrage.url).origin) : bestaetige(s, u, e, new URL(anfrage.url).origin + "/"));
   return json(200, {ok: true});
 }
 
-const WEGE = {anfrage: anfragen, bestellen, abholen, aendern, frei, meine, vergessen, widerruf: widerrufen};
+const WEGE = {anfrage: anfragen, bestellen, abholen, aendern, verlaengern, schritt: zaehle, frei, meine, vergessen, widerruf: widerrufen};
 export default {
   async fetch(anfrage, u) {
     try {
@@ -159,7 +202,7 @@ export default {
       const name = pathname.startsWith("/api/") ? pathname.slice(5) : "";
       if (name === "status") {
         if (anfrage.method !== "GET") throw new Halt(405, "Methode nicht erlaubt");
-        return json(200, {anfrage: e.mail, kauf: e.kauf, ...(e.kasse && {waehrung: e.waehrung, testbetrieb: e.schluessel.includes("_test_")}), ...(e.kauf && {preis: e.cent / 100}), ...(e.online && {online: {preis: e.onlineCent / 100, monate: e.monate, domain: e.domain, eigene: !!u.CNAME}})});
+        return json(200, {anfrage: e.mail, kauf: e.kauf, ...(e.kasse && {waehrung: e.waehrung, testbetrieb: e.schluessel.includes("_test_")}), ...(e.kauf && {preis: e.cent / 100}), ...(e.nachkauf && {nachkauf: nachkauf(e)}), ...(e.zaehler && {zaehler: true}), ...(e.online && {online: {preis: e.onlineCent / 100, monate: e.monate, domain: e.domain, eigene: !!u.CNAME}})});
       }
       if (name === "darf" && u.INTERN) return new Response(null, {status: await darf(u, e, searchParams.get("domain") || "") ? 200 : 404});
       if (!Object.hasOwn(WEGE, name) && name !== "stripe") throw new Halt(404, "Das gibt es hier nicht.");
@@ -174,6 +217,6 @@ export default {
       return json(500, {fehler: "Da ist etwas schiefgegangen. Bitte versuchen Sie es gleich noch einmal."});
     }
   },
-  /* Einmal am Tag: an Webseiten erinnern, deren Zeit bald endet */
+  /* Einmal am Tag: an Webseiten erinnern, deren Zeit bald endet, und montags die Zahlen der Woche schicken */
   async scheduled(_, u) { await pflege(u); }
 };

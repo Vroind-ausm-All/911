@@ -172,7 +172,7 @@ const IMMER = ["f-10","f-11","f-12","f-13"]; /* gilt für jede Seite */
    Die Beispieltexte ersetzen Lorem ipsum nur in Titeln, Menüs und Knöpfen. */
 const BRANCHEN = [
   {id:"gastro",   name:"Gastronomie",        stile:["kino","organisch","plakat","editorial"], slogan:"Gutes Essen, guter Abend", knopf:["Tisch reservieren","Speisekarte"], h2:"Aus unserer Küche", karten:["Mittagstisch","Abendkarte","Getränke","Feiern","Team","Gutscheine"],
-   seiten:[["Speisekarte","Preise"],["Über uns","Über uns"],["Kontakt","Kontakt"]], start:["kopfbild","karten","textbild","preise","galerie","zeiten"], ueber:"Wir kochen jeden Tag frisch", ruf:"Heute Abend schon etwas vor?"},
+   seiten:[["Speisekarte","Preise"],["Über uns","Über uns"],["Kontakt","Kontakt"]], start:["kopfbild","karten","textbild","preise","galerie","zeiten"], ueber:"An unserem Tisch", ruf:"Heute Abend schon etwas vor?"},
   {id:"handwerk", name:"Handwerk",           stile:["swiss","plakat","brutal","bento"], slogan:"Saubere Arbeit, fester Termin", knopf:["Termin anfragen","Leistungen"], h2:"Das machen wir", karten:["Neubau","Sanierung","Reparatur","Beratung","Notdienst","Ausbildung"],
    seiten:[["Leistungen","Leistungen"],["Projekte","Referenzen"],["Kontakt","Kontakt"]], start:["kopfbild","karten","ablauf","galerie","aufruf"], ueber:"Vom ersten Maß bis zur Übergabe", ruf:"Was steht bei Ihnen an?"},
   {id:"praxis",   name:"Praxis, Gesundheit", stile:["organisch","glas","swiss","bento"], slogan:"Zeit für Ihre Gesundheit", knopf:["Termin buchen","Behandlungen"], h2:"Behandlungen", karten:["Erstgespräch","Vorsorge","Therapie","Kurse","Team","Anfahrt"],
@@ -424,7 +424,7 @@ const HERO = {
 .hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,var(--papier) 12%,color-mix(in srgb,var(--papier) 72%,transparent) 55%,transparent)}
 @container (max-width:540px){.hero{min-height:36rem}}`,
   plakat:`.hero{padding-block:calc(var(--raum)*2.5)}
-.hero h1{font-size:calc(clamp(calc(var(--h1)*.62),17.5cqi,calc(var(--h1)*2.1))*var(--mass,1));max-width:none}
+.hero h1{font-size:calc(clamp(calc(var(--h1)*.62),17.5cqi,calc(var(--h1)*2.1))*var(--mass,1)*var(--gh,1));max-width:none}
 .hero-text{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--raum)}
 .hero .bild{display:none}`
 };
@@ -444,6 +444,37 @@ function gruende(z) {
     satz(2, z.i, bisLesbar(z.p, [z.i, tief], 4.5), kontrast(z.a, z.i) >= 3 ? z.a : bisLesbar(z.a, [z.i], 3), tief),
     satz(3, z.a, auf, auf, mische(z.a, auf === "ffffff" ? "000000" : "ffffff", .16))
   ].join("\n");
+}
+/* ---------- Feinschliff: eigene Maße für einzelne Abschnitte ----------
+   Kurzname -> [kleinster, größter Wert]. a Ausrichtung, b Breite, o und u Abstand oben und unten, h Größe der Überschrift, s Spalten, f Form der Fotos.
+   Daraus werden Klassen wie fo3. Style-Attribute gehen nicht, die verbietet der Schutz der fertigen Webseite. */
+const FEIN = {a: [0, 2], b: [0, 3], o: [0, 8], u: [0, 8], h: [0, 6], s: [1, 4], f: [0, 3]};
+const FEIN_NUR = {a: ["kopfbild", "titel", "karten", "textbild", "galerie", "produkte", "preise", "ablauf", "team", "zitat", "text", "aufruf"], s: ["karten", "galerie", "produkte", "preise", "ablauf", "team"], f: ["kopfbild", "titel", "karten", "textbild", "galerie", "produkte", "team", "zeiten"]};
+const RANDLOS = ["galerie", "karten", "produkte"];
+/* Passt diese Einstellung zu diesem Abschnitt? Ein Foto im Hintergrund hat zum Beispiel keine eigene Form. */
+const feinGeht = (k, t, z) => (!FEIN_NUR[k] || FEIN_NUR[k].includes(t.t)) && !(k === "f" && (t.t === "kopfbild" ? ["voll", "plakat"].includes(z.he) : t.t === "titel" ? t.v !== 2 : t.t === "karten" ? t.v === 1 : t.t === "zeiten" && !t.v));
+const feinKlassen = (t, z) => Object.keys(FEIN).filter(k => t.o?.[k] !== undefined && feinGeht(k, t, z) && !(k === "b" && t.o.b === 3 && !RANDLOS.includes(t.t))).map(k => ` f${k}${t.o[k]}`).join("");
+const pruefeFein = o => Object.fromEntries(Object.entries(FEIN).filter(([k, [von, bis]]) => Number.isInteger(o?.[k]) && o[k] >= von && o[k] <= bis).map(([k]) => [k, o[k]]));
+function feinRegel(k, n) {
+  const c = `.teil.f${k}${n}`, c2 = ".teil" + c, rand = "calc(var(--raum)*2)", schmal = "max(1.1rem,calc(var(--raum)*.9))";
+  if (k === "o") return `${c}{padding-top:calc(var(--raum)*${n * .75})}`;
+  if (k === "u") return `${c}{padding-bottom:calc(var(--raum)*${n * .75})}`;
+  if (k === "h") return `${c}{--gh:${[.55, .7, .85, 1, 1.12, 1.24, 1.36][n]}}`;
+  if (k === "b") return n === 3 ? `${c}{padding-inline:0}\n${c}>h2{padding-inline:${rand}}\n@container (max-width:540px){${c}>h2{padding-inline:${schmal}}}`
+    : n === 2 ? `${c}{padding-inline:${rand}}\n@container (max-width:540px){${c}{padding-inline:${schmal}}}`
+    : `${c}{padding-inline:max(${rand},calc(50cqi - ${[21, 33][n]}rem))}\n@container (max-width:540px){${c}{padding-inline:${schmal}}}`;
+  if (k === "a") return `${c2}{text-align:${["left", "center", "right"][n]}}\n${c2} :is(h1,h2,p,blockquote,.lesen>div){margin-inline:${["0", "auto", "auto 0"][n]}}\n${c2} .knoepfe{justify-content:${["flex-start", "center", "flex-end"][n]}}\n${c2} .karte-text{justify-items:${["start", "center", "end"][n]}}`;
+  if (k === "f") return `.teil${c2} .bild{aspect-ratio:${["21/9", "3/2", "1", "4/5"][n]};height:auto;min-height:0;flex:none}`;
+  const alle = `${c2} :is(.raster,.galerie,.waren,.pakete,.liste,.schritte,.leute)`, sp = m => `repeat(${m},minmax(0,1fr))`;
+  return `${alle}{display:grid;columns:auto;grid-template-columns:${sp(n)};grid-auto-rows:auto;overflow:visible}
+${c2} .raster>:nth-child(n){grid-column:auto;grid-row:auto}\n${c2} .raster>:nth-child(n):not(:hover){translate:0 0}\n${c2} .raster .bild{flex:none;aspect-ratio:3/2;height:auto}
+${c2}.v1 .galerie{display:block;columns:${n}}${n === 1 ? `\n${c2} .galerie .bild:nth-child(n){grid-column:auto;grid-row:auto}\n${c2}.v2 .galerie .bild:first-child{aspect-ratio:3/2}` : ""}${n > 2 ? `\n@container (max-width:820px){${alle}{grid-template-columns:${sp(2)}}${c2}.v1 .galerie{columns:2}}` : ""}${n > 1 ? `\n@container (max-width:540px){${c2} :is(.raster,.pakete,.liste,.schritte){grid-template-columns:${sp(1)}}}` : ""}`;
+}
+/* Nur die Maße, die vorkommen. Ohne Angabe alle, für die Vorschau. */
+function feinCSS(z, web) {
+  const da = web && new Set(web.seiten.flatMap(s => s.teile.flatMap(t => feinKlassen(t, z).trim().split(" "))));
+  const l = Object.entries(FEIN).flatMap(([k, [von, bis]]) => Array.from({length: bis - von + 1}, (_, i) => [k, von + i])).filter(([k, n]) => !da || da.has(`f${k}${n}`));
+  return l.length ? `\n/* Maße einzelner Abschnitte */\n${l.map(x => feinRegel(...x)).join("\n")}\n` : "";
 }
 /* Nur die Abschnitte, die eine Webseite wirklich nutzt. Ohne Angabe alle, für die Vorschau. */
 function teileCSS(web) {
@@ -472,8 +503,8 @@ function baueCSS(z, {fonts = false, web = null} = {}) {
 .seite,.seite *,.seite ::before{box-sizing:border-box}
 .seite{position:relative;container-type:inline-size;overflow-x:clip;background:var(--papier);color:var(--tinte);font:${staerke(tf, z.tw)} var(--basis)/1.6 var(--text);overflow-wrap:break-word}
 h1,h2,h3{font-family:var(--kopf);font-weight:var(--staerke);font-style:var(--lage);letter-spacing:${eng}em;line-height:1.04;margin:0;text-wrap:balance${z.up ? ";text-transform:uppercase" : ""}}
-h1{font-size:max(calc(var(--basis)*1.5),calc(clamp(calc(var(--h1)*.42),${(h1 / 11.4).toFixed(2)}cqi,var(--h1))*var(--mass,1)));overflow-wrap:break-word;line-height:.98;max-width:12em}
-h2{font-size:clamp(calc(var(--h2)*.66),${(z.b * z.q ** 3 * breit * schmaler / 10).toFixed(2)}cqi,var(--h2))}
+h1{font-size:max(calc(var(--basis)*1.5),calc(clamp(calc(var(--h1)*.42),${(h1 / 11.4).toFixed(2)}cqi,var(--h1))*var(--mass,1)*var(--gh,1)));overflow-wrap:break-word;line-height:.98;max-width:12em}
+h2{font-size:calc(clamp(calc(var(--h2)*.66),${(z.b * z.q ** 3 * breit * schmaler / 10).toFixed(2)}cqi,var(--h2))*var(--gh,1))}
 h3{font-size:var(--h3);line-height:1.15}
 p{margin:0;text-wrap:pretty}
 a{color:inherit}
@@ -528,7 +559,7 @@ ${HERO[z.he]}
 ${teileCSS(web)}
 /* Raster: ${finde(RASTER, z.gr).name} */
 ${rasterCSS(z.gr, z)}
-${z.fx.map(id => { const e = finde(EFFEKTE, id); return `\n/* Effekt: ${e.name} */\n${e.css}\n`; }).join("")}${["heben", "invert", "kippen"].filter(id => z.fx.includes(id)).length > 1 ? "\n/* Mehrere Karteneffekte zusammen */\n.karte{transition:translate .35s ease,box-shadow .35s ease,background-color .2s,color .2s,transform .25s ease-out}\n" : ""}
+${feinCSS(z, web)}${z.fx.map(id => { const e = finde(EFFEKTE, id); return `\n/* Effekt: ${e.name} */\n${e.css}\n`; }).join("")}${["heben", "invert", "kippen"].filter(id => z.fx.includes(id)).length > 1 ? "\n/* Mehrere Karteneffekte zusammen */\n.karte{transition:translate .35s ease,box-shadow .35s ease,background-color .2s,color .2s,transform .25s ease-out}\n" : ""}
 @media (prefers-reduced-motion:reduce){.seite *,.seite ::before{animation:none!important;transition:none!important}}
 `;
 }
@@ -605,7 +636,7 @@ const TEILE = [
     <div>${c.titel(c.seite.n, 13)}
     ${c.el("p", "p", SATZ[0], ' class="vorspann"')}</div>${c.v === 2 ? "\n    " + c.foto("f") : ""}
   </section>`,
-   css: `.titel h1{font-size:calc(clamp(calc(var(--h1)*.4),9cqi,calc(var(--h1)*.8))*var(--mass,1));max-width:none}
+   css: `.titel h1{font-size:calc(clamp(calc(var(--h1)*.4),9cqi,calc(var(--h1)*.8))*var(--mass,1)*var(--gh,1));max-width:none}
 .titel.v1{text-align:center}.titel.v1 .vorspann{margin-inline:auto}
 .titel.v2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(var(--raum)*2);align-items:center}
 .titel .bild{aspect-ratio:3/2;border-radius:var(--radius)}
@@ -664,7 +695,7 @@ ${reihe(c.n, i => `      <div>${c.el("h3", "t" + i, LOREM[i])}${c.el("p", "e" + 
   {id: "ablauf", name: "Ablauf", g: 1, v: ["Nebeneinander", "Untereinander"], n: [2, 4, 8], bau: c => `<section${c.attr("inhalt")}>
     ${c.h2(c.b ? c.b.eigen?.ablauf[0] || "So läuft es ab" : "Et justo duo")}
     <ol class="schritte">
-${reihe(c.n, i => `      <li>${c.el("h3", "t" + i, c.b ? (c.b.eigen?.ablauf.slice(1) || ["Sie melden sich", "Wir sprechen darüber", "Wir legen los", "Fertig"])[i] || "Schritt " + (i + 1) : LOREM[i])}${c.el("p", "p" + i, SATZ[i % 6])}</li>\n`)}    </ol>
+${reihe(c.n, i => `      <li>${c.el("h3", "t" + i, c.b ? (c.b.eigen?.ablauf.slice(1) || ["Sie melden sich", "Ein kurzes Gespräch", "Es geht los", "Fertig"])[i] || "Schritt " + (i + 1) : LOREM[i])}${c.el("p", "p" + i, SATZ[i % 6])}</li>\n`)}    </ol>
   </section>`,
    css: `.schritte{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:calc(var(--raum)*1.5) var(--raum)}
 .schritte li{counter-increment:s;display:grid;grid-template-columns:minmax(0,1fr);gap:.6em;align-content:start}
@@ -684,7 +715,7 @@ ${reihe(c.n, i => `      <div>${c.foto("f" + i, "person")}${c.el("h3", "t" + i, 
     ${c.el("blockquote", "q", "At vero eos et accusam et justo duo dolores et ea rebum.")}
     ${c.el("p", "p", "Stet Clita, Kasd Gubergren")}
   </section>`,
-   css: `.zitat blockquote{margin:0;max-width:22em;font:var(--lage) var(--staerke) var(--h2)/1.12 var(--kopf);letter-spacing:inherit;text-wrap:balance}
+   css: `.zitat blockquote{margin:0;max-width:22em;font:var(--lage) var(--staerke) calc(var(--h2)*var(--gh,1))/1.12 var(--kopf);letter-spacing:inherit;text-wrap:balance}
 .zitat p{margin-top:var(--raum);color:var(--leise)}
 .zitat.v1{text-align:center}.zitat.v1 blockquote{margin-inline:auto}`},
   {id: "zeiten", name: "Zeiten und Anfahrt", g: 1, v: ["Ohne Foto", "Mit Foto"], n: [1, 3, 7], bau: c => `<section${c.attr("ort")}>
@@ -757,7 +788,7 @@ ${reihe(c.n, i => `      <details${c.edit ? " open" : ""}><summary>${c.el("span"
 
 /* ---------- Webseite anlegen und prüfen ---------- */
 const HOECHSTENS = {seiten: 12, teile: 20};
-const neuerTeil = (web, t) => ({t, k: web.lauf++, v: 0, g: finde(TEILE, t).g, n: 0, x: {}, b: {}, l: {}});
+const neuerTeil = (web, t) => ({t, k: web.lauf++, v: 0, g: finde(TEILE, t).g, n: 0, x: {}, b: {}, l: {}, o: {}});
 function neueSeite(web, name, vorlage = name) {
   const s = {k: web.lauf++, n: name, teile: []};
   s.teile = (VORLAGEN[vorlage] || ["titel", "textbild", "text"]).map(t => neuerTeil(web, t));
@@ -798,7 +829,7 @@ function pruefeWeb(roh) {
     for (const t of s.teile.slice(0, HOECHSTENS.teile)) {
       const art = finde(TEILE, t?.t); if (!art) continue;
       seite.teile.push({t: art.id, k: kennung(t.k), v: art.v?.[t.v] ? +t.v : 0, g: GRUENDE[t.g] ? +t.g : art.g, n: art.n && t.n >= art.n[0] && t.n <= art.n[2] ? Math.round(t.n) : 0,
-        x: karte(t.x, w => typeof w === "string" ? kurztext(w, 900) : null), b: karte(t.b, w => FOTOKENNUNG.test(w) || finde(FOTOS, w) ? w : null), l: karte(t.l, w => Number.isInteger(w) ? w : null)});
+        x: karte(t.x, w => typeof w === "string" ? kurztext(w, 900) : null), b: karte(t.b, w => FOTOKENNUNG.test(w) || finde(FOTOS, w) ? w : null), l: karte(t.l, w => Number.isInteger(w) ? w : null), o: pruefeFein(t.o)});
     }
     web.seiten.push(seite);
   }
@@ -811,14 +842,14 @@ const packe64 = t => btoa(String.fromCharCode(...new TextEncoder().encode(t))).r
 const entpacke64 = t => new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0)));
 function webCode(web, m) {
   const leer = o => Object.keys(o).length ? o : 0;
-  return packe64(JSON.stringify([m.name || "", m.slogan || "", m.branche || "", web.frei ? 1 : 0, web.seiten.map(s => [s.k, s.n, s.teile.map(t => { const r = [t.t, t.k, t.v, t.g, t.n, leer(t.x), leer(t.b), leer(t.l)]; while (r.length > 4 && !r.at(-1)) r.pop(); return r; })]), ...(m.a && Object.keys(m.a).length ? [m.a] : [])]));
+  return packe64(JSON.stringify([m.name || "", m.slogan || "", m.branche || "", web.frei ? 1 : 0, web.seiten.map(s => [s.k, s.n, s.teile.map(t => { const r = [t.t, t.k, t.v, t.g, t.n, leer(t.x), leer(t.b), leer(t.l), leer(t.o || {})]; while (r.length > 4 && !r.at(-1)) r.pop(); return r; })]), ...(m.a && Object.keys(m.a).length ? [m.a] : [])]));
 }
 /* Liefert {web, name, slogan, branche, a} oder null */
 function ausWebCode(code) {
   const teil = String(code).trim().split("~")[1]; if (!teil || teil.length > 120000) return null;
   try {
     const [name, slogan, branche, frei, seiten, a] = JSON.parse(entpacke64(teil));
-    const web = pruefeWeb({frei: !!frei, seiten: seiten.map(([k, n, teile]) => ({k, n, teile: teile.map(([t, k, v, g, n, x, b, l]) => ({t, k, v, g, n, x, b, l}))}))});
+    const web = pruefeWeb({frei: !!frei, seiten: seiten.map(([k, n, teile]) => ({k, n, teile: teile.map(([t, k, v, g, n, x, b, l, o]) => ({t, k, v, g, n, x, b, l, o}))}))});
     return web && {web, name: kurztext(name, 80), slogan: kurztext(slogan, 60), branche: finde(BRANCHEN, branche)?.id || "", a: pruefeAngaben(a)};
   } catch { return null; }
 }
@@ -866,6 +897,13 @@ function masse(t, z, platz) {
   return m < .97 ? ` class="m${Math.max(3, Math.floor(m * 10))}"` : "";
 }
 
+/* Im Laufband steht, was es gibt: die Titel vom ersten Abschnitt mit mehreren Einträgen, sonst die der Branche. */
+function band(web, b) {
+  const t = web.seiten[0].teile.find(t => ["karten", "produkte", "preise"].includes(t.t) && t.x.t0), n = t && (t.n || finde(TEILE, t.t).n[1]);
+  const worte = (t ? Array.from({length: n}, (_, i) => t.x["t" + i]) : b?.karten || []).filter(Boolean).slice(0, 6);
+  return worte.length ? `<div class="band"><div>${worte.map(w => `<span>${esc(w)}</span>`).join("").repeat(worte.length < 4 ? 12 : 6)}</div></div>` : BAND;
+}
+
 /* ---------- Eine Seite als HTML ----------
    edit: mit Anfassern für den Baukasten. kurz: nur der Anfang, für kleine Vorschauen. */
 function baueSeite(z, m = INHALT, {web = WEB, nr = 0, edit = false, kurz = false} = {}) {
@@ -876,9 +914,9 @@ function baueSeite(z, m = INHALT, {web = WEB, nr = 0, edit = false, kurz = false
   const abschnitt = (s, i) => {
     const art = finde(TEILE, s.t), an = (k, w) => edit ? ` data-${w}="${k}"` : "";
     const c = {z, m, b, s, seite, edit, branche: m.branche, v: s.v, n: art.n ? s.n || art.n[1] : 0,
-      attr: k => ` class="teil ${k}${s.v ? " v" + s.v : ""}${s.g ? " g" + s.g : ""}"${edit ? ` data-teil="${i}"` : ""}`,
+      attr: k => ` class="teil ${k}${s.v ? " v" + s.v : ""}${s.g ? " g" + s.g : ""}${feinKlassen(s, z)}"${edit ? ` data-teil="${i}"` : ""}`,
       /* Leere Texte verschwinden auf der fertigen Seite und bleiben im Baukasten anklickbar. */
-      el: (tag, k, vor, attr = "") => (s.x[k] ?? vor) === "" && !edit ? "" : `<${tag}${attr}${an(k, "t")}>${html(s.x[k] ?? vor)}</${tag}>`,
+      el: (tag, k, vor, attr = "") => (s.x[k] ?? vor) === "" && !edit ? "" : edit && /^(d[dt]|h3)$/.test(tag) ? `<${tag}${attr}><span${an(k, "t")}>${html(s.x[k] ?? vor)}</span></${tag}>` : `<${tag}${attr}${an(k, "t")}>${html(s.x[k] ?? vor)}</${tag}>`,
       h2: vor => s.x.h === "" && !edit ? "" : `<h2><span${an("h", "t")}>${html(s.x.h ?? vor)}</span></h2>`,
       titel: (vor, platz) => { const t = s.x.h ?? vor; return `<h1${masse(t, z, platz)}${edit ? ` data-platz="${platz}"` : ""} data-text="${esc(t)}"><span${an("h", "t")}>${html(t)}</span></h1>`; },
       knopf: (k, vor, ziel, cls = "") => { const auf = web.seiten.find(x => x.k === s.l[k]) || (ziel === "kontakt" ? kontaktseite : zweite); return s.x[k] === "" && !edit ? "" : `<a class="knopf${cls}" href="${adresse(auf.k)}"${an(k, "t")}>${html(s.x[k] ?? vor)}</a>`; },
@@ -893,7 +931,7 @@ function baueSeite(z, m = INHALT, {web = WEB, nr = 0, edit = false, kurz = false
   const marke = m.logo ? `<img class="logo${matt}" src="${m.logo.url}" alt="${esc(m.name || "Logo")}">` : esc(m.name || "Lorem");
   const menue = web.seiten.slice(1).map(s => `<a href="${adresse(s.k)}"${s === seite ? ' aria-current="page"' : ""}${edit ? ` data-seite="${s.k}"` : ""}>${esc(s.n)}</a>`).join("");
   const teile = (kurz ? seite.teile.slice(0, 3) : seite.teile).map(abschnitt);
-  if (z.fx.includes("laufband") && nr === 0) teile.splice(1, 0, "  " + BAND.replace('class="band"', 'class="band" aria-hidden="true"'));
+  if (z.fx.includes("laufband") && nr === 0) teile.splice(1, 0, "  " + band(web, b).replace('class="band"', 'class="band" aria-hidden="true"'));
   return `<div class="seite">
   <header class="kopf">
     <a class="marke" href="${adresse(web.seiten[0].k)}"${edit ? ` data-seite="${web.seiten[0].k}"` : ""}>${marke}</a>
@@ -935,6 +973,12 @@ function baueNeben(z, web, m, name) {
   const {n, teile} = nebenseiten(web, m)[name];
   const s = {k: 1e6, n, teile: teile.map((t, i) => ({v: 0, g: 0, n: 0, b: {}, l: {}, ...t, k: 1e6 + 1 + i}))}, ganz = {...web, seiten: [...web.seiten, s]};
   return baueSeite(z, m, {web: ganz, nr: web.seiten.length}).split(`<a href="${dateien(ganz).get(s.k)}" aria-current="page">${esc(n)}</a>`).join("").replace('<main>', '<main class="amtlich">');
+}
+/* Macht aus allem, was jemand als Adresse eintippt oder kopiert, den reinen Namen: „https://www.beispiel.de/start“ wird www.beispiel.de. Unbrauchbares wird leer. */
+function alsHost(w) {
+  let d = String(w || "").trim().toLowerCase().replace(/^https?:\/\//, "").replace(/[/?#:].*$/, "").replace(/\.$/, "");
+  if (/[^\x20-\x7e]/.test(d)) try { d = new URL("https://" + d).hostname; } catch { return ""; }
+  return /^(?=.{4,100}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]$/.test(d) ? d : "";
 }
 /* So heißt die Webseite in Suchmaschinen, im Browser und beim Teilen. Ohne eigene Worte entsteht ein Vorschlag. */
 const ortsname = m => (m.a?.ort || "").replace(/^(?:[A-Z]{1,2}-)?\d{4,5}\s+/, "");
@@ -1129,12 +1173,14 @@ function liesmich(z, web, m) {
 2. Die Datei webseite.zip auf das Feld ziehen. Hat Ihr Gerät sie schon entpackt, nehmen Sie den ganzen Ordner.
 3. Dort gleich ein kostenloses Konto anlegen. Ohne Konto verschwindet die Webseite nach etwa einer Stunde, und bis dahin schützt sie ein Passwort.
 
-Die Webseite liegt dann auf Ihrem eigenen Konto. Sie können sie dort jederzeit ändern, umziehen oder löschen.
+Die Webseite liegt dann auf Ihrem eigenen Konto. Sie können sie dort jederzeit austauschen oder löschen.${m.url ? "" : "\n\nTeilen mit Bild\nDamit beim Verschicken des Links ein Foto erscheint, muss Ihre Webseite ihre Adresse kennen. Tragen Sie die Adresse im Baukasten im Schritt „Adresse“ ein und laden Sie die Webseite noch einmal."}
+
+Eigene Adresse
 Eine eigene Adresse wie www.beispiel.de verbinden Sie später im selben Konto. Sie kostet beim Domainanbieter extra.
 Der kostenlose Platz hat eine Obergrenze für Besuche im Monat. Für kleine Seiten reicht er in der Regel. Die Regeln dafür legt ${PLATZ.name} fest.
 
 Impressum und Datenschutz sind Vorlagen und keine Rechtsberatung. Lassen Sie sie prüfen.
-` + liesmichFuss;
+` + liesmichFuss(m);
   return liesmichKopf(m) + `1. ${wolke ? "Im Ordner webseite " : ""}impressum.html und datenschutz.html öffnen und alles in eckigen Klammern ergänzen. Beides ist für geschäftliche Seiten Pflicht. Lassen Sie die Texte prüfen, sie sind eine Vorlage und keine Rechtsberatung.
 ${wolke ? `2. Node.js installieren (nodejs.org) und in diesem Ordner ein Terminal öffnen.
 3. "npx wrangler@4 login" eingeben und sich bei Cloudflare anmelden.
@@ -1146,27 +1192,26 @@ ${formular ? `6. Für das Kontaktformular bei Cloudflare unter Email Ihre Domain
    Danach das Formular einmal selbst ausprobieren.
 ` : ""}` : `2. Alles in diesem Ordner auf Ihren Webspace laden, am besten per SFTP. Dazu gehört auch die Datei .htaccess, manche Programme blenden sie aus.
 3. Beim Anbieter das kostenlose SSL-Zertifikat einschalten, damit die Seite mit https:// läuft.
-${formular ? "4. In kontakt.php oben zwei E-Mail-Adressen eintragen. Danach das Formular einmal selbst ausprobieren.\n" : ""}`}` + liesmichFuss;
+${formular ? "4. In kontakt.php oben zwei E-Mail-Adressen eintragen. Danach das Formular einmal selbst ausprobieren.\n" : ""}`}` + liesmichFuss(m);
 }
 const liesmichKopf = m => `${m.name || "Ihre Webseite"}\n\nSo geht die Seite online\n`;
-const liesmichFuss = `
-Texte ändern
-Jede Seite ist eine HTML-Datei. Öffnen Sie sie in einem Texteditor und ersetzen Sie den Text zwischen den spitzen Klammern.
+/* m.aendern: {bis, danach} bei einer Bestellung im Baukasten. Der Link dorthin steht nur in der E-Mail, denn diese Datei kann mit ins Internet geraten. */
+const liesmichFuss = m => `
+Etwas ändern
+${m.aendern ? `Bis ${m.aendern.bis} ändern Sie Texte, Fotos und Aussehen im Baukasten, so oft Sie möchten und ohne neu zu bezahlen. Den Link dazu haben Sie per E-Mail bekommen. Danach laden Sie die neue Fassung und ersetzen damit die alte.${m.aendern.danach ? ` Später geht es über denselben Link weiter, ${m.aendern.danach}.` : ""}
 
-Bilder ändern
-Die Bilder liegen im Ordner bilder. Speichern Sie Ihr eigenes Bild unter demselben Namen, dann erscheint es überall.
+` : ""}Ein Foto tauschen Sie auch ohne Baukasten: Die Fotos liegen im Ordner „bilder“. Speichern Sie Ihr eigenes unter demselben Namen dort ab, dann erscheint es überall.
 
-Farben und Schriften ändern
-Ganz oben in style.css stehen die Werte unter „Tokens“. Eine Änderung dort wirkt auf allen Seiten.
+Wer sich mit Webseiten auskennt, kann alle Dateien frei bearbeiten. Farben, Schriften und Abstände stehen ganz oben in style.css.
 
-Rechte
-Der Code gehört Ihnen. Die Schriften stehen unter der SIL Open Font License, siehe fonts/LIZENZEN.txt.
-Die Platzhalterfotos sind mit CC0 freigegeben, siehe bilder/NACHWEIS.txt.
+Was Ihnen gehört
+Die Webseite gehört Ihnen, Sie dürfen sie verändern und weitergeben. Die Schriften stehen unter der SIL Open Font License, siehe fonts/LIZENZEN.txt.
+Die Beispielfotos sind frei verwendbar (CC0), siehe bilder/NACHWEIS.txt.
 `;
 /* Alle Dateien der Webseite. hole(pfad) liefert ein Uint8Array oder null. m.ablage: "einfach" (nur Dateien, zum Hineinziehen), "webspace" (mit PHP) oder "cloudflare" (ohne)
    EIGENE wird nur vor dem ersten Warten gelesen. Auf dem Server laufen mehrere Bestellungen zugleich. */
 async function packe({z, web, m, hole}) {
-  if (!m.url && /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(m.a?.domain || "")) m = {...m, url: "https://" + m.a.domain};
+  const host = alsHost(m.a?.domain); if (!m.url && host) m = {...m, url: "https://" + host};
   const enc = new TextEncoder(), aus = [], fehlt = [], namen = [...dateien(web).values()];
   const text = (name, t) => aus.push({name, daten: enc.encode(t)});
   web.seiten.forEach((_, nr) => text(namen[nr], baueHTML(z, nr, web, m)));
@@ -1210,11 +1255,11 @@ export function pruefeEntwurf(code) {
   return z && w ? {z, web: w.web, name: w.name, slogan: w.slogan, branche: w.branche, a: w.a} : null;
 }
 /* Mehrere Bestellungen können zugleich laufen. EIGENE ist deshalb nur gefüllt, solange packe() ohne Pause arbeitet. */
-export async function baueWebseite({z, web, name, slogan, branche, a, ziel, logo, fotos, hole}) {
+export async function baueWebseite({z, web, name, slogan, branche, a, ziel, logo, fotos, aendern, hole}) {
   let lauf;
   try {
     fotos.forEach((d, id) => EIGENE.set(id, {blob: new Blob([d])}));
-    lauf = packe({z, web, m: {name, slogan, branche, a, ablage: ziel, logo: logo && {url: "bilder/logo.png", ton: logo.ton, daten: logo.daten}}, hole});
+    lauf = packe({z, web, m: {name, slogan, branche, a, ablage: ziel, aendern, logo: logo && {url: "bilder/logo.png", ton: logo.ton, daten: logo.daten}}, hole});
   } finally { EIGENE.clear(); }
   const {dateien: liste, fehlt} = await lauf;
   return {blob: baueZip(liste), fehlt, seiten: web.seiten.length};

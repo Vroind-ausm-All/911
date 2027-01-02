@@ -221,15 +221,16 @@ const ANFASSER = `
 const BILDER = {hoch: "M10 16V4M4 10l6-6 6 6", runter: "M10 4v12M4 10l6 6 6-6", doppelt: "M7 7h10v10H7zM13 7V3H3v10h4", weg: "M4 4l12 12M16 4 4 16", neu: "M10 3v14M3 10h14"};
 const TATEN = {hoch: "Nach oben", runter: "Nach unten", doppelt: "Duplizieren", neu: "Abschnitt darunter einfügen", weg: "Entfernen"};
 const taste = (tat, i, zu, extra = "") => `<button type="button" data-tat="${tat}" data-i="${i}" title="${TATEN[tat]}" aria-label="${TATEN[tat]}"${zu ? " disabled" : ""}${extra}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="${BILDER[tat]}"/></svg></button>`;
-const malbar = () => neben ? baueNeben(z, WEB, INHALT, neben) : baueSeite(z, INHALT, {nr: seiteNr, edit});
+/* Der Baukasten hat selbst schon einen Hauptbereich. In der Vorschau wird aus <main> deshalb ein einfacher Kasten. */
+const malbar = () => (neben ? baueNeben(z, WEB, INHALT, neben) : baueSeite(z, INHALT, {nr: seiteNr, edit})).replace(/<(\/?)main\b/g, "<$1div");
 const zeigeNeben = n => { neben = n; wahl = -1; zeichne(); $("#vorschau").scrollTop = 0; };
 const seite = () => WEB.seiten[seiteNr];
 
 /* Jede Änderung ersetzt WEB durch eine neue Fassung. Ab dann gehört der Aufbau dir und wandert nicht mehr mit den drei Fragen mit. */
-function bauWeb(tu, {still = false} = {}) {
+function bauWeb(tu, {still = false, sofort = !still} = {}) {
   const neu = structuredClone(WEB); tu(neu, neu.seiten[seiteNr]); neu.frei = true; WEB = neu; neben = "";
   if (still) markup = malbar();
-  sichere(!still); zeichne(); frischeProben(700);
+  sichere(sofort); zeichne(); frischeProben(700);
 }
 function zeigeSeite(n) { neben = ""; seiteNr = n; wahl = -1; zeichne(); $("#vorschau").scrollTop = 0; }
 
@@ -238,6 +239,7 @@ function bestuecke() {
   if (!edit) return;
   for (const t of $$("[data-t]", buehne.root)) {
     try { t.contentEditable = "plaintext-only"; } catch { t.contentEditable = "true"; }
+    if (t.matches("a")) t.removeAttribute("href"); /* hier wird geschrieben, nicht geklickt */
     t.spellcheck = false; t.setAttribute("role", "textbox"); t.setAttribute("aria-label", "Text bearbeiten");
   }
   for (const b of $$("[data-b]", buehne.root)) { b.tabIndex = 0; b.setAttribute("role", "button"); b.setAttribute("aria-label", "Foto tauschen"); }
@@ -271,6 +273,40 @@ function tat(was, i) {
 
 /* ---------- Liste links ---------- */
 const auswahl = (name, attr, werte, jetzt) => `<label>${name}<select ${attr}>${werte.map(([w, t]) => `<option value="${esc(w)}"${String(w) === String(jetzt) ? " selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
+/* ---------- Feinschliff: für alle, die es genau haben möchten ----------
+   Jede Einstellung gilt nur für diesen Abschnitt. Ein zweiter Klick nimmt sie zurück, dann gilt wieder der Stil der ganzen Webseite. */
+const FEINWORT = {
+  a: ["Ausrichtung", ["links", "mittig", "rechts"]], b: ["Breite", ["schmal", "mittel", "breit", "bis zum Rand"]], s: ["Nebeneinander", ["eins", "zwei", "drei", "vier"]], f: ["Form der Fotos", ["flach", "quer", "quadratisch", "hoch"]],
+  h: ["Überschrift", "leise", "laut", 3], o: ["Abstand oben", "eng", "luftig", 4], u: ["Abstand unten", "eng", "luftig", 4]
+};
+function feinschliff(t) {
+  const o = t.o || {}, n = Object.keys(o).filter(k => feinGeht(k, t, z)).length;
+  const zeilen = Object.entries(FEINWORT).filter(([k]) => feinGeht(k, t, z)).map(([k, [name, worte, ende, mitte]]) => Array.isArray(worte)
+    ? `<div role="group" aria-label="${name}"><span class="feldname">${name}</span><div class="marken">${worte.map((w, i) => { const wert = i + FEIN[k][0]; return k === "b" && i === 3 && !RANDLOS.includes(t.t) ? "" : `<button type="button" data-fein="${k}" data-fw="${wert}" aria-pressed="${o[k] === wert}">${w}</button>`; }).join("")}</div></div>`
+    : `<div><span class="feldname">${name}</span><div class="zugfeld"><span>${worte}</span><input type="range" data-fein="${k}" min="${FEIN[k][0]}" max="${FEIN[k][1]}" value="${o[k] ?? mitte}" aria-label="${name}, von ${worte} bis ${ende}"><span>${ende}</span></div></div>`).join("");
+  return `<details data-auf="fein"><summary>Feinschliff${n ? ` <i>${n}</i>` : ""}</summary><div class="feinliste">${zeilen}<div class="knoepfe"><button type="button" class="knopf leer" data-feinalle${n ? "" : " disabled"}>Für die ganze Seite übernehmen</button><button type="button" class="knopf leer" data-feinweg${n ? "" : " disabled"}>Zurücknehmen</button></div></div></details>`;
+}
+/* Einzelne Kacheln, Preise, Fotos und Fragen umordnen. Ihre Texte, Fotos und Links wandern mit. */
+const teilElement = i => $$("[data-teil]", buehne.root)[i];
+const eintragsname = (el, i) => el && $(`[data-t="t${i}"]`, el)?.textContent.trim() || `Nummer ${i + 1}`;
+function reihenfolge(t, i) {
+  const art = finde(TEILE, t.t), n = art.n && (t.n || art.n[1]), el = edit && teilElement(i); if (!n || !el) return "";
+  return `<details data-auf="folge"><summary>Reihenfolge</summary><ol class="folge">${Array.from({length: n}, (_, j) => { const name = esc(eintragsname(el, j)), b = $(`[data-b="f${j}"] img`, el); return `<li>${b ? `<img src="${b.getAttribute("src")}" alt="">` : ""}<span>${name}</span>${[["hoch", "nach oben", j === 0], ["runter", "nach unten", j === n - 1], ["weg", "entfernen", n <= art.n[0]]].map(([was, wort, zu]) => `<button type="button" data-folge="${was}" data-j="${j}" aria-label="${name} ${wort}"${zu ? " disabled" : ""}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="${BILDER[was]}"/></svg></button>`).join("")}</li>`; }).join("")}</ol></details>`;
+}
+/* Was ein Eintrag von der Vorlage hat, hängt an seinem Platz. Vor dem Umordnen wird es deshalb festgeschrieben. */
+function ordne(was, j) {
+  const t = seite().teile[wahl], art = finde(TEILE, t.t), n = t.n || art.n[1], el = teilElement(wahl), nurListe = t.t === "zeiten" ? /^(t|e)(\d+)$/ : /^([a-z]+)(\d+)$/;
+  const worte = {}, bilder = {};
+  for (const e of $$("[data-t]", el)) if (nurListe.test(e.dataset.t)) { const k = e.cloneNode(true); $$("br", k).forEach(b => b.replaceWith("\n")); worte[e.dataset.t] = k.textContent; }
+  for (const e of $$("[data-b]", el)) if (nurListe.test(e.dataset.b)) bilder[e.dataset.b] = fotoVon({...z, fo: z.fo === "grafik" ? "natur" : z.fo}, INHALT, t, e.dataset.b, t.t === "team" ? "person" : "", seite());
+  bauWeb((w, s) => {
+    const p = s.teile[wahl]; p.x = {...worte, ...p.x}; p.b = {...bilder, ...p.b};
+    const tausche = (a, b) => { for (const m of [p.x, p.b, p.l]) for (const k of new Set(Object.keys(m).map(k => k.match(nurListe)).filter(x => x && (+x[2] === a || +x[2] === b)).map(x => x[1]))) { const [x, y] = [m[k + a], m[k + b]]; if (y === undefined) delete m[k + a]; else m[k + a] = y; if (x === undefined) delete m[k + b]; else m[k + b] = x; } };
+    if (was === "weg") { for (let a = j; a < n - 1; a++) tausche(a, a + 1); for (const m of [p.x, p.b, p.l]) for (const k in m) { const x = k.match(nurListe); if (x && +x[2] === n - 1) delete m[k]; } p.n = n - 1; }
+    else tausche(j, j + (was === "hoch" ? -1 : 1));
+  });
+  if (was === "weg") melde("Entfernt. „Rückgängig“ holt es zurück.");
+}
 function einstellungen(t, i) {
   const art = finde(TEILE, t.t), anzahl = art.n && (t.n || art.n[1]), ziele = [["", "Wie vorgeschlagen"], ...WEB.seiten.map(s => [s.k, s.n])];
   const links = edit ? $$("a[data-t]", $$("[data-teil]", buehne.root)[i] || buehne.inhalt) : [];
@@ -278,22 +314,25 @@ function einstellungen(t, i) {
     ${art.v ? auswahl("Darstellung", 'data-e="v"', art.v.map((n, k) => [k, n]), t.v) : ""}${t.t === "kopfbild" ? auswahl("Wirkung", 'data-kopf="1"', KOPFBEREICHE.map(k => [k.id, nenn("kopf", k)]), z.he) : ""}
     <div><span class="feldname">Hintergrund</span><div class="gruende">${GRUENDE.map((g, k) => { const n = KUNDE ? WORTE.grund[k] : g; return `<button type="button" data-grund="${k}" aria-pressed="${k === t.g}" title="${n}" aria-label="Hintergrund ${n}" data-css="background:#${z["pfia"[k]]}"></button>`; }).join("")}</div></div>
     ${art.n ? `<div><span class="feldname">Anzahl</span><div class="zaehler"><button type="button" data-zahl="-1" aria-label="Weniger"${anzahl <= art.n[0] ? " disabled" : ""}>−</button><output>${anzahl}</output><button type="button" data-zahl="1" aria-label="Mehr"${anzahl >= art.n[2] ? " disabled" : ""}>+</button></div></div>` : ""}
-    ${links.length ? `<details><summary>Links</summary>${links.map(a => auswahl(`„${esc(a.textContent || "leer")}“${a.closest(".karte") ? ` bei „${esc($("h3", a.closest(".karte"))?.textContent || "")}“` : ""} führt zu`, `data-ziel="${a.dataset.t}"`, ziele, t.l[a.dataset.t] ?? "")).join("")}</details>` : ""}
+    ${reihenfolge(t, i)}
+    ${feinschliff(t)}
+    ${links.length ? `<details data-auf="links"><summary>Links</summary>${links.map(a => auswahl(`„${esc(a.textContent || "leer")}“${a.closest(".karte") ? ` bei „${esc($("h3", a.closest(".karte"))?.textContent || "")}“` : ""} führt zu`, `data-ziel="${a.dataset.t}"`, ziele, t.l[a.dataset.t] ?? "")).join("")}</details>` : ""}
   </div>`;
 }
+let zieht = false; /* ein Regler im Feinschliff ist gerade in der Hand */
 const NEBEN = [["impressum", "Impressum"], ["datenschutz", "Datenschutz"]];
 function zeichneAufbau() {
   const sn = WEB.seiten.length, tn = seite().teile.length;
-  const tippt = document.activeElement?.matches?.("#aufbau input");
+  const tippt = zieht || document.activeElement?.matches?.("#aufbau input[type=text]");
   $("#seitenreiter").innerHTML = WEB.seiten.map((s, i) => `<button type="button" role="tab" data-nr="${i}" aria-selected="${i === seiteNr && !neben}">${esc(s.n)}</button>`).join("") + NEBEN.map(([k, n]) => `<button type="button" role="tab" data-neben="${k}" aria-selected="${k === neben}">${n}</button>`).join("");
   $("#seite-neu").hidden = sn >= HOECHSTENS.seiten; $("#teil-neu").disabled = tn >= HOECHSTENS.teile;
   if (tippt) return;
-  const offen = !!$("#teileliste details[open]"), aktiv = document.activeElement?.closest?.("#aufbau") && document.activeElement;
-  const merker = aktiv && [["i", "tat"], ["grund"], ["zahl"], ["e"], ["ziel"], ["kopf"], ["nr"]].map(l => l.every(k => k in aktiv.dataset) && l.map(k => `[data-${k}="${aktiv.dataset[k]}"]`).join("")).find(Boolean), inSeiten = aktiv?.closest?.("#seitenliste");
-  $("#seitenliste").innerHTML = WEB.seiten.map((s, i) => `<li data-zeile="${i}"${i ? ' draggable="true"' : ""}><div class="zeile"><button type="button" class="wahl" data-nr="${i}" aria-current="${i === seiteNr}">${esc(s.n)}</button>${i === seiteNr && i ? taste("hoch", i, i === 1) + taste("runter", i, i === sn - 1) + taste("weg", i) : ""}</div>${i === seiteNr ? `<div class="einstellung"><label>Name der Seite<input type="text" id="seitenname" maxlength="30" value="${esc(s.n)}"></label></div>` : ""}</li>`).join("");
+  const offen = new Set($$("#teileliste details[open]").map(d => d.dataset.auf)), aktiv = document.activeElement?.closest?.("#aufbau") && document.activeElement;
+  const merker = aktiv && [["i", "tat"], ["grund"], ["zahl"], ["e"], ["ziel"], ["kopf"], ["nr"], ["fein", "fw"], ["fein"], ["folge", "j"]].map(l => l.every(k => k in aktiv.dataset) && l.map(k => `[data-${k}="${aktiv.dataset[k]}"]`).join("")).find(Boolean), inSeiten = aktiv?.closest?.("#seitenliste");
+  $("#seitenliste").innerHTML = WEB.seiten.map((s, i) => `<li data-zeile="${i}"><div class="zeile"${i ? ' draggable="true"' : ""}><button type="button" class="wahl" data-nr="${i}" aria-current="${i === seiteNr}">${esc(s.n)}</button>${i === seiteNr && i ? taste("hoch", i, i === 1) + taste("runter", i, i === sn - 1) + taste("weg", i) : ""}</div>${i === seiteNr ? `<div class="einstellung"><label>Name der Seite<input type="text" id="seitenname" maxlength="30" value="${esc(s.n)}"></label></div>` : ""}</li>`).join("");
   $("#teiletitel").textContent = "Abschnitte auf „" + seite().n + "“";
-  setzHTML($("#teileliste"), seite().teile.map((t, i) => `<li data-zeile="${i}" draggable="true"${i === wahl ? ' class="gewaehlt"' : ""}><div class="zeile"><button type="button" class="wahl" data-teilwahl="${i}" aria-expanded="${i === wahl}">${nenn("teil", finde(TEILE, t.t))}</button>${i === wahl ? ["hoch", "runter", "doppelt", "weg"].map(a => taste(a, i, {hoch: i === 0, runter: i === tn - 1, doppelt: tn >= HOECHSTENS.teile, weg: tn === 1}[a])).join("") : ""}</div>${i === wahl ? einstellungen(t, i) : ""}</li>`).join(""));
-  if (offen && $("#teileliste details")) $("#teileliste details").open = true;
+  setzHTML($("#teileliste"), seite().teile.map((t, i) => `<li data-zeile="${i}"${i === wahl ? ' class="gewaehlt"' : ""}><div class="zeile" draggable="true"><button type="button" class="wahl" data-teilwahl="${i}" aria-expanded="${i === wahl}">${nenn("teil", finde(TEILE, t.t))}</button>${i === wahl ? ["hoch", "runter", "doppelt", "weg"].map(a => taste(a, i, {hoch: i === 0, runter: i === tn - 1, doppelt: tn >= HOECHSTENS.teile, weg: tn === 1}[a])).join("") : ""}</div>${i === wahl ? einstellungen(t, i) : ""}</li>`).join(""));
+  for (const d of $$("#teileliste details")) d.open = offen.has(d.dataset.auf);
   if (merker) ($((inSeiten ? "#seitenliste " : "#teileliste ") + merker) || $(`${inSeiten ? "#seitenliste" : "#teileliste"} .gewaehlt .wahl, #seitenliste [aria-current=true]`))?.focus({preventScroll: true});
 }
 $("#seitenvorlagen").innerHTML = [...Object.keys(VORLAGEN).filter(n => n !== "Startseite"), "Leere Seite"].map(n => `<button type="button" data-vorlage="${n}">${n}</button>`).join("");
@@ -321,6 +360,11 @@ $("#seitenliste").addEventListener("keydown", e => { if (e.target.id === "seiten
 
 $("#teileliste").addEventListener("click", e => {
   const w = e.target.closest("[data-teilwahl]"), t = e.target.closest("[data-tat]"), g = e.target.closest("[data-grund]"), n = e.target.closest("[data-zahl]"), art = () => finde(TEILE, seite().teile[wahl].t);
+  const f = e.target.closest("button[data-fein]"), o = e.target.closest("[data-folge]");
+  if (f) return bauWeb((x, s) => { const p = s.teile[wahl], k = f.dataset.fein, wert = +f.dataset.fw; p.o = {...p.o}; if (p.o[k] === wert) delete p.o[k]; else p.o[k] = wert; });
+  if (o) return ordne(o.dataset.folge, +o.dataset.j);
+  if (e.target.closest("[data-feinweg]")) return bauWeb((x, s) => { s.teile[wahl].o = {}; });
+  if (e.target.closest("[data-feinalle]")) { bauWeb((x, s) => { for (const p of s.teile) p.o = {...s.teile[wahl].o}; }); return melde("Gilt jetzt für alle Abschnitte dieser Seite. „Rückgängig“ nimmt es zurück."); }
   if (w) return waehleTeil(+w.dataset.teilwahl === wahl ? -1 : +w.dataset.teilwahl, true);
   if (t) return tat(t.dataset.tat, +t.dataset.i);
   if (g) bauWeb((x, s) => { s.teile[wahl].g = +g.dataset.grund; });
@@ -332,6 +376,10 @@ $("#teileliste").addEventListener("change", e => {
   if (feld === "v") bauWeb((x, s) => { s.teile[wahl].v = +w; });
   if (ziel) bauWeb((x, s) => { if (w === "") delete s.teile[wahl].l[ziel]; else s.teile[wahl].l[ziel] = +w; });
 });
+/* Solange jemand einen Regler zieht, darf die Liste darunter nicht neu entstehen. */
+$("#teileliste").addEventListener("pointerdown", e => { if (e.target.matches("input[type=range]")) zieht = true; });
+for (const ende of ["pointerup", "pointercancel"]) addEventListener(ende, () => { if (zieht) setTimeout(() => { zieht = false; zeichneAufbau(); }); });
+$("#teileliste").addEventListener("input", e => { const k = e.target.dataset.fein; if (k) bauWeb((x, s) => { s.teile[wahl].o = {...s.teile[wahl].o, [k]: +e.target.value}; }, {sofort: false}); });
 /* Ziehen mit der Maus. Tastatur und Touch nutzen die Pfeile. */
 let gezogen = null;
 for (const [liste, tu] of [["#teileliste", (a, b) => { wahl = b; bauWeb((w, s) => s.teile.splice(b, 0, ...s.teile.splice(a, 1))); waehleTeil(b, true); }], ["#seitenliste", schiebeSeite]]) {

@@ -162,7 +162,7 @@ const IMMER = ["f-10","f-11","f-12","f-13"];
 
 const BRANCHEN = [
 {id:"gastro",   name:"Gastronomie",        stile:["kino","organisch","plakat","editorial"], slogan:"Gutes Essen, guter Abend", knopf:["Tisch reservieren","Speisekarte"], h2:"Aus unserer Küche", karten:["Mittagstisch","Abendkarte","Getränke","Feiern","Team","Gutscheine"],
-seiten:[["Speisekarte","Preise"],["Über uns","Über uns"],["Kontakt","Kontakt"]], start:["kopfbild","karten","textbild","preise","galerie","zeiten"], ueber:"Wir kochen jeden Tag frisch", ruf:"Heute Abend schon etwas vor?"},
+seiten:[["Speisekarte","Preise"],["Über uns","Über uns"],["Kontakt","Kontakt"]], start:["kopfbild","karten","textbild","preise","galerie","zeiten"], ueber:"An unserem Tisch", ruf:"Heute Abend schon etwas vor?"},
 {id:"handwerk", name:"Handwerk",           stile:["swiss","plakat","brutal","bento"], slogan:"Saubere Arbeit, fester Termin", knopf:["Termin anfragen","Leistungen"], h2:"Das machen wir", karten:["Neubau","Sanierung","Reparatur","Beratung","Notdienst","Ausbildung"],
 seiten:[["Leistungen","Leistungen"],["Projekte","Referenzen"],["Kontakt","Kontakt"]], start:["kopfbild","karten","ablauf","galerie","aufruf"], ueber:"Vom ersten Maß bis zur Übergabe", ruf:"Was steht bei Ihnen an?"},
 {id:"praxis",   name:"Praxis, Gesundheit", stile:["organisch","glas","swiss","bento"], slogan:"Zeit für Ihre Gesundheit", knopf:["Termin buchen","Behandlungen"], h2:"Behandlungen", karten:["Erstgespräch","Vorsorge","Therapie","Kurse","Team","Anfahrt"],
@@ -450,7 +450,7 @@ voll:`.hero{position:relative;isolation:isolate;overflow:clip;display:grid;grid-
 .hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,var(--papier) 12%,color-mix(in srgb,var(--papier) 72%,transparent) 55%,transparent)}
 @container (max-width:540px){.hero{min-height:36rem}}`,
 plakat:`.hero{padding-block:calc(var(--raum)*2.5)}
-.hero h1{font-size:calc(clamp(calc(var(--h1)*.62),17.5cqi,calc(var(--h1)*2.1))*var(--mass,1));max-width:none}
+.hero h1{font-size:calc(clamp(calc(var(--h1)*.62),17.5cqi,calc(var(--h1)*2.1))*var(--mass,1)*var(--gh,1));max-width:none}
 .hero-text{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--raum)}
 .hero .bild{display:none}`
 };
@@ -470,6 +470,35 @@ satz(1, z.f, bisLesbar(z.i, [z.f, z.p], 4.5), kontrast(z.a, z.f) >= 3 ? z.a : bi
 satz(2, z.i, bisLesbar(z.p, [z.i, tief], 4.5), kontrast(z.a, z.i) >= 3 ? z.a : bisLesbar(z.a, [z.i], 3), tief),
 satz(3, z.a, auf, auf, mische(z.a, auf === "ffffff" ? "000000" : "ffffff", .16))
 ].join("\n");
+}
+
+const FEIN = {a: [0, 2], b: [0, 3], o: [0, 8], u: [0, 8], h: [0, 6], s: [1, 4], f: [0, 3]};
+const FEIN_NUR = {a: ["kopfbild", "titel", "karten", "textbild", "galerie", "produkte", "preise", "ablauf", "team", "zitat", "text", "aufruf"], s: ["karten", "galerie", "produkte", "preise", "ablauf", "team"], f: ["kopfbild", "titel", "karten", "textbild", "galerie", "produkte", "team", "zeiten"]};
+const RANDLOS = ["galerie", "karten", "produkte"];
+
+const feinGeht = (k, t, z) => (!FEIN_NUR[k] || FEIN_NUR[k].includes(t.t)) && !(k === "f" && (t.t === "kopfbild" ? ["voll", "plakat"].includes(z.he) : t.t === "titel" ? t.v !== 2 : t.t === "karten" ? t.v === 1 : t.t === "zeiten" && !t.v));
+const feinKlassen = (t, z) => Object.keys(FEIN).filter(k => t.o?.[k] !== undefined && feinGeht(k, t, z) && !(k === "b" && t.o.b === 3 && !RANDLOS.includes(t.t))).map(k => ` f${k}${t.o[k]}`).join("");
+const pruefeFein = o => Object.fromEntries(Object.entries(FEIN).filter(([k, [von, bis]]) => Number.isInteger(o?.[k]) && o[k] >= von && o[k] <= bis).map(([k]) => [k, o[k]]));
+function feinRegel(k, n) {
+const c = `.teil.f${k}${n}`, c2 = ".teil" + c, rand = "calc(var(--raum)*2)", schmal = "max(1.1rem,calc(var(--raum)*.9))";
+if (k === "o") return `${c}{padding-top:calc(var(--raum)*${n * .75})}`;
+if (k === "u") return `${c}{padding-bottom:calc(var(--raum)*${n * .75})}`;
+if (k === "h") return `${c}{--gh:${[.55, .7, .85, 1, 1.12, 1.24, 1.36][n]}}`;
+if (k === "b") return n === 3 ? `${c}{padding-inline:0}\n${c}>h2{padding-inline:${rand}}\n@container (max-width:540px){${c}>h2{padding-inline:${schmal}}}`
+: n === 2 ? `${c}{padding-inline:${rand}}\n@container (max-width:540px){${c}{padding-inline:${schmal}}}`
+: `${c}{padding-inline:max(${rand},calc(50cqi - ${[21, 33][n]}rem))}\n@container (max-width:540px){${c}{padding-inline:${schmal}}}`;
+if (k === "a") return `${c2}{text-align:${["left", "center", "right"][n]}}\n${c2} :is(h1,h2,p,blockquote,.lesen>div){margin-inline:${["0", "auto", "auto 0"][n]}}\n${c2} .knoepfe{justify-content:${["flex-start", "center", "flex-end"][n]}}\n${c2} .karte-text{justify-items:${["start", "center", "end"][n]}}`;
+if (k === "f") return `.teil${c2} .bild{aspect-ratio:${["21/9", "3/2", "1", "4/5"][n]};height:auto;min-height:0;flex:none}`;
+const alle = `${c2} :is(.raster,.galerie,.waren,.pakete,.liste,.schritte,.leute)`, sp = m => `repeat(${m},minmax(0,1fr))`;
+return `${alle}{display:grid;columns:auto;grid-template-columns:${sp(n)};grid-auto-rows:auto;overflow:visible}
+${c2} .raster>:nth-child(n){grid-column:auto;grid-row:auto}\n${c2} .raster>:nth-child(n):not(:hover){translate:0 0}\n${c2} .raster .bild{flex:none;aspect-ratio:3/2;height:auto}
+${c2}.v1 .galerie{display:block;columns:${n}}${n === 1 ? `\n${c2} .galerie .bild:nth-child(n){grid-column:auto;grid-row:auto}\n${c2}.v2 .galerie .bild:first-child{aspect-ratio:3/2}` : ""}${n > 2 ? `\n@container (max-width:820px){${alle}{grid-template-columns:${sp(2)}}${c2}.v1 .galerie{columns:2}}` : ""}${n > 1 ? `\n@container (max-width:540px){${c2} :is(.raster,.pakete,.liste,.schritte){grid-template-columns:${sp(1)}}}` : ""}`;
+}
+
+function feinCSS(z, web) {
+const da = web && new Set(web.seiten.flatMap(s => s.teile.flatMap(t => feinKlassen(t, z).trim().split(" "))));
+const l = Object.entries(FEIN).flatMap(([k, [von, bis]]) => Array.from({length: bis - von + 1}, (_, i) => [k, von + i])).filter(([k, n]) => !da || da.has(`f${k}${n}`));
+return l.length ? `\n\n${l.map(x => feinRegel(...x)).join("\n")}\n` : "";
 }
 
 function teileCSS(web) {
@@ -498,8 +527,8 @@ return `${fonts ? schriftCSS(schnitte(z)) + "\n\n" : ""}
 .seite,.seite *,.seite ::before{box-sizing:border-box}
 .seite{position:relative;container-type:inline-size;overflow-x:clip;background:var(--papier);color:var(--tinte);font:${staerke(tf, z.tw)} var(--basis)/1.6 var(--text);overflow-wrap:break-word}
 h1,h2,h3{font-family:var(--kopf);font-weight:var(--staerke);font-style:var(--lage);letter-spacing:${eng}em;line-height:1.04;margin:0;text-wrap:balance${z.up ? ";text-transform:uppercase" : ""}}
-h1{font-size:max(calc(var(--basis)*1.5),calc(clamp(calc(var(--h1)*.42),${(h1 / 11.4).toFixed(2)}cqi,var(--h1))*var(--mass,1)));overflow-wrap:break-word;line-height:.98;max-width:12em}
-h2{font-size:clamp(calc(var(--h2)*.66),${(z.b * z.q ** 3 * breit * schmaler / 10).toFixed(2)}cqi,var(--h2))}
+h1{font-size:max(calc(var(--basis)*1.5),calc(clamp(calc(var(--h1)*.42),${(h1 / 11.4).toFixed(2)}cqi,var(--h1))*var(--mass,1)*var(--gh,1)));overflow-wrap:break-word;line-height:.98;max-width:12em}
+h2{font-size:calc(clamp(calc(var(--h2)*.66),${(z.b * z.q ** 3 * breit * schmaler / 10).toFixed(2)}cqi,var(--h2))*var(--gh,1))}
 h3{font-size:var(--h3);line-height:1.15}
 p{margin:0;text-wrap:pretty}
 a{color:inherit}
@@ -554,7 +583,7 @@ ${HERO[z.he]}
 ${teileCSS(web)}
 
 ${rasterCSS(z.gr, z)}
-${z.fx.map(id => { const e = finde(EFFEKTE, id); return `\n\n${e.css}\n`; }).join("")}${["heben", "invert", "kippen"].filter(id => z.fx.includes(id)).length > 1 ? "\n\n.karte{transition:translate .35s ease,box-shadow .35s ease,background-color .2s,color .2s,transform .25s ease-out}\n" : ""}
+${feinCSS(z, web)}${z.fx.map(id => { const e = finde(EFFEKTE, id); return `\n\n${e.css}\n`; }).join("")}${["heben", "invert", "kippen"].filter(id => z.fx.includes(id)).length > 1 ? "\n\n.karte{transition:translate .35s ease,box-shadow .35s ease,background-color .2s,color .2s,transform .25s ease-out}\n" : ""}
 @media (prefers-reduced-motion:reduce){.seite *,.seite ::before{animation:none!important;transition:none!important}}
 `;
 }
@@ -623,7 +652,7 @@ ${c.foto("f")}
 <div>${c.titel(c.seite.n, 13)}
 ${c.el("p", "p", SATZ[0], ' class="vorspann"')}</div>${c.v === 2 ? "\n    " + c.foto("f") : ""}
 </section>`,
-css: `.titel h1{font-size:calc(clamp(calc(var(--h1)*.4),9cqi,calc(var(--h1)*.8))*var(--mass,1));max-width:none}
+css: `.titel h1{font-size:calc(clamp(calc(var(--h1)*.4),9cqi,calc(var(--h1)*.8))*var(--mass,1)*var(--gh,1));max-width:none}
 .titel.v1{text-align:center}.titel.v1 .vorspann{margin-inline:auto}
 .titel.v2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(var(--raum)*2);align-items:center}
 .titel .bild{aspect-ratio:3/2;border-radius:var(--radius)}
@@ -682,7 +711,7 @@ css: `.pakete{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100
 {id: "ablauf", name: "Ablauf", g: 1, v: ["Nebeneinander", "Untereinander"], n: [2, 4, 8], bau: c => `<section${c.attr("inhalt")}>
 ${c.h2(c.b ? c.b.eigen?.ablauf[0] || "So läuft es ab" : "Et justo duo")}
 <ol class="schritte">
-${reihe(c.n, i => `      <li>${c.el("h3", "t" + i, c.b ? (c.b.eigen?.ablauf.slice(1) || ["Sie melden sich", "Wir sprechen darüber", "Wir legen los", "Fertig"])[i] || "Schritt " + (i + 1) : LOREM[i])}${c.el("p", "p" + i, SATZ[i % 6])}</li>\n`)}    </ol>
+${reihe(c.n, i => `      <li>${c.el("h3", "t" + i, c.b ? (c.b.eigen?.ablauf.slice(1) || ["Sie melden sich", "Ein kurzes Gespräch", "Es geht los", "Fertig"])[i] || "Schritt " + (i + 1) : LOREM[i])}${c.el("p", "p" + i, SATZ[i % 6])}</li>\n`)}    </ol>
 </section>`,
 css: `.schritte{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:calc(var(--raum)*1.5) var(--raum)}
 .schritte li{counter-increment:s;display:grid;grid-template-columns:minmax(0,1fr);gap:.6em;align-content:start}
@@ -702,7 +731,7 @@ css: `.leute{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%
 ${c.el("blockquote", "q", "At vero eos et accusam et justo duo dolores et ea rebum.")}
 ${c.el("p", "p", "Stet Clita, Kasd Gubergren")}
 </section>`,
-css: `.zitat blockquote{margin:0;max-width:22em;font:var(--lage) var(--staerke) var(--h2)/1.12 var(--kopf);letter-spacing:inherit;text-wrap:balance}
+css: `.zitat blockquote{margin:0;max-width:22em;font:var(--lage) var(--staerke) calc(var(--h2)*var(--gh,1))/1.12 var(--kopf);letter-spacing:inherit;text-wrap:balance}
 .zitat p{margin-top:var(--raum);color:var(--leise)}
 .zitat.v1{text-align:center}.zitat.v1 blockquote{margin-inline:auto}`},
 {id: "zeiten", name: "Zeiten und Anfahrt", g: 1, v: ["Ohne Foto", "Mit Foto"], n: [1, 3, 7], bau: c => `<section${c.attr("ort")}>
@@ -775,7 +804,7 @@ css: `.aufruf h2{margin:0;max-width:16em}
 
 
 const HOECHSTENS = {seiten: 12, teile: 20};
-const neuerTeil = (web, t) => ({t, k: web.lauf++, v: 0, g: finde(TEILE, t).g, n: 0, x: {}, b: {}, l: {}});
+const neuerTeil = (web, t) => ({t, k: web.lauf++, v: 0, g: finde(TEILE, t).g, n: 0, x: {}, b: {}, l: {}, o: {}});
 function neueSeite(web, name, vorlage = name) {
 const s = {k: web.lauf++, n: name, teile: []};
 s.teile = (VORLAGEN[vorlage] || ["titel", "textbild", "text"]).map(t => neuerTeil(web, t));
@@ -816,7 +845,7 @@ const seite = {k: kennung(s.k), n: kurztext(s.n, 30).replace(/\n/g, " ").trim() 
 for (const t of s.teile.slice(0, HOECHSTENS.teile)) {
 const art = finde(TEILE, t?.t); if (!art) continue;
 seite.teile.push({t: art.id, k: kennung(t.k), v: art.v?.[t.v] ? +t.v : 0, g: GRUENDE[t.g] ? +t.g : art.g, n: art.n && t.n >= art.n[0] && t.n <= art.n[2] ? Math.round(t.n) : 0,
-x: karte(t.x, w => typeof w === "string" ? kurztext(w, 900) : null), b: karte(t.b, w => FOTOKENNUNG.test(w) || finde(FOTOS, w) ? w : null), l: karte(t.l, w => Number.isInteger(w) ? w : null)});
+x: karte(t.x, w => typeof w === "string" ? kurztext(w, 900) : null), b: karte(t.b, w => FOTOKENNUNG.test(w) || finde(FOTOS, w) ? w : null), l: karte(t.l, w => Number.isInteger(w) ? w : null), o: pruefeFein(t.o)});
 }
 web.seiten.push(seite);
 }
@@ -829,14 +858,14 @@ const packe64 = t => btoa(String.fromCharCode(...new TextEncoder().encode(t))).r
 const entpacke64 = t => new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0)));
 function webCode(web, m) {
 const leer = o => Object.keys(o).length ? o : 0;
-return packe64(JSON.stringify([m.name || "", m.slogan || "", m.branche || "", web.frei ? 1 : 0, web.seiten.map(s => [s.k, s.n, s.teile.map(t => { const r = [t.t, t.k, t.v, t.g, t.n, leer(t.x), leer(t.b), leer(t.l)]; while (r.length > 4 && !r.at(-1)) r.pop(); return r; })]), ...(m.a && Object.keys(m.a).length ? [m.a] : [])]));
+return packe64(JSON.stringify([m.name || "", m.slogan || "", m.branche || "", web.frei ? 1 : 0, web.seiten.map(s => [s.k, s.n, s.teile.map(t => { const r = [t.t, t.k, t.v, t.g, t.n, leer(t.x), leer(t.b), leer(t.l), leer(t.o || {})]; while (r.length > 4 && !r.at(-1)) r.pop(); return r; })]), ...(m.a && Object.keys(m.a).length ? [m.a] : [])]));
 }
 
 function ausWebCode(code) {
 const teil = String(code).trim().split("~")[1]; if (!teil || teil.length > 120000) return null;
 try {
 const [name, slogan, branche, frei, seiten, a] = JSON.parse(entpacke64(teil));
-const web = pruefeWeb({frei: !!frei, seiten: seiten.map(([k, n, teile]) => ({k, n, teile: teile.map(([t, k, v, g, n, x, b, l]) => ({t, k, v, g, n, x, b, l}))}))});
+const web = pruefeWeb({frei: !!frei, seiten: seiten.map(([k, n, teile]) => ({k, n, teile: teile.map(([t, k, v, g, n, x, b, l, o]) => ({t, k, v, g, n, x, b, l, o}))}))});
 return web && {web, name: kurztext(name, 80), slogan: kurztext(slogan, 60), branche: finde(BRANCHEN, branche)?.id || "", a: pruefeAngaben(a)};
 } catch { return null; }
 }
@@ -885,6 +914,13 @@ return m < .97 ? ` class="m${Math.max(3, Math.floor(m * 10))}"` : "";
 }
 
 
+function band(web, b) {
+const t = web.seiten[0].teile.find(t => ["karten", "produkte", "preise"].includes(t.t) && t.x.t0), n = t && (t.n || finde(TEILE, t.t).n[1]);
+const worte = (t ? Array.from({length: n}, (_, i) => t.x["t" + i]) : b?.karten || []).filter(Boolean).slice(0, 6);
+return worte.length ? `<div class="band"><div>${worte.map(w => `<span>${esc(w)}</span>`).join("").repeat(worte.length < 4 ? 12 : 6)}</div></div>` : BAND;
+}
+
+
 function baueSeite(z, m = INHALT, {web = WEB, nr = 0, edit = false, kurz = false} = {}) {
 web ||= vorlageWeb(m);
 const seite = web.seiten[nr] || web.seiten[0], namen = dateien(web), b = finde(BRANCHEN, m.branche);
@@ -893,9 +929,9 @@ const kontaktseite = web.seiten.find(s => s.teile.some(t => t.t === "kontakt") &
 const abschnitt = (s, i) => {
 const art = finde(TEILE, s.t), an = (k, w) => edit ? ` data-${w}="${k}"` : "";
 const c = {z, m, b, s, seite, edit, branche: m.branche, v: s.v, n: art.n ? s.n || art.n[1] : 0,
-attr: k => ` class="teil ${k}${s.v ? " v" + s.v : ""}${s.g ? " g" + s.g : ""}"${edit ? ` data-teil="${i}"` : ""}`,
+attr: k => ` class="teil ${k}${s.v ? " v" + s.v : ""}${s.g ? " g" + s.g : ""}${feinKlassen(s, z)}"${edit ? ` data-teil="${i}"` : ""}`,
 
-el: (tag, k, vor, attr = "") => (s.x[k] ?? vor) === "" && !edit ? "" : `<${tag}${attr}${an(k, "t")}>${html(s.x[k] ?? vor)}</${tag}>`,
+el: (tag, k, vor, attr = "") => (s.x[k] ?? vor) === "" && !edit ? "" : edit && /^(d[dt]|h3)$/.test(tag) ? `<${tag}${attr}><span${an(k, "t")}>${html(s.x[k] ?? vor)}</span></${tag}>` : `<${tag}${attr}${an(k, "t")}>${html(s.x[k] ?? vor)}</${tag}>`,
 h2: vor => s.x.h === "" && !edit ? "" : `<h2><span${an("h", "t")}>${html(s.x.h ?? vor)}</span></h2>`,
 titel: (vor, platz) => { const t = s.x.h ?? vor; return `<h1${masse(t, z, platz)}${edit ? ` data-platz="${platz}"` : ""} data-text="${esc(t)}"><span${an("h", "t")}>${html(t)}</span></h1>`; },
 knopf: (k, vor, ziel, cls = "") => { const auf = web.seiten.find(x => x.k === s.l[k]) || (ziel === "kontakt" ? kontaktseite : zweite); return s.x[k] === "" && !edit ? "" : `<a class="knopf${cls}" href="${adresse(auf.k)}"${an(k, "t")}>${html(s.x[k] ?? vor)}</a>`; },
@@ -910,7 +946,7 @@ const matt = m.logo && kontrast(m.logo.ton, z.p) < 2.2 ? " platte" + (hell(m.log
 const marke = m.logo ? `<img class="logo${matt}" src="${m.logo.url}" alt="${esc(m.name || "Logo")}">` : esc(m.name || "Lorem");
 const menue = web.seiten.slice(1).map(s => `<a href="${adresse(s.k)}"${s === seite ? ' aria-current="page"' : ""}${edit ? ` data-seite="${s.k}"` : ""}>${esc(s.n)}</a>`).join("");
 const teile = (kurz ? seite.teile.slice(0, 3) : seite.teile).map(abschnitt);
-if (z.fx.includes("laufband") && nr === 0) teile.splice(1, 0, "  " + BAND.replace('class="band"', 'class="band" aria-hidden="true"'));
+if (z.fx.includes("laufband") && nr === 0) teile.splice(1, 0, "  " + band(web, b).replace('class="band"', 'class="band" aria-hidden="true"'));
 return `<div class="seite">
 <header class="kopf">
 <a class="marke" href="${adresse(web.seiten[0].k)}"${edit ? ` data-seite="${web.seiten[0].k}"` : ""}>${marke}</a>
@@ -952,6 +988,12 @@ const s = {k: 1e6, n, teile: teile.map((t, i) => ({v: 0, g: 0, n: 0, b: {}, l: {
 return baueSeite(z, m, {web: ganz, nr: web.seiten.length}).split(`<a href="${dateien(ganz).get(s.k)}" aria-current="page">${esc(n)}</a>`).join("").replace('<main>', '<main class="amtlich">');
 }
 
+function alsHost(w) {
+let d = String(w || "").trim().toLowerCase().replace(/^https?:\/\//, "").replace(/[/?#:].*$/, "").replace(/\.$/, "");
+if (/[^\x20-\x7e]/.test(d)) try { d = new URL("https://" + d).hostname; } catch { return ""; }
+return /^(?=.{4,100}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]$/.test(d) ? d : "";
+}
+
 const ortsname = m => (m.a?.ort || "").replace(/^(?:[A-Z]{1,2}-)?\d{4,5}\s+/, "");
 const suchtitel = m => m.a?.titel || (m.name || "Lorem ipsum") + (ortsname(m) ? " in " + ortsname(m) : "");
 const suchtext = m => {
@@ -967,6 +1009,130 @@ const alsAdresse = t => String(t).toLowerCase().replace(/[äöüß]/g, b => ({ä
 const FEHLT = {inhaber: "Name oder Firma", strasse: "Straße", ort: "Ort", mail: "E-Mail"};
 
 const fehlendeAngaben = m => Object.keys(FEHLT).filter(k => !(istPrivat(m) && (k === "strasse" || k === "ort"))).filter(k => !m.a?.[k] || (k === "mail" && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(m.a.mail)));
+const ANGEBOTE = {
+gastro: [["Mittagstisch", "Für die Pause zwischendurch. Was es heute gibt, erfahren Sie vor Ort oder am Telefon."], ["Abendkarte", "Für den Abend zu zweit oder mit vielen. Reservieren Sie am besten vorher."], ["Getränke", "Zum Essen, davor oder danach. [Wir helfen|Ich helfe] Ihnen gern beim Aussuchen."], ["Feiern", "Geburtstag, Hochzeit oder Firmenfest: Sagen Sie [uns|mir], wie viele kommen."], ["Team", "Lernen Sie die Menschen kennen, die kochen und servieren."], ["Gutscheine", "Ein Abend zum Verschenken. Fragen Sie einfach danach."], ["Frühstück", "Für einen langsamen Start in den Tag."], ["Kaffee und Kuchen", "Für den Nachmittag, allein oder in Gesellschaft."], ["Zum Mitnehmen", "Rufen Sie vorher an und holen Sie Ihr Essen ab."], ["Catering", "Essen für Ihre Feier, auch außer Haus. Sprechen Sie [uns|mich] an."]],
+handwerk: [["Neubau", "Am besten sprechen Sie [uns|mich] an, solange noch geplant wird."], ["Sanierung", "Altes erhalten, wo es geht, und erneuern, wo es nötig ist."], ["Reparatur", "Beschreiben Sie kurz, was nicht mehr geht. Ein Foto hilft."], ["Beratung", "[Wir schauen uns alles|Ich schaue mir alles] mit Ihnen an, bevor Sie sich entscheiden."], ["Notdienst", "Wenn es eilt, rufen Sie an. Am Telefon geht es am schnellsten."], ["Ausbildung", "Lust auf das Handwerk? Schreiben Sie [uns|mir] ein paar Zeilen."], ["Wartung", "Regelmäßig nachsehen ist günstiger als reparieren."], ["Montage", "Aufbauen, anschließen, aufräumen."], ["Maßanfertigung", "Genau so, wie es bei Ihnen passt."], ["Kleine Arbeiten", "Auch für Kleinigkeiten dürfen Sie gern anrufen."]],
+praxis: [["Erstgespräch", "Zeit zum Kennenlernen und für alle Fragen, die Sie mitbringen."], ["Vorsorge", "Besser früh nachsehen. [Wir sagen|Ich sage] Ihnen, was für Sie sinnvoll ist."], ["Therapie", "Schritt für Schritt und so, wie es zu Ihrem Alltag passt."], ["Kurse", "Gemeinsam in der Gruppe. Die nächsten Termine erfahren Sie am Telefon."], ["Team", "Lernen Sie die Menschen kennen, die sich um Sie kümmern."], ["Anfahrt", "So finden Sie zu [uns|mir]. Planen Sie gern ein paar Minuten extra ein."], ["Beratung", "Sie stellen die Fragen, [wir nehmen uns|ich nehme mir] Zeit für die Antworten."], ["Hausbesuche", "Wenn der Weg zu weit ist. Sprechen Sie [uns|mich] darauf an."], ["Massage", "Für alles, was verspannt ist. Kommen Sie in bequemer Kleidung."], ["Kinder", "Mit Geduld und ohne Eile. Eltern sind immer dabei."]],
+laden: [["Neuheiten", "Gerade angekommen. Schauen Sie vorbei, solange es da ist."], ["Klassiker", "Was immer wieder gern gekauft wird."], ["Geschenke", "Sagen Sie [uns|mir], für wen es ist. [Wir finden|Ich finde] etwas Passendes."], ["Werkstatt", "Etwas ist kaputt? Bringen Sie es mit."], ["Marken", "Eine Auswahl, hinter der [wir stehen|ich stehe]."], ["Angebote", "Was es gerade günstiger gibt, sehen Sie vor Ort."], ["Bestellungen", "Nicht da? Fragen Sie nach, ob es sich bestellen lässt."], ["Beratung", "Anfassen, ausprobieren, nachfragen: Dafür ist der Laden da."], ["Gutscheine", "Wenn Sie nicht sicher sind, was gefällt."], ["Handgemachtes", "Jedes Stück ein wenig anders."]],
+beratung: [["Gründung", "Sie haben eine Idee. [Wir ordnen|Ich ordne] mit Ihnen die nächsten Schritte."], ["Verträge", "Lesen, verstehen, verbessern, bevor Sie unterschreiben."], ["Steuern", "Bringen Sie Ihre Unterlagen mit, auch wenn sie nicht sortiert sind."], ["Nachfolge", "Wer früh darüber spricht, hat mehr Möglichkeiten."], ["Streitfall", "Erst in Ruhe ansehen, dann entscheiden, was sich lohnt."], ["Ablauf", "So arbeiten wir zusammen, vom ersten Gespräch an."], ["Erstgespräch", "Erzählen Sie, worum es geht. Danach wissen Sie, wie es weitergeht."], ["Workshops", "Gemeinsam an einem Tisch, mit einem klaren Ergebnis."], ["Coaching", "Ein Gegenüber, das nachfragt."], ["Vorträge", "Schreiben Sie [uns|mir] Thema, Ort und Datum."]],
+kreativ: [["Fotografie", "Menschen, Orte und Dinge, so wie sie sind."], ["Grafik", "Zeichen, Plakate und alles, was gedruckt wird."], ["Raum", "Gestaltung, durch die man hindurchgehen kann."], ["Film", "Bewegte Bilder, kurz oder lang."], ["Buch", "Zum Blättern, Anfassen und Behalten."], ["Ausstellung", "Was gerade zu sehen ist und wo."], ["Illustration", "Gezeichnet, was sich schwer sagen lässt."], ["Musik", "Hören Sie hinein oder fragen Sie nach einem Termin."], ["Keramik", "Von Hand geformt, jedes Stück anders."], ["Auftragsarbeiten", "Erzählen Sie, was Ihnen vorschwebt."]],
+technik: [["Übersicht", "Alles Wichtige auf einen Blick."], ["Automatik", "Was sich wiederholt, erledigt sich von selbst."], ["Berichte", "Zahlen so aufbereitet, dass man sie versteht."], ["Schnittstellen", "Fragen Sie, ob Ihre Programme dazupassen."], ["Sicherheit", "Wer darf was sehen? Das legen Sie fest."], ["Hilfe", "Schreiben Sie, wenn etwas hakt. Ein Mensch antwortet."], ["Einrichtung", "[Wir begleiten|Ich begleite] Sie beim Start."], ["Schulung", "Damit alle im Team damit umgehen können."], ["Entwicklung", "Gebaut wird, was Sie wirklich brauchen."], ["Wartung", "Auch nach dem Start ist jemand da."]],
+verein: [["Kurse", "Für den Anfang und zum Weitermachen. Fragen Sie nach freien Plätzen."], ["Termine", "Was als Nächstes ansteht. Kommen Sie gern dazu."], ["Gruppen", "Finden Sie heraus, welche Gruppe zu Ihnen passt."], ["Räume", "Hier findet alles statt. Schauen Sie vorbei."], ["Spenden", "Jeder Beitrag hilft. Schreiben Sie [uns|mir], wenn Sie unterstützen möchten."], ["Mitglied werden", "Kommen Sie zum Reinschnuppern und entscheiden Sie danach."], ["Jugend", "Für alle, die Lust haben mitzumachen."], ["Feste", "Zusammen feiern gehört dazu."], ["Ehrenamt", "Helfende Hände sind immer willkommen."], ["Ausflüge", "Raus gehen und gemeinsam etwas erleben."]],
+feier: [["Anreise", "Mit Bahn oder Auto: Den Weg finden Sie unter „Anfahrt“."], ["Übernachten", "Brauchen Sie ein Zimmer? Sagen Sie uns früh Bescheid."], ["Essen", "Essen Sie etwas nicht? Schreiben Sie es bei der Zusage dazu."], ["Kinder", "Bringen Sie Kinder mit? Sagen Sie uns, wie viele und wie alt."], ["Musik", "Haben Sie ein Lied, das nicht fehlen darf? Schreiben Sie es uns."], ["Geschenke", "Am meisten freuen wir uns, dass Sie kommen."], ["Kleidung", "Ziehen Sie an, worin Sie gern tanzen."], ["Fotos", "Machen Sie Bilder und schicken Sie uns hinterher die schönsten."]],
+ich: [["Beruf", "Woran ich arbeite und was mir daran gefällt."], ["Projekte", "Arbeiten, auf die ich gern zurückblicke."], ["Sprachen", "Worin ich mich unterhalten kann."], ["Werkzeuge", "Womit ich umgehe und was ich noch lerne."], ["Ehrenamt", "Wofür ich mich in meiner freien Zeit einsetze."], ["Freizeit", "Was mich abseits der Arbeit beschäftigt."], ["Organisation", "Ich behalte gern den Überblick."], ["Gestaltung", "Ich mag es, wenn Dinge gut aussehen und funktionieren."], ["Handwerk", "Ich arbeite gern mit den Händen."], ["Schreiben", "Ich finde gern die passenden Worte."]]
+};
+
+const ZU_ALLEM = ["Was für Sie passt, klären wir am besten im Gespräch.", "Fragen Sie einfach nach, was möglich ist.", "Mehr dazu [erzählen wir|erzähle ich] Ihnen gern persönlich.", "Schreiben Sie kurz, was Sie sich vorstellen.", "[Wir beraten|Ich berate] Sie gern dazu.", "Rufen Sie an, wenn Sie mehr wissen möchten."];
+
+const WERTE = [
+{id: "persoenlich", name: "persönlich", s: ["Sie sprechen direkt mit [uns|mir].", "[Wir hören|Ich höre] erst zu und [schlagen|schlage] dann etwas vor."], p: "Ich rede lieber miteinander als übereinander."},
+{id: "zuverlaessig", name: "zuverlässig", s: ["Was [wir zusagen, halten wir|ich zusage, halte ich] ein.", "Wenn sich etwas ändert, erfahren Sie es sofort."], p: "Was ich zusage, halte ich ein."},
+{id: "gruendlich", name: "gründlich", s: ["[Wir schauen|Ich schaue] lieber zweimal hin.", "Fertig ist etwas erst, wenn auch die Kleinigkeiten stimmen."], p: "Ich schaue lieber zweimal hin."},
+{id: "ehrlich", name: "ehrlich", s: ["[Wir sagen|Ich sage] Ihnen auch, wenn sich etwas nicht lohnt.", "Offene Worte sind [uns|mir] lieber als große Versprechen."], p: "Ich sage, was ich denke, und höre zu, wenn andere es anders sehen."},
+{id: "schnell", name: "schnell", s: ["Auf eine Antwort sollen Sie nicht lange warten.", "[Wir halten|Ich halte] die Wege kurz und die Absprachen klar."], p: "In neue Themen arbeite ich mich zügig ein."},
+{id: "ruhig", name: "ruhig", s: ["[Wir nehmen uns|Ich nehme mir] Zeit für Ihre Fragen.", "Hier muss nichts überstürzt werden."], p: "Auch wenn es hektisch wird, behalte ich die Ruhe."},
+{id: "herzlich", name: "herzlich", s: ["Sie sind willkommen, so wie Sie sind.", "Ein freundliches Wort gehört für [uns|mich] dazu."], p: "Mir ist wichtig, dass sich andere willkommen fühlen."},
+{id: "neugierig", name: "neugierig", s: ["[Wir probieren|Ich probiere] gern Neues aus.", "Ungewöhnliche Wünsche sind willkommen."], p: "Ich probiere gern Neues aus."},
+{id: "erfahren", name: "erfahren", s: ["Vieles [haben wir|habe ich] schon gesehen. Das hilft, wenn es einmal schwierig wird.", "[Wir wissen|Ich weiß], worauf es ankommt."], p: "Ich bringe Erfahrung mit und lerne trotzdem gern dazu."},
+{id: "bodenstaendig", name: "bodenständig", s: ["[Wir machen|Ich mache] wenig Worte und dafür die Arbeit ordentlich.", "Sie bekommen, was Sie brauchen, und nichts, was Sie nicht brauchen."], p: "Ich packe lieber an, als lange zu reden."}
+];
+const ABLAUFTEXT = {
+sonst: ["Rufen Sie an oder schreiben Sie kurz, worum es geht.", "[Wir klären|Ich kläre] mit Ihnen alle Fragen und was es kostet.", "Der Termin steht, und Sie wissen, was wann passiert.", "Zum Schluss sehen Sie sich in Ruhe an, ob alles passt."],
+feier: ["Kommen Sie gern etwas früher, dann bleibt Zeit zum Begrüßen.", "Bitte stellen Sie Ihr Handy vorher leise.", "Danach setzen wir uns zusammen.", "Und dann wird gefeiert."]
+};
+const ANTWORTEN = {
+"Wie läuft es ab?": "Sie melden sich. In einem kurzen Gespräch klärt sich alles Weitere.", "Was kostet es?": "Das hängt von Ihrem Wunsch ab. Sie erfahren den Preis, bevor es losgeht.", "Wie schnell geht es?": "Fragen Sie kurz nach, dann [sagen wir|sage ich] Ihnen, wann es passt.",
+"Was ziehe ich an?": "Worin Sie sich wohlfühlen und gern tanzen.", "Wo kann ich schlafen?": "Schreiben Sie uns, dann schicken wir Ihnen Adressen in der Nähe.", "Sind Kinder dabei?": "Sagen Sie uns bei der Zusage, ob Sie Kinder mitbringen.", "Was wünschen Sie sich?": "Dass Sie kommen. Alles andere ist eine Zugabe."
+};
+
+const ICHTITEL = {"Das machen wir": "Das mache ich", "Womit wir helfen": "Womit ich helfe", "Wir nehmen uns Zeit": "Ich nehme mir Zeit", "An unserem Tisch": "An meinem Tisch", "Sprechen Sie mit uns": "Sprechen Sie mit mir", "Unser Angebot": "Mein Angebot", "Das Team": "Wer für Sie da ist", "Schreiben Sie uns": "Schreiben Sie mir", "So finden Sie uns": "So finden Sie mich", "Aus unserer Küche": "Aus meiner Küche", "Über uns": "Über mich", "Wer wir sind": "Wer dahintersteckt"};
+
+const SEITENSATZ = {preise: "Hier sehen Sie, was es gibt und was es kostet.", karten: "Ein Überblick. Fehlt Ihnen etwas, fragen Sie einfach nach.", textbild: "Schön, dass Sie mehr wissen möchten.", team: "Schön, dass Sie mehr wissen möchten.", galerie: "Ein paar Bilder sagen mehr als viele Worte.", produkte: "Eine Auswahl aus dem Sortiment.", kontakt: "[Wir freuen uns|Ich freue mich], von Ihnen zu hören.", zeiten: "So kommen Sie gut an.", ablauf: "Schritt für Schritt erklärt.", text: "Das Wichtigste in Kürze."};
+
+
+const leereAntworten = () => ({angebot: [], werte: [], ich: false, seit: "", zeiten: ["", "", ""], leute: ""});
+function pruefeAntworten(h) {
+const t = (w, max) => typeof w === "string" ? [...w.replace(/[\p{C}\s]+/gu, " ")].slice(0, max).join("") : "", l = leereAntworten(); if (!h || typeof h !== "object") return l;
+return {angebot: (Array.isArray(h.angebot) ? h.angebot : []).slice(0, 12).filter(Array.isArray).map(([n, p]) => [t(n, 40), t(p, 20)]).filter(([n]) => n.trim()), werte: WERTE.map(w => w.id).filter(w => Array.isArray(h.werte) && h.werte.includes(w)).slice(0, 3), ich: h.ich === true, seit: t(h.seit, 40),
+zeiten: l.zeiten.map((_, i) => t(h.zeiten?.[i], 40)), leute: typeof h.leute === "string" ? h.leute.replace(/[^\P{C}\n]/gu, "").slice(0, 600) : ""};
+}
+
+const alsPreis = p => { const t = p.trim(), m = t.match(/^(ab |je )?(\d+)(?:[.,](\d{1,2}))?\s*(?:€|euro?)?$/i); return m ? `${(m[1] || "").toLowerCase()}${m[2]}${m[3] ? "," + m[3].padEnd(2, "0") : ""} €` : t; };
+const aufzaehlung = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " und " + l.at(-1);
+
+
+function schreibeTexte(web, m, h, darf) {
+const neu = structuredClone(web), b = m.branche, feier = b === "feier", person = b === "ich", ich = h.ich || person, ort = ortsname(m), gesetzt = [];
+const s = t => t.replace(/\[([^|\]]*)\|([^\]]*)\]/g, (_, wir, eins) => ich ? eins : wir);
+const satzZu = (name, i) => s((ANGEBOTE[b] || []).find(([n]) => n === name)?.[1] || Object.values(ANGEBOTE).flat().find(([n]) => n === name)?.[1] || ZU_ALLEM[i % ZU_ALLEM.length]);
+const werte = feier ? [] : h.werte.map(w => finde(WERTE, w)), angebot = h.angebot.map(([n, p]) => [n.trim(), alsPreis(p)]), mitPreis = angebot.filter(([, p]) => p), namen = (angebot.length ? angebot.map(([n]) => n) : []).filter(n => n !== "Team" && n !== "Anfahrt" && n !== "Ablauf");
+const wer = m.a?.inhaber || m.name || "", jahr = /^(19|20)\d\d$/.test(h.seit.trim()) && h.seit.trim();
+
+const art = werte.length && !person ? aufzaehlung(werte.map(w => w.name)).replace(/^./, c => c.toUpperCase()) + "." : "";
+const was = person ? "" : namen.length ? aufzaehlung(namen.slice(0, 3)) + (ort ? " in " + ort : "") + "." : ort ? `${ich ? "Ich bin" : "Wir sind"} in ${ort} für Sie da.` : "";
+const auftakt = feier ? [(h.seit.trim() || ort) && [h.seit.trim(), ort && "in " + ort].filter(Boolean).join(" ").replace(/^./, c => c.toUpperCase()) + ".", "Wir freuen uns auf Sie."].filter(Boolean).join(" ") : person ? [(m.name || wer) + (ort ? " aus " + ort : ""), "Hier erfahren Sie mehr über mich"].filter(Boolean).join(". ") + "." : [was, art].filter(Boolean).join(" ") || s("Schön, dass Sie da sind. Schauen Sie sich in Ruhe um.");
+
+const ueber = feier ? [] : person ? werte.slice(0, Math.max(1, werte.length - 1)).map(w => w.p) : [jahr && `Seit ${jahr} ${ich ? "bin ich" : "sind wir"} ${ort ? "in " + ort + " " : ""}für Sie da.`, ...werte.map(w => s(w.s[0])), ...werte.map(w => s(w.s[1]))].filter(Boolean);
+const schluss = ["Haben Sie eine Frage? Dann melden Sie sich gern.", "Persönlich lässt sich vieles am einfachsten klären.", "Schreiben Sie, worum es geht. Alles Weitere klären wir zusammen."]; let absatz = 0;
+const absaetze = () => { if (!ueber.length) return null; const n = Math.ceil(ueber.length / 2), a = absatz++ % 2 ? ueber.slice(n) : ueber.slice(0, n); return [(a.length ? a : ueber).join(" "), schluss[(absatz - 1) % 3]]; };
+const kontaktweg = [m.a?.tel && `am Telefon unter ${m.a.tel}`, m.a?.mail && `per E-Mail an ${m.a.mail}`].filter(Boolean);
+
+for (const seite of neu.seiten) {
+if (!person && !feier) { if (ich && ICHTITEL[seite.n]) seite.n = ICHTITEL[seite.n]; else if (!ich && b !== "kreativ" && seite.n === "Über mich") seite.n = "Über uns"; }
+for (const [stelle, t] of seite.teile.entries()) {
+const setz = (k, w) => { if (w === undefined || w === null) return; const da = t.x[k]; if (da !== undefined && !darf(da)) return; if (w) gesetzt.push(w); t.x[k] = w; };
+const [von, , bis] = finde(TEILE, t.t).n || [], anzahl = () => t.n || finde(TEILE, t.t).n[1], unberuehrt = () => Object.entries(t.x).every(([k, w]) => !/\d/.test(k) || darf(w));
+
+const fuelle = (liste, tu) => { if (unberuehrt()) t.n = Math.min(bis, Math.max(von, liste.length)); for (let i = 0; i < anzahl() && i < liste.length; i++) tu(liste[i], i); };
+const b0 = finde(BRANCHEN, b), vorgabe = b0 && !person && !feier && {karten: b0.h2, textbild: b0.ueber, aufruf: b0.ruf, produkte: b === "laden" ? b0.h2 : "Unser Angebot", team: "Das Team", kontakt: "Schreiben Sie uns", zeiten: "So finden Sie uns"}[t.t];
+if (ICHTITEL[vorgabe]) { const k = t.t === "zeiten" ? "o" : "h"; if (ich) setz(k, ICHTITEL[vorgabe]); else if (t.x[k] === ICHTITEL[vorgabe]) delete t.x[k]; }
+if (t.t === "kopfbild") setz("p", auftakt);
+if (t.t === "titel") setz("p", s(SEITENSATZ[seite.teile[stelle + 1]?.t] || SEITENSATZ.text));
+if (t.t === "karten" && angebot.length) fuelle(angebot, ([n], i) => { setz("t" + i, n); if (t.x["t" + i] === n) setz("p" + i, satzZu(n, i)); });
+if (t.t === "produkte" && angebot.length) fuelle(angebot, ([n, p], i) => { setz("t" + i, n); setz("p" + i, p); });
+if (t.t === "preise" && mitPreis.length) fuelle(mitPreis, ([n, p], i) => { setz("t" + i, n); setz("e" + i, p); setz("p" + i, satzZu(n, i)); });
+if (t.t === "textbild" || t.t === "text") { const a = absaetze(); if (a) { setz("p", a[0]); setz("p2", a[1]); } }
+if (t.t === "ablauf" && !person) (ABLAUFTEXT[b] || ABLAUFTEXT.sonst).slice(0, anzahl()).forEach((w, i) => setz("p" + i, s(w)));
+if (t.t === "team") { const l = h.leute.split("\n").map(z => z.split(",").map(x => x.trim())).filter(([n]) => n); const wir = l.length ? l : ich && m.a?.inhaber ? [[m.a.inhaber, "Für Sie da"]] : []; if (wir.length) fuelle(wir, ([n, ...rest], i) => { setz("t" + i, n); setz("p" + i, rest.join(", ")); }); }
+
+if (t.t === "zitat" && wer) { setz("q", feier ? "Am schönsten ist es, wenn alle da sind." : person ? werte[1] && werte.at(-1).p : werte.length ? s(werte.at(-1).s[1]) : s("Kommen Sie mit Ihren Fragen gern zu [uns|mir].")); if (t.x.q && !LATEIN.test(t.x.q)) setz("p", wer); }
+if (t.t === "zeiten") h.zeiten.forEach((w, i) => { if (w.trim() && i < anzahl()) setz("e" + i, w.trim()); });
+if (t.t === "fragen") for (let i = 0; i < anzahl(); i++) { const frage = t.x["t" + i] ?? (b0?.eigen?.fragen || ["Wie läuft es ab?", "Was kostet es?", "Wie schnell geht es?", "Wie erreiche ich Sie?"])[i]; setz("p" + i, /^Wie erreiche/.test(frage) ? (kontaktweg.length ? `Am einfachsten ${kontaktweg.join(" oder ")}.` : "Am einfachsten über die Seite „Kontakt“.") : frage === "Was ist mir wichtig?" ? werte[0]?.p : ANTWORTEN[frage] && s(ANTWORTEN[frage])); }
+if (t.t === "kontakt") setz("p", feier ? "Schreiben Sie uns bis zum vereinbarten Tag, ob und mit wie vielen Sie kommen." : s("Schreiben Sie kurz, worum es geht. [Wir melden uns|Ich melde mich] bei Ihnen."));
+}
+}
+return {web: neu, gesetzt: [...new Set(gesetzt)]};
+}
+
+const LATEIN = /\b(lorem|ipsum|dolor|amet|consectetur|consetetur|sadipscing|adipiscing|eiusmod|eirmod|tempor|incididunt|invidunt|labore|magna|aliqua|aliquyam|enim|veniam|voluptua|accusam|rebum|clita|kasd|gubergren|takimata|sanctus|nonumy|nostrud|ullamco|laboris|aliquip|commodo|aute|irure|velit|cillum|fugiat|pariatur)\b|Muster(?:stra|stadt)|(?<![\d.,:])00(?:,00)? (?:bis|Uhr|€)/i;
+
+
+function kiAuftrag(stellen, m, h) {
+const b = finde(BRANCHEN, m.branche), angaben = [m.name && `Name: ${m.name}`, b && `Thema: ${b.name}`, m.slogan && `Leitsatz: ${m.slogan}`, ortsname(m) && `Ort: ${ortsname(m)}`, h.angebot.length && `Angebot: ${h.angebot.map(([n, p]) => n + (p ? ` (${alsPreis(p)})` : "")).join(", ")}`, h.werte.length && `So möchten wir wirken: ${h.werte.map(w => finde(WERTE, w).name).join(", ")}`, h.seit && `Seit oder am: ${h.seit}`].filter(Boolean);
+return `Schreibe kurze, natürliche Texte für eine Webseite, auf Deutsch.
+
+Über die Webseite
+${angaben.join("\n") || "Noch keine Angaben. Frage zuerst nach Name, Angebot und Ort."}
+
+Regeln
+- Besucher werden mit „Sie“ angesprochen. Geschrieben wird in der ${h.ich || m.branche === "ich" ? "Ich" : "Wir"}-Form.
+- Erfinde nichts: keine Preise, Zahlen, Auszeichnungen, Namen oder Kundenstimmen. Fehlt eine Angabe, schreibe allgemein.
+- Einfache Worte, kurze Sätze, keine Werbesprüche.
+- Halte die angegebene Länge ein.
+- Antworte nur mit nummerierten Zeilen in der Form „1: Text“, für jede Nummer genau eine Zeile.
+
+Texte
+${stellen.map((x, i) => `${i + 1}: ${x.was}, höchstens ${x.max} Zeichen`).join("\n")}`;
+}
+
+function liesAntwort(t, hoechstens) {
+const aus = new Map();
+for (const z of String(t).slice(0, 60000).split("\n")) {
+const m = z.match(/^[\s*>-]*(\d{1,3})\**\s*[:.)]\**\s*(.+?)\s*$/); if (!m || +m[1] < 1 || +m[1] > hoechstens) continue;
+const w = m[2].replace(/\*\*/g, "").replace(/^[„“"](.*)[“”"]$/, "$1").trim(); if (w) aus.set(+m[1], kurztext(w, 600));
+}
+return aus;
+}
 var Druck = (() => {
 const wurzel = document.documentElement, ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches, nacht = matchMedia("(prefers-color-scheme: dark)");
 const alle = new Set(), lager = {}; let strich, punkt;
@@ -1195,15 +1361,16 @@ const ANFASSER = `
 const BILDER = {hoch: "M10 16V4M4 10l6-6 6 6", runter: "M10 4v12M4 10l6 6 6-6", doppelt: "M7 7h10v10H7zM13 7V3H3v10h4", weg: "M4 4l12 12M16 4 4 16", neu: "M10 3v14M3 10h14"};
 const TATEN = {hoch: "Nach oben", runter: "Nach unten", doppelt: "Duplizieren", neu: "Abschnitt darunter einfügen", weg: "Entfernen"};
 const taste = (tat, i, zu, extra = "") => `<button type="button" data-tat="${tat}" data-i="${i}" title="${TATEN[tat]}" aria-label="${TATEN[tat]}"${zu ? " disabled" : ""}${extra}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="${BILDER[tat]}"/></svg></button>`;
-const malbar = () => neben ? baueNeben(z, WEB, INHALT, neben) : baueSeite(z, INHALT, {nr: seiteNr, edit});
+
+const malbar = () => (neben ? baueNeben(z, WEB, INHALT, neben) : baueSeite(z, INHALT, {nr: seiteNr, edit})).replace(/<(\/?)main\b/g, "<$1div");
 const zeigeNeben = n => { neben = n; wahl = -1; zeichne(); $("#vorschau").scrollTop = 0; };
 const seite = () => WEB.seiten[seiteNr];
 
 
-function bauWeb(tu, {still = false} = {}) {
+function bauWeb(tu, {still = false, sofort = !still} = {}) {
 const neu = structuredClone(WEB); tu(neu, neu.seiten[seiteNr]); neu.frei = true; WEB = neu; neben = "";
 if (still) markup = malbar();
-sichere(!still); zeichne(); frischeProben(700);
+sichere(sofort); zeichne(); frischeProben(700);
 }
 function zeigeSeite(n) { neben = ""; seiteNr = n; wahl = -1; zeichne(); $("#vorschau").scrollTop = 0; }
 
@@ -1212,6 +1379,7 @@ function bestuecke() {
 if (!edit) return;
 for (const t of $$("[data-t]", buehne.root)) {
 try { t.contentEditable = "plaintext-only"; } catch { t.contentEditable = "true"; }
+if (t.matches("a")) t.removeAttribute("href"); 
 t.spellcheck = false; t.setAttribute("role", "textbox"); t.setAttribute("aria-label", "Text bearbeiten");
 }
 for (const b of $$("[data-b]", buehne.root)) { b.tabIndex = 0; b.setAttribute("role", "button"); b.setAttribute("aria-label", "Foto tauschen"); }
@@ -1245,6 +1413,39 @@ if (wahl >= 0) waehleTeil(wahl, true);
 
 
 const auswahl = (name, attr, werte, jetzt) => `<label>${name}<select ${attr}>${werte.map(([w, t]) => `<option value="${esc(w)}"${String(w) === String(jetzt) ? " selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
+
+const FEINWORT = {
+a: ["Ausrichtung", ["links", "mittig", "rechts"]], b: ["Breite", ["schmal", "mittel", "breit", "bis zum Rand"]], s: ["Nebeneinander", ["eins", "zwei", "drei", "vier"]], f: ["Form der Fotos", ["flach", "quer", "quadratisch", "hoch"]],
+h: ["Überschrift", "leise", "laut", 3], o: ["Abstand oben", "eng", "luftig", 4], u: ["Abstand unten", "eng", "luftig", 4]
+};
+function feinschliff(t) {
+const o = t.o || {}, n = Object.keys(o).filter(k => feinGeht(k, t, z)).length;
+const zeilen = Object.entries(FEINWORT).filter(([k]) => feinGeht(k, t, z)).map(([k, [name, worte, ende, mitte]]) => Array.isArray(worte)
+? `<div role="group" aria-label="${name}"><span class="feldname">${name}</span><div class="marken">${worte.map((w, i) => { const wert = i + FEIN[k][0]; return k === "b" && i === 3 && !RANDLOS.includes(t.t) ? "" : `<button type="button" data-fein="${k}" data-fw="${wert}" aria-pressed="${o[k] === wert}">${w}</button>`; }).join("")}</div></div>`
+: `<div><span class="feldname">${name}</span><div class="zugfeld"><span>${worte}</span><input type="range" data-fein="${k}" min="${FEIN[k][0]}" max="${FEIN[k][1]}" value="${o[k] ?? mitte}" aria-label="${name}, von ${worte} bis ${ende}"><span>${ende}</span></div></div>`).join("");
+return `<details data-auf="fein"><summary>Feinschliff${n ? ` <i>${n}</i>` : ""}</summary><div class="feinliste">${zeilen}<div class="knoepfe"><button type="button" class="knopf leer" data-feinalle${n ? "" : " disabled"}>Für die ganze Seite übernehmen</button><button type="button" class="knopf leer" data-feinweg${n ? "" : " disabled"}>Zurücknehmen</button></div></div></details>`;
+}
+
+const teilElement = i => $$("[data-teil]", buehne.root)[i];
+const eintragsname = (el, i) => el && $(`[data-t="t${i}"]`, el)?.textContent.trim() || `Nummer ${i + 1}`;
+function reihenfolge(t, i) {
+const art = finde(TEILE, t.t), n = art.n && (t.n || art.n[1]), el = edit && teilElement(i); if (!n || !el) return "";
+return `<details data-auf="folge"><summary>Reihenfolge</summary><ol class="folge">${Array.from({length: n}, (_, j) => { const name = esc(eintragsname(el, j)), b = $(`[data-b="f${j}"] img`, el); return `<li>${b ? `<img src="${b.getAttribute("src")}" alt="">` : ""}<span>${name}</span>${[["hoch", "nach oben", j === 0], ["runter", "nach unten", j === n - 1], ["weg", "entfernen", n <= art.n[0]]].map(([was, wort, zu]) => `<button type="button" data-folge="${was}" data-j="${j}" aria-label="${name} ${wort}"${zu ? " disabled" : ""}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="${BILDER[was]}"/></svg></button>`).join("")}</li>`; }).join("")}</ol></details>`;
+}
+
+function ordne(was, j) {
+const t = seite().teile[wahl], art = finde(TEILE, t.t), n = t.n || art.n[1], el = teilElement(wahl), nurListe = t.t === "zeiten" ? /^(t|e)(\d+)$/ : /^([a-z]+)(\d+)$/;
+const worte = {}, bilder = {};
+for (const e of $$("[data-t]", el)) if (nurListe.test(e.dataset.t)) { const k = e.cloneNode(true); $$("br", k).forEach(b => b.replaceWith("\n")); worte[e.dataset.t] = k.textContent; }
+for (const e of $$("[data-b]", el)) if (nurListe.test(e.dataset.b)) bilder[e.dataset.b] = fotoVon({...z, fo: z.fo === "grafik" ? "natur" : z.fo}, INHALT, t, e.dataset.b, t.t === "team" ? "person" : "", seite());
+bauWeb((w, s) => {
+const p = s.teile[wahl]; p.x = {...worte, ...p.x}; p.b = {...bilder, ...p.b};
+const tausche = (a, b) => { for (const m of [p.x, p.b, p.l]) for (const k of new Set(Object.keys(m).map(k => k.match(nurListe)).filter(x => x && (+x[2] === a || +x[2] === b)).map(x => x[1]))) { const [x, y] = [m[k + a], m[k + b]]; if (y === undefined) delete m[k + a]; else m[k + a] = y; if (x === undefined) delete m[k + b]; else m[k + b] = x; } };
+if (was === "weg") { for (let a = j; a < n - 1; a++) tausche(a, a + 1); for (const m of [p.x, p.b, p.l]) for (const k in m) { const x = k.match(nurListe); if (x && +x[2] === n - 1) delete m[k]; } p.n = n - 1; }
+else tausche(j, j + (was === "hoch" ? -1 : 1));
+});
+if (was === "weg") melde("Entfernt. „Rückgängig“ holt es zurück.");
+}
 function einstellungen(t, i) {
 const art = finde(TEILE, t.t), anzahl = art.n && (t.n || art.n[1]), ziele = [["", "Wie vorgeschlagen"], ...WEB.seiten.map(s => [s.k, s.n])];
 const links = edit ? $$("a[data-t]", $$("[data-teil]", buehne.root)[i] || buehne.inhalt) : [];
@@ -1252,22 +1453,25 @@ return `<div class="einstellung">
 ${art.v ? auswahl("Darstellung", 'data-e="v"', art.v.map((n, k) => [k, n]), t.v) : ""}${t.t === "kopfbild" ? auswahl("Wirkung", 'data-kopf="1"', KOPFBEREICHE.map(k => [k.id, nenn("kopf", k)]), z.he) : ""}
 <div><span class="feldname">Hintergrund</span><div class="gruende">${GRUENDE.map((g, k) => { const n = KUNDE ? WORTE.grund[k] : g; return `<button type="button" data-grund="${k}" aria-pressed="${k === t.g}" title="${n}" aria-label="Hintergrund ${n}" data-css="background:#${z["pfia"[k]]}"></button>`; }).join("")}</div></div>
 ${art.n ? `<div><span class="feldname">Anzahl</span><div class="zaehler"><button type="button" data-zahl="-1" aria-label="Weniger"${anzahl <= art.n[0] ? " disabled" : ""}>−</button><output>${anzahl}</output><button type="button" data-zahl="1" aria-label="Mehr"${anzahl >= art.n[2] ? " disabled" : ""}>+</button></div></div>` : ""}
-${links.length ? `<details><summary>Links</summary>${links.map(a => auswahl(`„${esc(a.textContent || "leer")}“${a.closest(".karte") ? ` bei „${esc($("h3", a.closest(".karte"))?.textContent || "")}“` : ""} führt zu`, `data-ziel="${a.dataset.t}"`, ziele, t.l[a.dataset.t] ?? "")).join("")}</details>` : ""}
+${reihenfolge(t, i)}
+${feinschliff(t)}
+${links.length ? `<details data-auf="links"><summary>Links</summary>${links.map(a => auswahl(`„${esc(a.textContent || "leer")}“${a.closest(".karte") ? ` bei „${esc($("h3", a.closest(".karte"))?.textContent || "")}“` : ""} führt zu`, `data-ziel="${a.dataset.t}"`, ziele, t.l[a.dataset.t] ?? "")).join("")}</details>` : ""}
 </div>`;
 }
+let zieht = false; 
 const NEBEN = [["impressum", "Impressum"], ["datenschutz", "Datenschutz"]];
 function zeichneAufbau() {
 const sn = WEB.seiten.length, tn = seite().teile.length;
-const tippt = document.activeElement?.matches?.("#aufbau input");
+const tippt = zieht || document.activeElement?.matches?.("#aufbau input[type=text]");
 $("#seitenreiter").innerHTML = WEB.seiten.map((s, i) => `<button type="button" role="tab" data-nr="${i}" aria-selected="${i === seiteNr && !neben}">${esc(s.n)}</button>`).join("") + NEBEN.map(([k, n]) => `<button type="button" role="tab" data-neben="${k}" aria-selected="${k === neben}">${n}</button>`).join("");
 $("#seite-neu").hidden = sn >= HOECHSTENS.seiten; $("#teil-neu").disabled = tn >= HOECHSTENS.teile;
 if (tippt) return;
-const offen = !!$("#teileliste details[open]"), aktiv = document.activeElement?.closest?.("#aufbau") && document.activeElement;
-const merker = aktiv && [["i", "tat"], ["grund"], ["zahl"], ["e"], ["ziel"], ["kopf"], ["nr"]].map(l => l.every(k => k in aktiv.dataset) && l.map(k => `[data-${k}="${aktiv.dataset[k]}"]`).join("")).find(Boolean), inSeiten = aktiv?.closest?.("#seitenliste");
-$("#seitenliste").innerHTML = WEB.seiten.map((s, i) => `<li data-zeile="${i}"${i ? ' draggable="true"' : ""}><div class="zeile"><button type="button" class="wahl" data-nr="${i}" aria-current="${i === seiteNr}">${esc(s.n)}</button>${i === seiteNr && i ? taste("hoch", i, i === 1) + taste("runter", i, i === sn - 1) + taste("weg", i) : ""}</div>${i === seiteNr ? `<div class="einstellung"><label>Name der Seite<input type="text" id="seitenname" maxlength="30" value="${esc(s.n)}"></label></div>` : ""}</li>`).join("");
+const offen = new Set($$("#teileliste details[open]").map(d => d.dataset.auf)), aktiv = document.activeElement?.closest?.("#aufbau") && document.activeElement;
+const merker = aktiv && [["i", "tat"], ["grund"], ["zahl"], ["e"], ["ziel"], ["kopf"], ["nr"], ["fein", "fw"], ["fein"], ["folge", "j"]].map(l => l.every(k => k in aktiv.dataset) && l.map(k => `[data-${k}="${aktiv.dataset[k]}"]`).join("")).find(Boolean), inSeiten = aktiv?.closest?.("#seitenliste");
+$("#seitenliste").innerHTML = WEB.seiten.map((s, i) => `<li data-zeile="${i}"><div class="zeile"${i ? ' draggable="true"' : ""}><button type="button" class="wahl" data-nr="${i}" aria-current="${i === seiteNr}">${esc(s.n)}</button>${i === seiteNr && i ? taste("hoch", i, i === 1) + taste("runter", i, i === sn - 1) + taste("weg", i) : ""}</div>${i === seiteNr ? `<div class="einstellung"><label>Name der Seite<input type="text" id="seitenname" maxlength="30" value="${esc(s.n)}"></label></div>` : ""}</li>`).join("");
 $("#teiletitel").textContent = "Abschnitte auf „" + seite().n + "“";
-setzHTML($("#teileliste"), seite().teile.map((t, i) => `<li data-zeile="${i}" draggable="true"${i === wahl ? ' class="gewaehlt"' : ""}><div class="zeile"><button type="button" class="wahl" data-teilwahl="${i}" aria-expanded="${i === wahl}">${nenn("teil", finde(TEILE, t.t))}</button>${i === wahl ? ["hoch", "runter", "doppelt", "weg"].map(a => taste(a, i, {hoch: i === 0, runter: i === tn - 1, doppelt: tn >= HOECHSTENS.teile, weg: tn === 1}[a])).join("") : ""}</div>${i === wahl ? einstellungen(t, i) : ""}</li>`).join(""));
-if (offen && $("#teileliste details")) $("#teileliste details").open = true;
+setzHTML($("#teileliste"), seite().teile.map((t, i) => `<li data-zeile="${i}"${i === wahl ? ' class="gewaehlt"' : ""}><div class="zeile" draggable="true"><button type="button" class="wahl" data-teilwahl="${i}" aria-expanded="${i === wahl}">${nenn("teil", finde(TEILE, t.t))}</button>${i === wahl ? ["hoch", "runter", "doppelt", "weg"].map(a => taste(a, i, {hoch: i === 0, runter: i === tn - 1, doppelt: tn >= HOECHSTENS.teile, weg: tn === 1}[a])).join("") : ""}</div>${i === wahl ? einstellungen(t, i) : ""}</li>`).join(""));
+for (const d of $$("#teileliste details")) d.open = offen.has(d.dataset.auf);
 if (merker) ($((inSeiten ? "#seitenliste " : "#teileliste ") + merker) || $(`${inSeiten ? "#seitenliste" : "#teileliste"} .gewaehlt .wahl, #seitenliste [aria-current=true]`))?.focus({preventScroll: true});
 }
 $("#seitenvorlagen").innerHTML = [...Object.keys(VORLAGEN).filter(n => n !== "Startseite"), "Leere Seite"].map(n => `<button type="button" data-vorlage="${n}">${n}</button>`).join("");
@@ -1295,6 +1499,11 @@ $("#seitenliste").addEventListener("keydown", e => { if (e.target.id === "seiten
 
 $("#teileliste").addEventListener("click", e => {
 const w = e.target.closest("[data-teilwahl]"), t = e.target.closest("[data-tat]"), g = e.target.closest("[data-grund]"), n = e.target.closest("[data-zahl]"), art = () => finde(TEILE, seite().teile[wahl].t);
+const f = e.target.closest("button[data-fein]"), o = e.target.closest("[data-folge]");
+if (f) return bauWeb((x, s) => { const p = s.teile[wahl], k = f.dataset.fein, wert = +f.dataset.fw; p.o = {...p.o}; if (p.o[k] === wert) delete p.o[k]; else p.o[k] = wert; });
+if (o) return ordne(o.dataset.folge, +o.dataset.j);
+if (e.target.closest("[data-feinweg]")) return bauWeb((x, s) => { s.teile[wahl].o = {}; });
+if (e.target.closest("[data-feinalle]")) { bauWeb((x, s) => { for (const p of s.teile) p.o = {...s.teile[wahl].o}; }); return melde("Gilt jetzt für alle Abschnitte dieser Seite. „Rückgängig“ nimmt es zurück."); }
 if (w) return waehleTeil(+w.dataset.teilwahl === wahl ? -1 : +w.dataset.teilwahl, true);
 if (t) return tat(t.dataset.tat, +t.dataset.i);
 if (g) bauWeb((x, s) => { s.teile[wahl].g = +g.dataset.grund; });
@@ -1306,6 +1515,10 @@ if (kopf) return waehle({he: w});
 if (feld === "v") bauWeb((x, s) => { s.teile[wahl].v = +w; });
 if (ziel) bauWeb((x, s) => { if (w === "") delete s.teile[wahl].l[ziel]; else s.teile[wahl].l[ziel] = +w; });
 });
+
+$("#teileliste").addEventListener("pointerdown", e => { if (e.target.matches("input[type=range]")) zieht = true; });
+for (const ende of ["pointerup", "pointercancel"]) addEventListener(ende, () => { if (zieht) setTimeout(() => { zieht = false; zeichneAufbau(); }); });
+$("#teileliste").addEventListener("input", e => { const k = e.target.dataset.fein; if (k) bauWeb((x, s) => { s.teile[wahl].o = {...s.teile[wahl].o, [k]: +e.target.value}; }, {sofort: false}); });
 
 let gezogen = null;
 for (const [liste, tu] of [["#teileliste", (a, b) => { wahl = b; bauWeb((w, s) => s.teile.splice(b, 0, ...s.teile.splice(a, 1))); waehleTeil(b, true); }], ["#seitenliste", schiebeSeite]]) {
@@ -1630,7 +1843,7 @@ const nameSetzen = () => wand.setze(brief.name.trim());
 const merkeSchritt = () => merke("handbuch-schritt", {id: SCHRITTE[schritt].id, weit, selbst});
 function geh(id, {neu = true, fokus = true} = {}) {
 const n = SCHRITTE.findIndex(s => s.id === id); if (n < 0) return;
-schritt = n; weit = Math.max(weit, n); merkeSchritt();
+schritt = n; weit = Math.max(weit, n); merkeSchritt(); zaehle(id);
 SCHRITTE.forEach((s, i) => { s.e.hidden = i !== n; });
 $("#ablauf").dataset.jetzt = id; $("#hinweis").textContent = "";
 schalteGross(false); edit = id === "inhalt"; wahl = -1; neben = id === "kontakt" ? "impressum" : ""; if (!edit) seiteNr = 0;
@@ -1646,8 +1859,14 @@ zeichne(); $("#vorschau").scrollTop = 0; maleKacheln();
 if (fokus) { scrollTo({top: 0, behavior: "instant"}); $("h1", SCHRITTE[n].e).focus({preventScroll: true}); }
 }
 
-let gestartet = false;
+
+const offenePunkte = new Set(), gemeldet = new Set(); let zaehlt = false;
+const zaehle = p => { if (!gemeldet.has(p)) { gemeldet.add(p); offenePunkte.add(p); } };
+const meldePunkte = () => { if (!zaehlt || !offenePunkte.size || navigator.globalPrivacyControl) return; const f = new FormData(); f.append("felder", JSON.stringify({punkte: [...offenePunkte]})); offenePunkte.clear(); fetch(ANBIETER.server + "schritt", {method: "POST", headers: {"X-Baukasten": "1"}, body: f, keepalive: true}).catch(() => {}); };
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") meldePunkte(); }); addEventListener("pagehide", meldePunkte);
+let gestartet = false, SCHNELL = null; 
 function aufSchritt(h) {
+if (h === "schnell" && SCHNELL) { history.replaceState(null, "", location.pathname + location.search); setTimeout(SCHNELL); }
 const id = SCHRITTE.some(s => s.id === h) ? h : gestartet ? SCHRITTE[0].id : zuletzt.id || SCHRITTE[0].id, erstes = !gestartet; gestartet = true;
 if (!erstes && hier(id)) return;
 geh(SCHRITTE.some(s => s.id === id) ? id : SCHRITTE[0].id, {neu: false, fokus: !erstes});
@@ -1753,7 +1972,8 @@ let maluhr;
 nachher.push(() => {
 merkeSchritt(); markiereKacheln(); clearTimeout(maluhr); maluhr = setTimeout(maleKacheln, 180);
 const hf = finde(SCHRIFTEN, z.hf); $("#z-w").disabled = hf.min === hf.max; $("#z-w").value = hf.min === hf.max ? 50 : (staerke(hf, z.w) - hf.min) / (hf.max - hf.min) * 100;
-for (const k of ["q", "b", "d", "r", "lw", "tw"]) $("#z-" + k).value = z[k];
+for (const k of ["q", "b", "d", "r", "lw", "tw", "sp", "bw"]) $("#z-" + k).value = z[k];
+$("#l-sp").hidden = finde(RASTER, z.gr).fest; $$("[data-sh]").forEach(b => b.setAttribute("aria-pressed", b.dataset.sh === z.sh));
 $$("[data-up]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.up === z.up));
 $("#mehr-schriften").setAttribute("aria-expanded", alleSchriften); $("#mehr-schriften").textContent = alleSchriften ? "Weniger Schriften zeigen" : "Alle Schriften zeigen";
 if (document.activeElement !== $("#k-eigen")) $("#k-eigen").value = "#" + z.a;
@@ -1765,7 +1985,13 @@ $("#k-eigen").addEventListener("input", e => setze(repariere({...z, a: e.target.
 $("#z-w").addEventListener("input", e => { const hf = finde(SCHRIFTEN, z.hf); setze({w: Math.round((hf.min + (hf.max - hf.min) * e.target.value / 100) / 50) * 50}, {sofort: false}); });
 $("#s-gross").addEventListener("click", e => { const b = e.target.closest("[data-up]"); if (b) setze({up: +b.dataset.up}); });
 $("#mehr-schriften").addEventListener("click", () => { alleSchriften = !alleSchriften; zeichne(); });
-for (const k of ["q", "b", "d", "r", "lw", "tw"]) $("#z-" + k).addEventListener("input", e => setze({[k]: +e.target.value}, {sofort: false}));
+for (const k of ["q", "b", "d", "r", "lw", "tw", "sp", "bw"]) $("#z-" + k).addEventListener("input", e => setze({[k]: +e.target.value}, {sofort: false}));
+$("#s-tiefe").addEventListener("click", e => { const b = e.target.closest("[data-sh]"); if (b) { setze({sh: b.dataset.sh}); zeigeStelle(".karte"); } });
+
+$("#fein-auf").addEventListener("click", () => {
+geh("inhalt"); waehleTeil(Math.max(0, seite().teile.findIndex(t => finde(TEILE, t.t).n)), true);
+const l = $$("#teileliste [data-auf=fein]"); l.forEach(x => { x.open = true; }); $("#teileliste .gewaehlt")?.scrollIntoView({block: "center", behavior: RUHIG ? "auto" : "smooth"}); $("summary", l[0])?.focus({preventScroll: true});
+});
 
 
 const STELLEN = {karte: ".karte", links: "nav a:nth-child(2)", knopf: ".knopf"}, UMSCHALTEN = ["echo", "marker", "korn", "licht", "glas", "laufband"];
@@ -1828,7 +2054,7 @@ $("#ablauf").addEventListener("click", e => { if (e.target.closest(".kachel,.mar
 
 let verkauf2 = null, geprueft = {}; 
 const wunschname = () => alsAdresse(brief.angaben.wunsch || INHALT.name || "ihre-seite");
-const adresseJetzt = () => (brief.angaben.domain || "").replace(/^https?:\/\//, "").replace(/\/.*$/, "") || (verkauf2 ? `${wunschname()}.${verkauf2.domain}` : `www.${wunschname()}.de`);
+const adresseJetzt = () => alsHost(brief.angaben.domain) || (verkauf2 ? `${wunschname()}.${verkauf2.domain}` : `www.${wunschname()}.de`);
 const symbolURL = () => "data:image/svg+xml," + encodeURIComponent(symbolSVG(z, INHALT));
 function zeichneFundorte() {
 const host = adresseJetzt(), titel = suchtitel(INHALT), text = suchtext(INHALT), zeichen = symbolURL();
@@ -1868,13 +2094,15 @@ $("#a-verborgen").checked = v; $("#verborgen-text").hidden = !v; $(".treffer").h
 $("#a-verborgen").addEventListener("change", e => aendereBrief({angaben: {...brief.angaben, suche: e.target.checked ? "aus" : "an"}}));
 nachher.push(() => { if (hier("adresse") || hier("briefing")) { zeichneWunsch(); pruefeWunsch(); } });
 
+const zeigeDomain = () => { const w = (brief.angaben.domain || "").trim(), gut = !w || !!alsHost(w); $("#domain-stand").textContent = gut ? "" : "Diese Adresse ist noch nicht vollständig. Richtig wäre zum Beispiel www.beispiel.de."; $("#a-domain").toggleAttribute("aria-invalid", !gut); if (!gut) $("#a-domain").setAttribute("aria-invalid", "true"); };
+$("#a-domain").addEventListener("change", zeigeDomain); $("#a-domain").addEventListener("input", () => { $("#domain-stand").textContent = ""; });
+
 
 
 function fuelleVor() {
 const a = brief.angaben, neu = {}; for (const [k, w] of [["wer", a.inhaber], ["mail", a.mail], ["tel", a.tel]]) if (!brief[k] && w) neu[k] = w;
 if (Object.keys(neu).length) { aendereBrief(neu); fuelle(); }
 }
-const LATEIN = /\b(lorem|ipsum|dolor|amet|consectetur|adipiscing|eiusmod|tempor|incididunt|labore|magna|aliqua|enim|veniam|nostrud|ullamco|laboris|aliquip|commodo|aute|irure|velit|cillum|fugiat|pariatur)\b|Muster(?:stra|stadt)|(?<![\d.,:])00(?:,00)? (?:bis|Uhr|€)/i;
 
 let gezaehlt = {};
 function beispiele() {
@@ -1919,14 +2147,16 @@ const liste = [
 [!b.texte, "Texte", b.texte ? `Noch ${zahlwort(b.texte, "Beispieltext", "Beispieltexte")}` : "Alle Texte sind Ihre eigenen", "inhalt"],
 [!b.fotos, "Fotos", b.fotos ? `Noch ${zahlwort(b.fotos, "Beispielfoto", "Beispielfotos")}` : "Alle Bilder passen", "inhalt"],
 [!fehlt.length, "Impressum und Datenschutz", fehlt.length ? "Es fehlt: " + fehltWort(fehlt) : "Fertig ausgefüllt", "kontakt"],
-[verkauf2 ? geprueft[n] === true || !!meine : !!a.domain || spaeter, "Adresse", verkauf2 && geprueft[n] === false && !meine ? `${n} ist schon vergeben` : verkauf2 || a.domain ? adresseJetzt() : spaeter ? "Zuerst eine kostenlose, die eigene geht auch später" : "Noch offen", "adresse"]
+[verkauf2 ? geprueft[n] === true || !!meine : !!alsHost(a.domain) || spaeter && !a.domain, "Adresse", verkauf2 && geprueft[n] === false && !meine ? `${n} ist schon vergeben` : a.domain && !alsHost(a.domain) ? "Noch nicht vollständig" : verkauf2 || a.domain ? adresseJetzt() : spaeter ? "Zuerst eine kostenlose, die eigene geht auch später" : "Noch offen", "adresse"]
 ];
 $("#b-luecken").textContent = (b.texte || b.fotos ? `Auf Ihrer Webseite stehen noch ${[b.texte && zahlwort(b.texte, "Beispieltext", "Beispieltexte"), b.fotos && zahlwort(b.fotos, "Beispielfoto", "Beispielfotos")].filter(Boolean).join(" und ")}. ` : "") + (direktVerkauf() ? "Nach dem Kauf können Sie 30 Tage lang alles ändern, ohne noch einmal zu bezahlen." : "");
 const h = liste.map(([gut, was, wie, id], i) => `<li class="${gut ? "gut" : ""}"><canvas data-stein="${"ntfia"[i]}" data-paar="${i}" aria-hidden="true"></canvas><span><b>${was}</b>${esc(wie)}</span><button type="button" data-geh="${id}"${!gut && id === "inhalt" ? ` data-luecke="${was === "Fotos" ? "foto" : "text"}"` : ""} aria-label="${was} ${gut ? "ändern" : "ergänzen"}">${gut ? "Ändern" : "Ergänzen"}</button></li>`).join(""), l = $("#startklar");
 if (l.dataset.stand === h) return;
 l.dataset.stand = h; l.innerHTML = h; $$("canvas", l).forEach((c, i) => { const s = Druck.stein(c); if (liste[i][0]) setTimeout(() => s.stempeln(), 160 * i); });
 }
-const erledigt = () => ["Passt sich an Handy, Tablet und Computer an", "Gut lesbar, auch mit schwachen Augen oder nur mit der Tastatur", "Lädt schnell, weil nur das Nötige geladen wird", "Seiten für Impressum und Datenschutz", "Kein Cookie-Banner nötig, weil es keine Cookies gibt", verborgen(INHALT) ? "Suchmaschinen werden gebeten, die Webseite nicht zu zeigen" : "Suchmaschinen finden jede Seite", "Schönes Bild und Titel, wenn jemand den Link teilt", hatFormular(WEB, INHALT) && "Kontaktformular mit Schutz vor Werbemüll", "Verschlüsselte Verbindung und Schutz vor Angriffen"].filter(Boolean).map(t => `<li>${t}</li>`).join("");
+
+const bildBeimTeilen = () => wegJetzt() === "online" || !!alsHost(brief.angaben.domain);
+const erledigt = () => ["Passt sich an Handy, Tablet und Computer an", "Gut lesbar, auch mit schwachen Augen oder nur mit der Tastatur", "Lädt schnell, weil nur das Nötige geladen wird", "Seiten für Impressum und Datenschutz", "Kein Cookie-Banner nötig, weil es keine Cookies gibt", verborgen(INHALT) ? "Suchmaschinen werden gebeten, die Webseite nicht zu zeigen" : "Suchmaschinen finden jede Seite", bildBeimTeilen() ? "Schönes Bild und Titel, wenn jemand den Link teilt" : "Titel und Text, wenn jemand den Link teilt. Das Bild kommt dazu, sobald Ihre Adresse feststeht", hatFormular(WEB, INHALT) && "Kontaktformular mit Schutz vor Werbemüll", "Verschlüsselte Verbindung und Schutz vor Angriffen"].filter(Boolean).map(t => `<li>${t}</li>`).join("");
 const farbwort = () => { const l = KACHELN.farbe.liste(); return l.slice(1).concat(l[0]).find(p => gleich(p, z))?.wort || "eigene Mischung"; };
 const wahlworte = () => [["Eindruck", nenn("stil", finde(STILE, z.st)), "eindruck"], ["Farben", farbwort(), "farbe"], ["Fotos", nenn("foto", finde(FOTOSTILE, z.fo)), "farbe"], ["Schrift", nenn("schrift", finde(SCHRIFTEN, z.hf)), "schrift"], ["Überschriften", WORTE.schnitt[schnittJetzt().id] + (z.up ? ", alles groß" : ""), "schrift"], ["Texte", nenn("schrift", finde(SCHRIFTEN, z.tf)), "schrift"], ["Erster Blick", nenn("kopf", finde(KOPFBEREICHE, z.he)), "anordnung"], ["Anordnung", nenn("raster", finde(RASTER, z.gr)), "anordnung"], ["Bewegung", z.fx.map(f => nenn("effekt", finde(EFFEKTE, f))).join("; ") || "ruhig, still", "bewegung"]];
 function zeichneSumme() { const h = [...wahlworte(), ["Seiten", WEB.seiten.map(s => s.n).join(", "), "inhalt"]].map(([n, w, id]) => `<dt>${n}</dt><dd>${esc(w)}</dd><dd><button type="button" data-geh="${id}" aria-label="${n} ändern">Ändern</button></dd>`).join(""); if ($("#k-summe").innerHTML !== h) $("#k-summe").innerHTML = h; }
@@ -1993,7 +2223,7 @@ $("#b-was").textContent = direkt ? (direkt.testbetrieb ? "Testbetrieb: Es wird n
 }
 const verweis = (text, ziel) => { const l = document.createElement("a"); l.href = ziel; l.target = "_blank"; l.rel = "noopener"; l.textContent = text; return l; };
 
-const agbText = w => ANBIETER.widerruf && w === "kauf" ? ["Ich akzeptiere die ", verweis("Geschäftsbedingungen", ANBIETER.agb || "#"), " und möchte die Dateien sofort nach der Zahlung bekommen. Mir ist klar, dass mein ", verweis("Widerrufsrecht", ANBIETER.widerruf), " damit erlischt."]
+const agbText = (w, sofort = "die Dateien sofort nach der Zahlung bekommen") => ANBIETER.widerruf && w === "kauf" ? ["Ich akzeptiere die ", verweis("Geschäftsbedingungen", ANBIETER.agb || "#"), ` und möchte ${sofort}. Mir ist klar, dass mein `, verweis("Widerrufsrecht", ANBIETER.widerruf), " damit erlischt."]
 : ["Ich bestelle für meinen Betrieb oder Verein, nicht privat, und akzeptiere die ", verweis("Geschäftsbedingungen", ANBIETER.agb || "#"), "." + (w === "online" ? " Texte und Bilder darf ich verwenden." : "")];
 
 
@@ -2062,11 +2292,11 @@ try {
 await eigeneDa;
 if (direkt) {
 const {logo: l, fotos, ...felder} = entwurf(), stand = standJetzt(), r = await schicke("bestellen", {...felder, zustimmung: true}, {logo: l, fotos});
-if (r.ok && (/^https:\/\/([\w-]+\.)*stripe\.com\//.test(r.url) || /^http:\/\/(localhost|127\.0\.0\.1):/.test(r.url))) { merke(BESTELLUNG, {sitzung: r.sitzung, nummer: r.nummer, url: r.url, zeit: Date.now(), stand}); location.assign(r.url); return; }
+if (r.ok && (/^https:\/\/([\w-]+\.)*stripe\.com\//.test(r.url) || /^http:\/\/(localhost|127\.0\.0\.1):/.test(r.url))) { merke(BESTELLUNG, {sitzung: r.sitzung, nummer: r.nummer, url: r.url, zeit: Date.now(), stand}); zaehle("bestellung"); location.assign(r.url); return; }
 if (r.status === 422) fehler(r.fehler, r.feld); else ersatz(r.fehler || "Die Bezahlung ist gerade nicht erreichbar.");
 } else {
 const r = await schicke("anfrage", {}, entwurf());
-if (r.ok) danke(r.nummer, kauf, r.ohneBilder);
+if (r.ok) { zaehle("anfrage"); danke(r.nummer, kauf, r.ohneBilder); }
 else if (r.status === 422) fehler(r.fehler, r.feld);
 else ersatz(r.fehler || "Der direkte Versand ist gerade nicht erreichbar.");
 }
@@ -2183,6 +2413,7 @@ function zeigeGekauft() {
 const neu = gekauft.stand && gekauft.stand !== standJetzt();
 zeigeKasten(neu ? "Ihre Änderungen sind bereit" : `Ihre Bestellung ${gekauft.nummer || ""}`, neu ? "Laden Sie die neue Fassung. Sie ist schon bezahlt." : `Bis ${tag(gekauft.bis || gekauft.zeit + TAG30)} können Sie alles ändern und neu laden, so oft Sie möchten. Bezahlt ist es schon.`,
 neu ? [["Neue Fassung laden", ladeNeu, true], ["Bisherige Fassung laden", () => hole(gekauft)], wiederBestellen] : [["Etwas ändern", aendereHier, true], ["Webseite laden", () => hole(gekauft)], wiederBestellen]);
+if (!neu && brief.ablage === "einfach") frageAdresse();
 }
 nachher.push(() => { if (gekauft?.stand && hier("briefing") && !kasten.hidden && kastenstand !== standJetzt()) zeigeGekauft(); });
 
@@ -2191,6 +2422,7 @@ if (!gekauft.stand) {
 zeigeKasten("Einen Moment", "Ihr Entwurf wird geladen.", []);
 try {
 const a = await sende("abholen", {sitzung: gekauft.sitzung, oeffnen: true}), r = await a.json();
+if (r.nachkauf) return zeigeAbgelaufen(gekauft, r.nachkauf);
 if (!a.ok || !await uebernimm(r)) return zeigeKasten("Das hat nicht geklappt", r.fehler || "Der Entwurf lässt sich nicht öffnen.", [["Noch einmal", aendereHier, true]]);
 if (ABLAGEN[r.ablage]) aendereBrief({ablage: r.ablage});
 merkeKauf({...gekauft, bis: r.bis, stand: standJetzt()});
@@ -2202,15 +2434,46 @@ async function ladeNeu(e) {
 const b = e.currentTarget; b.disabled = true; b.textContent = "Wird gepackt";
 try {
 await eigeneDa; const {logo: l, fotos, ...felder} = entwurf(), stand = standJetzt(), a = await sende("aendern", {...felder, sitzung: gekauft.sitzung}, {logo: l, fotos});
-if (!a.ok) { const r = await a.json(); zeigeGekauft(); if (r.feld) return fehler(r.fehler, r.feld); return hinweisImKasten(r.fehler); }
+if (!a.ok) { const r = await a.json(); zeigeGekauft(); if (r.nachkauf) return zeigeAbgelaufen(gekauft, r.nachkauf); if (r.feld) return fehler(r.fehler, r.feld); return hinweisImKasten(r.fehler); }
 const zip = await a.blob(), los = () => lade(zip, "webseite.zip"); los(); merkeKauf({...gekauft, stand}); zeigeNeueFassung(a.headers.get("X-Ablage"), los);
 } catch { zeigeGekauft(); hinweisImKasten("Der Server antwortet gerade nicht. Bitte versuchen Sie es gleich noch einmal."); }
 }
 function hinweisImKasten(text) { const p = document.createElement("p"); p.className = "wichtig"; p.setAttribute("role", "alert"); p.textContent = text; $(".knoepfe", kasten).before(p); }
+
+function frageAdresse() {
+if (bildBeimTeilen() || !gekauft?.stand) return;
+const f = document.createElement("form"); f.className = "nachtrag"; f.noValidate = true;
+f.innerHTML = `<p><b>Mit Bild verschicken</b>Steht Ihre Webseite im Internet? Tragen Sie hier die Adresse ein, die Sie dort bekommen haben. Dann erscheint beim Verschicken des Links Ihr Foto.</p><div class="dazu"><label>Adresse Ihrer Webseite<input type="text" inputmode="url" id="nt-adresse" autocomplete="off" maxlength="120" placeholder="beispiel.netlify.app" autocapitalize="off" spellcheck="false"></label><button class="knopf leer">Neue Fassung laden</button></div>`;
+f.addEventListener("submit", e => {
+e.preventDefault(); const i = $("input", f), d = alsHost(i.value); $(".wichtig", kasten)?.remove();
+if (!d) { i.setAttribute("aria-invalid", "true"); i.focus(); return hinweisImKasten("Diese Adresse ist noch nicht vollständig. Am einfachsten kopieren Sie sie oben aus dem Browser."); }
+aendereBrief({angaben: {...brief.angaben, domain: d}}); fuelle(); ladeNeu({currentTarget: $("button", f)});
+});
+kasten.append(f);
+}
 function zeigeNeueFassung(ablage, los) {
 const einfach = ablage === "einfach";
 zeigeKasten("Die neue Fassung ist geladen", einfach ? "So ersetzen Sie die bisherige. Ihre Adresse bleibt gleich." : "Ersetzen Sie damit die bisherigen Dateien bei Ihrem Anbieter.", [...(einfach ? [[`Mein Konto bei ${PLATZ.name} öffnen`, () => window.open(PLATZ.konto, "_blank", "noopener"), true]] : []), ["Datei noch einmal laden", los, !einfach], ...(einfach ? [["Noch gar nicht online?", () => zeigeAnleitung(gekauft.nummer, los)]] : [])]);
 if (einfach) { const l = document.createElement("ol"); l.className = "anleitung"; l.innerHTML = `<li><b>Konto öffnen</b>Melden Sie sich bei ${PLATZ.name} an und wählen Sie dort Ihre Webseite aus. Die Seite ist auf Englisch.</li><li><b>Hineinziehen</b>Ziehen Sie die neue Datei „webseite.zip“ auf das Feld bei „Production deploys“. Hat Ihr Gerät sie schon entpackt, nehmen Sie den Ordner.</li>`; $(".knoepfe", kasten).before(l); }
+frageAdresse(); kasten.focus({preventScroll: true});
+}
+
+function zeigeAbgelaufen(b, v) {
+merkeKauf(b);
+const weiter = async e => {
+const k = e.currentTarget, hk = $("#nk-agb"); $(".wichtig", kasten)?.remove();
+if (!hk.checked) { hk.setAttribute("aria-invalid", "true"); hk.focus(); return hinweisImKasten("Bitte bestätigen Sie die Bedingungen."); }
+k.disabled = true;
+try {
+const r = await (await sende("verlaengern", {sitzung: b.sitzung, zustimmung: true})).json();
+if (r.ok && !r.url) return hole({...b, verlaengert: true});
+if (r.ok && (/^https:\/\/([\w-]+\.)*stripe\.com\//.test(r.url) || /^http:\/\/(localhost|127\.0\.0\.1):/.test(r.url))) { merke(BESTELLUNG, {...b, verlaengert: true}); return location.assign(r.url); }
+hinweisImKasten(r.fehler || "Die Bezahlung ist gerade nicht erreichbar.");
+} catch { hinweisImKasten("Der Server antwortet gerade nicht. Bitte versuchen Sie es gleich noch einmal."); }
+k.disabled = false;
+};
+zeigeKasten(`Die ${v.tage} Tage zum Ändern sind um`, `Ihre Webseite im Internet bleibt, wie sie ist. Möchten Sie noch etwas ändern, geht es für ${geldwort(v.preis, v.waehrung)} weitere ${v.tage} Tage weiter, so oft Sie möchten. Das ist ein einmaliger Preis, nichts verlängert sich von selbst.`, [["Zahlungspflichtig bestellen", weiter, true], ["Nein, danke", verwerfe]]);
+const l = document.createElement("label"); l.className = "haken"; l.innerHTML = `<input type="checkbox" id="nk-agb"><span></span>`; $("span", l).append(...agbText("kauf", "sofort weiter ändern können")); $(".knoepfe", kasten).before(l);
 kasten.focus({preventScroll: true});
 }
 
@@ -2219,7 +2482,7 @@ zeigeKasten("Danke, Ihre Webseite ist fertig", "In drei Schritten steht sie im I
 const l = document.createElement("ol"); l.className = "anleitung";
 l.innerHTML = `<li><b>Datei suchen</b>„webseite.zip“ liegt jetzt bei Ihren Downloads. Hat Ihr Gerät sie schon entpackt, nehmen Sie den Ordner.</li><li><b>Hineinziehen</b>Öffnen Sie ${PLATZ.name} mit dem Knopf unten und ziehen Sie die Datei auf das Feld. Die Seite ist auf Englisch.</li><li><b>Konto anlegen</b>Legen Sie dort gleich ein kostenloses Konto an. Ohne Konto verschwindet die Webseite nach etwa einer Stunde wieder.</li>`;
 $(".knoepfe", kasten).before(l);
-const p = document.createElement("p"); p.className = "klein"; p.textContent = `Bestellung ${nr}. Diese Schritte und den Link zur Datei bekommen Sie auch per E-Mail. Eine eigene Adresse verbinden Sie später in Ihrem Konto. Etwas vergessen? Bis ${tag(gekauft.bis)} ändern Sie alles, ohne neu zu bezahlen.`; kasten.append(p);
+const p = document.createElement("p"); p.className = "klein"; p.textContent = `Bestellung ${nr}. Diese Schritte und den Link zur Datei bekommen Sie auch per E-Mail. Eine eigene Adresse verbinden Sie später in Ihrem Konto. Etwas vergessen? Bis ${tag(gekauft.bis)} ändern Sie alles, ohne neu zu bezahlen.`; kasten.append(p); frageAdresse();
 kasten.focus({preventScroll: true});
 }
 const verwerfe = () => { localStorage.removeItem(BESTELLUNG); merkeKauf(null); kasten.hidden = true; };
@@ -2232,9 +2495,12 @@ const a = await sende("abholen", {sitzung: b.sitzung}), r = a.ok ? {ok: true, on
 if (a.ok && r.online) { const m = await a.json(); 
 const laden = !b.url || !!b.geliefert; merke(BESTELLUNG, {...b, nummer: m.nummer, online: true, geliefert: true}); return oeffneMeine(m.schluessel, {neu: true, laden}); }
 if (r.nummer) b = {...b, nummer: r.nummer};
+if (r.nachkauf) return zeigeAbgelaufen(b, r.nachkauf);
 if (r.verfallen) return zeigeKasten(`Bestellung ${b.nummer || ""} ist abgelaufen`, "Es wurde nichts abgebucht. Ihr Entwurf ist noch da, Sie können ihn neu bestellen.", [["Schließen", verwerfe]]);
 if (!r.ok) return zeigeKasten(`Bestellung ${b.nummer || ""}`, r.fehler || "Der Server antwortet gerade nicht.", [...(r.offen && b.url ? [["Weiter zur Zahlung", () => location.assign(b.url), true], ["Bestellung verwerfen", verwerfe]] : [nochmal])]);
-const zip = await a.blob(), los = () => lade(zip, "webseite.zip"); los();
+const zip = await a.blob(), los = () => lade(zip, "webseite.zip");
+if (b.verlaengert) { const {verlaengert, ...rest} = b; merkeKauf({...rest, geliefert: true, bis: r.bis}); return zeigeGekauft(); }
+los();
 
 merkeKauf({...b, geliefert: true, bis: r.bis});
 
@@ -2263,24 +2529,149 @@ b.disabled = false;
 
 addEventListener("load", async () => {
 if (!DIREKT) return;
-const p = new URLSearchParams(location.search), bezahlt = p.get("bezahlt"), b = holeJSON(BESTELLUNG);
+const p = new URLSearchParams(location.search), bezahlt = p.get("bezahlt"), b = holeJSON(BESTELLUNG); let abgelaufen = null;
 if (bezahlt || p.has("abgebrochen")) { p.delete("bezahlt"); p.delete("abgebrochen"); history.replaceState(null, "", location.pathname + (p.size ? "?" + p : "") + location.hash); }
 
 if (schluesselAusLink) oeffneMeine(schluesselAusLink);
 else if (bezahlt && /^cs_\w+$/.test(bezahlt) && b?.sitzung !== bezahlt) hole({sitzung: bezahlt, zeit: Date.now()});
 else if (b?.sitzung && b.geliefert && !bezahlt) {
-if (Date.now() > (b.bis || b.zeit + TAG30)) verwerfe();
+if (Date.now() > (b.bis || b.zeit + TAG30)) { if (b.online) verwerfe(); else abgelaufen = b; }
 else if (b.online) zeigeKasten("Ihre Webseite", "Sie können sie hier weiter bearbeiten.", [["Webseite ändern", () => hole(b), true], ["Ausblenden", () => { kasten.hidden = true; }]]);
 else { merkeKauf(b); zeigeGekauft(); }
 } else if (b?.sitzung) hole(b);
 try {
 const r = await (await fetch(ANBIETER.server + "status")).json();
+zaehlt = !!r.zaehler;
+if (abgelaufen) r.nachkauf ? zeigeAbgelaufen(abgelaufen, r.nachkauf) : verwerfe();
 if (r.kauf && ANBIETER.agb) { verkauf = r; ANBIETER.preise = {...ANBIETER.preise, code: r.preis, waehrung: r.waehrung}; }
 
 if (r.online && ANBIETER.agb && !ANBIETER.widerruf) { gehostet = true; ordneWege(); verkauf2 = {...r.online, testbetrieb: r.testbetrieb}; ANBIETER.preise = {...ANBIETER.preise, online: r.online.preis, waehrung: r.waehrung}; $("#vergessen").hidden = false; }
 if (verkauf || verkauf2) { zeichneInhalt(); nachher.forEach(f => f()); }
 } catch {}
 });
+}
+
+
+{
+const HILFE = "handbuch-hilfe", gemerktes = holeJSON(HILFE) || {}, d = $("#helfer"), f = $("#hform");
+let antworten = pruefeAntworten(gemerktes.h), weg = "schnell", runde = 0, auswahl4 = [];
+
+const eingesetzt = new Set(Array.isArray(gemerktes.s) ? gemerktes.s.filter(t => typeof t === "string").slice(-600) : []);
+const merkeHilfe = () => merke(HILFE, {h: antworten, s: [...eingesetzt].slice(-600)});
+const darf = t => LATEIN.test(t) || eingesetzt.has(t);
+const hatEigenes = () => WEB.frei && WEB.seiten.some(s => s.teile.some(t => Object.values(t.x).some(w => w && !darf(w)) || Object.values(t.b).some(id => EIGENE.has(id))));
+const marken = (attr, liste, an) => liste.map(([id, n]) => `<button type="button" data-${attr}="${esc(id)}" aria-pressed="${an(id)}">${esc(n)}</button>`).join("");
+
+
+function zeichneFragen() {
+const b = finde(BRANCHEN, brief.branche), feier = brief.branche === "feier", person = brief.branche === "ich", schnell = weg === "schnell";
+$("#he-titel").textContent = schnell ? "Schnell zum Entwurf" : "Texte vorschlagen lassen";
+for (const e of $$("[data-fuer]", d)) e.hidden = e.dataset.fuer !== weg;
+$("#h-branche").innerHTML = marken("hb", BRANCHEN.map(x => [x.id, x.name]), id => id === brief.branche);
+if (document.activeElement !== $("#h-name")) $("#h-name").value = brief.name; $("#h-name").placeholder = b?.beispiel || "Bäckerei Lorem";
+const da = antworten.angebot.map(([n]) => n);
+$("#h-angebotfeld").hidden = !b || feier; $("#h-angebotfrage").textContent = person ? "Was können Sie?" : brief.branche === "verein" ? "Was gibt es bei Ihnen zu erleben?" : "Was bieten Sie an?";
+$("#h-vorschlaege").innerHTML = marken("ha", (ANGEBOTE[brief.branche] || []).map(([n]) => [n, n]), n => da.includes(n));
+$("#h-angebot").innerHTML = antworten.angebot.map(([n, p], i) => `<li><span>${esc(n)}</span>${person ? "" : `<input type="text" data-hp="${i}" maxlength="20" value="${esc(p)}" inputmode="decimal" placeholder="Preis, wenn Sie möchten" aria-label="Preis für ${esc(n)}">`}<button type="button" data-hweg="${i}" aria-label="${esc(n)} entfernen"><svg viewBox="0 0 10 10" width="12" aria-hidden="true"><path d="M1 1l8 8M9 1 1 9" stroke="currentColor" stroke-width="1.6"/></svg></button></li>`).join("");
+$("#h-wertefeld").hidden = feier; $("#h-werte").innerHTML = marken("hw", WERTE.map(w => [w.id, w.name]), id => antworten.werte.includes(id));
+$("#h-wer").hidden = feier || person; $("#h-stimme").innerHTML = marken("hi", [["wir", "Wir sind mehrere"], ["ich", "Ich arbeite allein"]], id => (id === "ich") === antworten.ich);
+$("#h-seitfeld").hidden = person; $("#h-seitfeld span").textContent = feier ? "Wann wird gefeiert?" : "Seit welchem Jahr gibt es Sie?"; $("#h-seit").placeholder = feier ? "Samstag, 12. Juni" : "1998"; if (document.activeElement !== $("#h-seit")) $("#h-seit").value = antworten.seit;
+const zeiten = b?.eigen?.zeiten?.slice(1) || ["Montag bis Freitag", "Samstag", "Sonntag"];
+$("#h-mehr").hidden = schnell || person; $("#h-mehr summary").textContent = feier ? "Uhrzeiten" : "Öffnungszeiten und Menschen";
+$$("[data-hz]", d).forEach((e, i) => { e.parentElement.firstChild.data = zeiten[i]; e.placeholder = feier ? "14 Uhr" : ["9 bis 18 Uhr", "10 bis 14 Uhr", "geschlossen"][i]; if (document.activeElement !== e) e.value = antworten.zeiten[i]; });
+$("#h-leutefeld").hidden = feier; if (document.activeElement !== $("#h-leute")) $("#h-leute").value = antworten.leute;
+$("#h-los").textContent = schnell ? "Vier Entwürfe ansehen" : "Texte einsetzen"; $("#h-los").disabled = !b;
+$("#h-hinweis").textContent = !b ? "Wählen Sie zuerst, wofür die Webseite ist." : schnell && hatEigenes() ? "Ihre eigenen Texte und Fotos bleiben, wie sie sind." : "";
+}
+function setzeAntwort(teil) { antworten = pruefeAntworten({...antworten, ...teil}); merkeHilfe(); zeichneFragen(); }
+
+const halte = (b, tu) => { const a = ["hb", "ha", "hw", "hi"].find(k => k in b.dataset), w = b.dataset[a]; tu(); $$(`[data-${a}]`, d).find(x => x.dataset[a] === w)?.focus({preventScroll: true}); };
+f.addEventListener("click", e => {
+const b = e.target.closest("button"); if (!b) return; const {hb, ha, hw, hi, hweg} = b.dataset;
+if (hb) halte(b, () => { const alt = (ANGEBOTE[brief.branche] || []).map(([n]) => n); if (hb !== brief.branche) antworten.angebot = antworten.angebot.filter(([n]) => !alt.includes(n)); aendereBrief({branche: hb}); setzeAntwort({}); });
+if (ha) halte(b, () => setzeAntwort({angebot: antworten.angebot.some(([n]) => n === ha) ? antworten.angebot.filter(([n]) => n !== ha) : [...antworten.angebot, [ha, ""]]}));
+if (hw) halte(b, () => { if (!antworten.werte.includes(hw) && antworten.werte.length >= 3) return melde("Drei Worte genügen. Nehmen Sie zuerst eines heraus."); setzeAntwort({werte: wechsle(antworten.werte, hw)}); });
+if (hi) halte(b, () => setzeAntwort({ich: hi === "ich"}));
+if (hweg) { setzeAntwort({angebot: antworten.angebot.filter((_, i) => i !== +hweg)}); ($(`[data-hweg="${Math.min(+hweg, antworten.angebot.length - 1)}"]`, d) || $("#h-neu")).focus({preventScroll: true}); }
+if (b.id === "h-dazu") nimmDazu();
+});
+function nimmDazu() { const e = $("#h-neu"), n = e.value.trim().slice(0, 40); if (!n) return e.focus(); if (!antworten.angebot.some(([x]) => x.toLowerCase() === n.toLowerCase())) { if (antworten.angebot.length >= 12) return melde("Zwölf Einträge sind das Höchste."); setzeAntwort({angebot: [...antworten.angebot, [n, ""]]}); } e.value = ""; e.focus(); }
+$("#h-neu").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); nimmDazu(); } });
+f.addEventListener("input", e => {
+const i = e.target, {hp, hz} = i.dataset;
+if (i.id === "h-name") { aendereBrief({name: i.value}); fuelle(); }
+if (i.id === "h-seit") setzeAntwort({seit: i.value});
+if (i.id === "h-leute") setzeAntwort({leute: i.value});
+if (hp) { antworten.angebot[hp][1] = i.value; merkeHilfe(); }
+if (hz) setzeAntwort({zeiten: antworten.zeiten.map((w, n) => n === +hz ? i.value : w)});
+});
+
+function oeffneHelfer(w) { weg = w; zeigeWahl(false); zeichneFragen(); $("#h-ki").open = false; $("#h-kistand").textContent = ""; d.showModal(); d.scrollTop = 0; $("#he-titel").focus({preventScroll: true}); }
+$("#schnell-auf").addEventListener("click", () => oeffneHelfer("schnell"));
+$("#texte-auf").addEventListener("click", () => oeffneHelfer("texte"));
+function zeigeWahl(an) { $("#h-wahl").hidden = !an; f.hidden = an; $("#h-ki").hidden = an || weg !== "texte"; }
+
+
+
+function variante(n) {
+const reihe = rangliste(), s = ausStil(reihe[n % reihe.length]), lauf = Math.floor(n / reihe.length); if (!lauf) return mitLogofarbe(s);
+const p = PALETTEN[(n * 5 + lauf) % PALETTEN.length], raster = RASTER.filter(r => r.id !== "auto");
+return repariere(pruefe({...s, ...farbenVon(p), he: KOPFBEREICHE[(n + lauf) % KOPFBEREICHE.length].id, gr: raster[(n * 3 + lauf) % raster.length].id}));
+}
+
+const neueTexte = () => schreibeTexte(hatEigenes() ? WEB : vorlageWeb(brief), INHALT, antworten, darf);
+const entwuerfe4 = $$("#h-entwuerfe .kachel").map(b => { const i = $("div", b); i.inert = true; i.style.width = "1200px"; kachelmass.observe(i.parentElement); return {b, v: schatten(i)}; });
+function maleWahl() {
+const {web} = neueTexte();
+auswahl4 = entwuerfe4.map(({b, v}, i) => { const s = variante(runde * 4 + i); v.css.textContent = baueCSS({...s, fx: s.fx.filter(x => x !== "einblenden")}); setzHTML(v.inhalt, baueSeite(s, INHALT, {web, kurz: true})); $("b", b).textContent = nenn("stil", finde(STILE, s.st)); return s; });
+}
+f.addEventListener("submit", e => {
+e.preventDefault(); if (!brief.branche) return;
+if (weg === "texte") return setzeTexte();
+runde = 0; maleWahl(); zeigeWahl(true); d.scrollTop = 0; $("#h-frage").focus({preventScroll: true});
+});
+$("#h-andere").addEventListener("click", () => { runde++; maleWahl(); $("#h-wahl").scrollIntoView({block: "start"}); $("#h-frage").focus({preventScroll: true}); });
+$("#h-zurueck").addEventListener("click", () => { zeigeWahl(false); $("#h-los").focus(); });
+$("#h-entwuerfe").addEventListener("click", e => {
+const b = e.target.closest(".kachel"); if (!b) return; const s = auswahl4[entwuerfe4.findIndex(x => x.b === b)];
+uebernimmTexte(s); zaehle("schnell"); merkeWahl(); d.close(); zumStudio("Ihr Entwurf steht. Jetzt können Sie alles anpassen.");
+});
+function uebernimmTexte(stil = z) {
+const {web, gesetzt} = neueTexteFuer(stil); for (const t of gesetzt) eingesetzt.add(t); merkeHilfe();
+WEB = {...web, frei: true}; seiteNr = 0; wahl = -1; neben = ""; markup = ""; setze(stil); return gesetzt.length;
+}
+const neueTexteFuer = stil => stil === z ? schreibeTexte(WEB, INHALT, antworten, darf) : neueTexte();
+function setzeTexte() {
+const vorher = beispiele().texte, n = uebernimmTexte(), rest = beispiele().texte; zaehle("texte"); d.close(); frischeProben(0);
+melde(!n ? "Dafür fehlen noch Angaben." : rest ? `Texte eingesetzt. Noch ${zahlwort(rest, "Beispiel", "Beispiele")} übrig.` : vorher ? "Alle Beispieltexte sind ersetzt." : "Texte erneuert.");
+}
+
+
+
+function stellen() {
+const aus = [];
+WEB.seiten.forEach((s, nr) => { const v = document.createElement("template"); v.innerHTML = baueSeite(z, INHALT, {nr, edit: true});
+for (const e of $$("[data-teil] [data-t]", v.content)) {
+const i = +e.closest("[data-teil]").dataset.teil, t = s.teile[i], k = e.dataset.t, jetzt = e.textContent.trim(); if (!darf(jetzt) || antworten.angebot.some(([n]) => n === jetzt) || /^(Muster|\d)/.test(jetzt) || t.t === "zeiten" || t.t === "team" || t.t === "zitat" || k.startsWith("e") || t.t === "produkte" && k.startsWith("p")) continue;
+const nrEintrag = k.match(/\d+$/)?.[0], titel = nrEintrag && !k.startsWith("t") && $(`[data-t="t${nrEintrag}"]`, e.closest("[data-teil]"))?.textContent.trim(), gross = /^(H1|H2)$/.test(e.closest("h1,h2")?.tagName || ""), klein = !!e.closest("h3,summary,a");
+aus.push({nr, i, k, max: gross ? 45 : klein ? 30 : e.matches(".vorspann") ? 140 : nrEintrag && t.n !== 0 || titel ? 120 : 320, was: `${nenn("teil", finde(TEILE, t.t))} auf der Seite „${s.n}“, ${gross ? "Überschrift" : klein ? "kurzer Titel" : titel ? `Text zu „${titel}“` : "Text"}`});
+} });
+return aus.slice(0, 120);
+}
+let gefragt = [];
+$("#h-kikopie").addEventListener("click", () => {
+gefragt = stellen(); if (!gefragt.length) { $("#h-kistand").textContent = "Es gibt keine Beispieltexte mehr. Alles ist schon von Ihnen."; return; }
+kopiere(kiAuftrag(gefragt, INHALT, antworten), "Kopiert. Fügen Sie es jetzt in Ihr KI-Programm ein.");
+$("#h-kistand").textContent = `Kopiert, ${zahlwort(gefragt.length, "Text", "Texte")}. Ohne Ihre Anschrift, E-Mail und Telefonnummer.`; $("#h-kiantwort").focus();
+});
+$("#h-kinimm").addEventListener("click", () => {
+const stand = $("#h-kistand"); if (!gefragt.length) { stand.textContent = "Kopieren Sie zuerst den Auftrag, dann passt die Antwort zu Ihrer Webseite."; return; }
+const a = liesAntwort($("#h-kiantwort").value, gefragt.length); if (!a.size) { stand.textContent = "Darin stehen keine nummerierten Texte. Kopieren Sie bitte die ganze Antwort, mit den Zahlen davor."; return; }
+for (const t of a.values()) eingesetzt.add(t); merkeHilfe(); const frage = gefragt;
+bauWeb(w => { for (const [n, t] of a) { const x = frage[n - 1], p = w.seiten[x.nr]?.teile[x.i]; if (p && (p.x[x.k] === undefined || darf(p.x[x.k]))) p.x[x.k] = t; } });
+$("#h-kiantwort").value = ""; gefragt = []; d.close(); melde(`${zahlwort(a.size, "Text", "Texte")} eingesetzt. Lesen Sie bitte alles einmal durch.`);
+});
+SCHNELL = () => oeffneHelfer("schnell");
 }
 
 

@@ -8,7 +8,7 @@
   "preview_urls": false,
   "assets": {"directory": "./seite", "binding": "ASSETS", "run_worker_first": true},
   "send_email": [{"name": "MAIL"}],
-  // Bezahlte Entwürfe, verschlüsselt und höchstens 31 Tage, dazu die Webseiten von Kunden. Den Speicher legt wrangler beim ersten Hochladen selbst an.
+  // Bezahlte Entwürfe, verschlüsselt und höchstens 31 Tage (mit NACHKAUF_PREIS ein Jahr länger), dazu die Webseiten von Kunden. Den Speicher legt wrangler beim ersten Hochladen selbst an.
   "kv_namespaces": [{"binding": "ABLAGE"}],
   // Je Anschluss und Weg 6 Anfragen in der Minute, insgesamt 60
   "ratelimits": [
@@ -27,6 +27,8 @@
     "SEITEN_ANBIETER": "",  // Name und Anschrift des Betreibers, steht in der Datenschutzerklärung jeder Kundenseite
     "GESPERRT": "",         // Namen gesperrter Webseiten, mit Komma getrennt
     "PREIS": "19.99",   // Endpreis mit Steuer für die fertige Webseite. Gilt auch beim Bezahlen. Leer: kein Sofortkauf
+    "NACHKAUF_PREIS": "", // nach den 30 Tagen noch einmal 30 Tage ändern, z. B. "9.00". Leer: aus. Entwürfe bleiben dann ein Jahr länger gespeichert, das gehört in deine Datenschutzerklärung
+    "ZAEHLER": "",        // "1": jeden Montag eine E-Mail, wie viele Besucher welchen Schritt geöffnet haben. Nur Summen, ohne Cookies und ohne Namen
     "WAEHRUNG": "EUR",  // EUR oder CHF
     "SICHERHEITSKONTAKT": ""  // z. B. "mailto:sicherheit@example.com", ergibt /.well-known/security.txt
   }

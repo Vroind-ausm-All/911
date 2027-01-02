@@ -11,6 +11,7 @@
    60 Tage nach dem Ende der Laufzeit löscht sich alles davon selbst. */
 import {FEHLT, SICHERKOPF, alsAdresse, baueOnline, baueWebseite, fehlendeAngaben} from "./generator.js";
 import {Halt, KOPF, alsText64, bremse, einstellungen, enc, entwurf, fach, formular, geld, istMail, json, lies, nimm, nummer, sende, stripe, zeile, zurKasse} from "./gemein.js";
+import {berichte} from "./zaehler.js";
 
 const TAG = 864e5, NACHFRIST = 60;
 const VERGEBEN = new Set("www mail smtp imap pop ftp ns1 ns2 mx1 api app admin baukasten werkstatt status hilfe support login konto cdn static assets autodiscover autoconfig webmail vpn intern".split(" "));
@@ -162,7 +163,7 @@ export async function vergessen(anfrage, u, e) {
 
 /* Erinnert 30 und 7 Tage vor dem Ende */
 export async function pflege(u, jetzt = Date.now()) {
-  const e = einstellungen(u); if (!e.online) return;
+  await berichte(u, jetzt); const e = einstellungen(u); if (!e.online) return;
   for (let cursor, mehr = true; mehr;) {
     const l = await u.ABLAGE.list({prefix: "seite-", cursor}); cursor = l.cursor; mehr = !l.list_complete;
     for (const {name} of l.keys) {

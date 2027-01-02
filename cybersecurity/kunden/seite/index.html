@@ -8,12 +8,11 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23f7f7f4'/><path d='M4 40l92-5v26L4 66z' fill='%23ff4a36'/><circle cx='66' cy='58' r='26' fill='%23006d77' style='mix-blend-mode:multiply'/></svg>">
 <link rel="preload" href="marke/special-gothic-expanded.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="marke/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="app.css?1df4a04107">
+<link rel="stylesheet" href="app.css?934fbef5b6">
 </head>
 <body>
-<a class="sprung" href="#ablauf">Direkt zur Auswahl</a>
-
 <header class="leiste">
+  <a class="sprung" href="#ablauf">Direkt zur Auswahl</a>
   <a class="marke" id="marke"><span id="markenname">Webseite selbst gestalten</span><i></i></a>
   <nav aria-label="Schritte"><ol id="schritte"></ol></nav>
   <button id="spaeter-auf" type="button" class="merken">Später weiter</button>
@@ -27,6 +26,7 @@
   <h1 class="tief" data-t="Worum geht es?" tabindex="-1"><span>Worum geht es?</span></h1>
   <p class="einstieg">Ihre Webseite entsteht, während Sie auswählen. Sie können nichts kaputt machen und alles später ändern.</p>
   <p class="klein" id="s-preis" hidden></p>
+  <div class="abkuerzung"><p><b>Es soll schnell gehen?</b>Beantworten Sie ein paar kurze Fragen und wählen Sie aus vier fertigen Webseiten. Mit Texten, in rund einer Minute.</p><button type="button" class="knopf" id="schnell-auf">Schnell zum Entwurf</button></div>
   <div class="namensfeld"><label>Wie soll die Webseite heißen?<input type="text" id="s-name" maxlength="80" autocomplete="off" placeholder="Bäckerei Lorem"></label>
     <canvas id="wand" class="wand" data-zeilen="2" aria-hidden="true"></canvas></div>
   <fieldset><legend>Wofür ist sie?</legend><div class="marken" id="s-branche"></div></fieldset>
@@ -83,6 +83,14 @@
     <div class="zugfeld"><span>eng</span><input type="range" id="z-d" min="8" max="44" step="2" aria-label="Von eng bis luftig"><span>luftig</span></div>
     <div class="zugfeld"><span>eckig</span><input type="range" id="z-r" min="0" max="48" step="2" aria-label="Von eckig bis weich"><span>weich</span></div>
   </div>
+  <details class="vertiefung" id="genauer"><summary>Für alle, die es genau haben möchten</summary>
+    <div class="zuege">
+      <div class="zugfeld" id="l-sp"><span>wenige</span><input type="range" id="z-sp" min="2" max="4" step="1" aria-label="Wie viele Kacheln nebeneinander, von wenigen bis vielen"><span>viele</span></div>
+      <div class="zugfeld"><span>ohne Linien</span><input type="range" id="z-bw" min="0" max="6" step="1" aria-label="Linien, von keinen bis kräftig"><span>kräftig</span></div>
+    </div>
+    <div class="marken" id="s-tiefe" role="group" aria-label="Kacheln"><button type="button" data-sh="keine">liegend</button><button type="button" data-sh="weich">schwebend</button><button type="button" data-sh="hart">ausgestanzt</button></div>
+    <p>Jeden Abschnitt können Sie auch einzeln einstellen: Ausrichtung, Breite, Abstände, Überschrift, Form der Fotos und die Reihenfolge jeder Kachel.</p>
+    <button type="button" class="knopf leer" id="fein-auf">Abschnitte einzeln einstellen</button></details>
 </section>
 
 <section class="schritt" data-schritt="bewegung" data-kurz="Bewegung" hidden>
@@ -94,6 +102,7 @@
 <section class="schritt" data-schritt="inhalt" data-kurz="Inhalt" hidden>
   <h1 class="tief" data-t="Was soll darauf stehen?" tabindex="-1"><span>Was soll darauf stehen?</span></h1>
   <p class="einstieg">Klicken Sie in der Vorschau auf einen Text und schreiben Sie los. Klicken Sie auf ein Foto, um es zu tauschen. „Nächster Text“ führt Sie der Reihe nach durch alles, was noch Beispiel ist. Was Sie leeren, erscheint nicht auf der Webseite.</p>
+  <div class="abkuerzung"><p><b>Ihnen fehlen die Worte?</b>Aus wenigen Stichworten entstehen echte Sätze. Was Sie selbst geschrieben haben, bleibt.</p><button type="button" class="knopf" id="texte-auf">Texte vorschlagen lassen</button></div>
   <div id="aufbau" class="tafel">
     <section><h2>Ihre Seiten</h2><ul id="seitenliste" class="zeilen"></ul>
       <details id="seite-neu"><summary class="knopf leer">Seite hinzufügen</summary><div class="marken" id="seitenvorlagen"></div></details></section>
@@ -123,7 +132,8 @@
 <section class="schritt" data-schritt="adresse" data-kurz="Adresse" hidden>
   <h1 class="tief" data-t="Wie findet man Sie?" tabindex="-1"><span>Wie findet man Sie?</span></h1>
   <div class="namensfeld" id="wunschfeld" hidden><label>Ihre Wunschadresse<span class="wunsch"><input type="text" id="a-wunsch" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="wunsch-stand"><span id="wunsch-ende"></span></span></label><p id="wunsch-stand" role="status"></p></div>
-  <label class="gross" id="domainfeld"><span id="domain-frage">Welche Adresse soll Ihre Webseite haben?</span><input type="text" data-angabe="domain" id="a-domain" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="www.beispiel.de"></label>
+  <label class="gross" id="domainfeld"><span id="domain-frage">Welche Adresse soll Ihre Webseite haben?</span><input type="text" data-angabe="domain" id="a-domain" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="www.beispiel.de" aria-describedby="domain-stand"></label>
+  <p id="domain-stand" class="wichtig" role="status"></p>
   <div class="sichtbar"><label class="haken"><input type="checkbox" id="a-verborgen"> Nicht in Suchmaschinen zeigen</label>
     <p class="klein" id="verborgen-text" hidden>Wer die Adresse kennt, kann die Webseite trotzdem öffnen. Schreiben Sie nichts Vertrauliches hinein.</p></div>
   <div class="fundorte" aria-hidden="true">
@@ -201,6 +211,29 @@
   <button type="button" class="knopf" id="f-weiter">Weiter</button>
 </div></nav>
 
+<dialog id="helfer" aria-labelledby="he-titel"><div class="dialogkopf"><h3 id="he-titel" tabindex="-1"></h3><button type="button" class="knopf leer" data-zu>Schließen</button></div>
+  <form id="hform" class="hform" autocomplete="off">
+    <fieldset data-fuer="schnell"><legend>Wofür ist die Webseite?</legend><div class="marken" id="h-branche"></div></fieldset>
+    <div class="felder" data-fuer="schnell"><label>Wie soll sie heißen?<input type="text" id="h-name" maxlength="80"></label><label>Postleitzahl und Ort<input type="text" data-angabe="ort" placeholder="12345 Musterstadt"></label></div>
+    <fieldset id="h-angebotfeld"><legend id="h-angebotfrage">Was bieten Sie an?</legend><div class="marken" id="h-vorschlaege"></div>
+      <div class="dazu"><label>Fehlt etwas?<input type="text" id="h-neu" maxlength="40"></label><button type="button" class="knopf leer" id="h-dazu">Hinzufügen</button></div>
+      <ul id="h-angebot" class="angebotsliste"></ul></fieldset>
+    <fieldset id="h-wertefeld"><legend>Welche Worte passen zu Ihnen? Höchstens drei.</legend><div class="marken" id="h-werte"></div></fieldset>
+    <fieldset id="h-wer"><legend>Wer spricht auf der Webseite?</legend><div class="marken" id="h-stimme"></div></fieldset>
+    <label id="h-seitfeld" class="kurzfeld"><span></span><input type="text" id="h-seit" maxlength="40"></label>
+    <details class="vertiefung" id="h-mehr"><summary></summary><div class="felder"><label>Erste<input type="text" data-hz="0" maxlength="40"></label><label>Zweite<input type="text" data-hz="1" maxlength="40"></label><label>Dritte<input type="text" data-hz="2" maxlength="40"></label>
+      <label class="breit" id="h-leutefeld">Wer arbeitet bei Ihnen? Je Zeile eine Person<textarea id="h-leute" rows="3" maxlength="600" placeholder="Lorem Ipsum, Küche"></textarea></label></div></details>
+    <div><div class="knoepfe"><button class="knopf gross" id="h-los"></button></div><p class="klein" id="h-hinweis" role="status"></p>
+      <p class="klein">Preise, Namen und Uhrzeiten denkt sich hier niemand aus. Was Sie nicht angeben, bleibt als Beispiel stehen und wird Ihnen angezeigt. Lesen Sie die Vorschläge bitte durch, sie erscheinen unter Ihrem Namen.</p></div>
+  </form>
+  <section id="h-wahl" class="hwahl" aria-labelledby="h-frage" hidden><h4 id="h-frage" tabindex="-1">Welche Webseite gefällt Ihnen?</h4>
+    <div class="kacheln" id="h-entwuerfe"><button type="button" class="kachel"><span class="kachelbild" data-breite="1200"><div></div></span><b></b></button><button type="button" class="kachel"><span class="kachelbild" data-breite="1200"><div></div></span><b></b></button><button type="button" class="kachel"><span class="kachelbild" data-breite="1200"><div></div></span><b></b></button><button type="button" class="kachel"><span class="kachelbild" data-breite="1200"><div></div></span><b></b></button></div>
+    <div class="knoepfe"><button type="button" class="knopf" id="h-andere">Vier andere zeigen</button><button type="button" class="knopf leer" id="h-zurueck">Antworten ändern</button></div></section>
+  <details class="vertiefung" id="h-ki"><summary>Lieber mit Ihrem eigenen KI-Programm?</summary>
+    <ol class="anleitung"><li><b>Auftrag kopieren</b>Darin stehen Ihre Stichworte und welche Texte fehlen.<div class="knoepfe"><button type="button" class="knopf leer" id="h-kikopie">Auftrag kopieren</button></div></li>
+      <li><b>Dort einfügen</b>Öffnen Sie das Programm, das Sie sonst nutzen, fügen Sie den Auftrag ein und kopieren Sie die Antwort.</li>
+      <li><b>Antwort hierher</b><label>Ganze Antwort einfügen<textarea id="h-kiantwort" rows="5"></textarea></label><div class="knoepfe"><button type="button" class="knopf leer" id="h-kinimm">Antwort einsetzen</button></div></li></ol>
+    <p id="h-kistand" role="status"></p><p class="klein">Von hier aus wird nichts verschickt. Für Ihr KI-Programm gelten die Regeln seines Anbieters.</p></details></dialog>
 <dialog id="teildialog" aria-labelledby="td-titel"><div class="dialogkopf"><h3 id="td-titel">Was soll dazukommen?</h3><button type="button" class="knopf leer" data-zu>Schließen</button></div><div id="teilwahl" class="teilwahl"></div></dialog>
 <dialog id="fotodialog" aria-labelledby="fd-titel"><div class="dialogkopf"><h3 id="fd-titel">Welches Foto?</h3><button type="button" class="knopf leer" data-zu>Schließen</button></div>
   <div class="fotokopf"><div><label class="knopf" for="foto-datei">Eigenes Foto hochladen</label><input type="file" id="foto-datei" class="unsichtbar" accept="image/png,image/jpeg,image/webp"></div>
@@ -227,6 +260,6 @@
 <p class="altbrowser" id="altbrowser" hidden>Ihr Browser ist zu alt für diese Seite. Bitte aktualisieren Sie ihn oder nehmen Sie eine neue Fassung von Chrome, Safari, Firefox, Edge oder Samsung Internet.</p>
 <script src="alt.js"></script>
 <script src="config.js"></script>
-<script src="app.js?e2aac8f6b8"></script>
+<script src="app.js?b37b9cf43c"></script>
 </body>
 </html>

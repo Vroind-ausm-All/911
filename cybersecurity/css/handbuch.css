@@ -124,7 +124,7 @@ button:disabled{opacity:.4;cursor:default}
 .tafel>section h3{font-size:1.25rem;margin-bottom:10px;overflow-wrap:anywhere}
 .zeilen{list-style:none;margin:0 0 12px;padding:0}
 .zeilen li{border-bottom:1px solid var(--linie-h)}
-.zeilen li[draggable]{cursor:grab}
+.zeile[draggable]{cursor:grab}
 .zeilen .ziel{box-shadow:inset 0 3px var(--rot)}.zeilen .ziel.danach{box-shadow:inset 0 -3px var(--rot)}
 .zeile{display:flex;align-items:stretch;min-height:46px}
 .zeile button{border:0;background:none;padding:0}
@@ -138,6 +138,13 @@ button:disabled{opacity:.4;cursor:default}
 .einstellung summary{cursor:pointer;font-size:15px;font-weight:600;padding:6px 0}
 .einstellung details label{display:block;margin-top:10px;font-weight:400;overflow-wrap:anywhere}
 .feldname{display:block;font-size:15px;font-weight:600;margin-bottom:6px}
+.feinliste{display:grid;gap:16px;padding:8px 0 4px}.feinliste .knoepfe{margin:0;gap:8px}.feinliste .knopf{min-height:44px;padding:0 14px;font-size:15px}
+.einstellung .marken{gap:6px;margin-top:6px}.einstellung .marken button{min-height:44px;padding:0 12px;font-size:15.5px}
+.einstellung summary i{display:inline-grid;place-items:center;min-width:22px;height:22px;margin-left:6px;padding:0 6px;border-radius:11px;background:var(--tinte-h);color:var(--grund);font:700 13px/1 inherit;font-style:normal}
+.einstellung .zugfeld{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;min-height:44px;font-size:15.5px;font-weight:400}.einstellung .zugfeld input{width:100%;min-width:0;height:44px;margin:0}
+.folge{margin:6px 0 0;padding:0;list-style:none}.folge li{display:flex;align-items:center;gap:2px;min-height:46px;border-top:1px solid var(--linie-h);border-bottom:0}
+.folge span{flex:1;min-width:0;padding-left:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15.5px}.folge img{flex:none;width:44px;height:33px;object-fit:cover}
+.folge button{flex:none;display:grid;place-items:center;width:40px;height:44px;padding:0;border:0;background:none}.folge button:not(:disabled):hover{background:var(--linie-h);color:var(--rot-text)}.folge svg{width:16px;fill:none;stroke:currentColor;stroke-width:2}
 .gruende{display:flex;gap:10px}
 .gruende button{width:44px;height:44px;padding:0;border:1px solid var(--leise-h)}
 .gruende button[aria-pressed=true]{outline:3px solid var(--rot);outline-offset:2px}

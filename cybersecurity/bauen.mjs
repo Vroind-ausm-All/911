@@ -34,7 +34,7 @@ function quelltext(p) {
   let t = ohneWerkstatt(text(p));
   if (p === "js/daten.js") t = t.replace(/(\{id:"[a-z]+", )name:"[^"]*", (?=(?:text|fest|gruppe):)/g, "$1").replace(/\b(?:text|tipp|nicht|gut):"[^"]*",?/g, "");
   if (/^js\/(bau|seiten)\.js$/.test(p)) t = t.replace(/(\{id: ?"[a-z]+"), name: ?"[^"]*"(?=\})/g, "$1");
-  if (p === "js/studio.js") t = t.replace("/*#kunde.js*/", () => text("js/kunde.js"));
+  if (p === "js/studio.js") t = t.replace("/*#kunde.js*/", () => text("js/kunde.js") + "\n" + text("js/schnell.js"));
   return knapp(t);
 }
 
@@ -84,11 +84,11 @@ export function pruefeEntwurf(code) {
   return z && w ? {z, web: w.web, name: w.name, slogan: w.slogan, branche: w.branche, a: w.a} : null;
 }
 /* Mehrere Bestellungen können zugleich laufen. EIGENE ist deshalb nur gefüllt, solange packe() ohne Pause arbeitet. */
-export async function baueWebseite({z, web, name, slogan, branche, a, ziel, logo, fotos, hole}) {
+export async function baueWebseite({z, web, name, slogan, branche, a, ziel, logo, fotos, aendern, hole}) {
   let lauf;
   try {
     fotos.forEach((d, id) => EIGENE.set(id, {blob: new Blob([d])}));
-    lauf = packe({z, web, m: {name, slogan, branche, a, ablage: ziel, logo: logo && {url: "bilder/logo.png", ton: logo.ton, daten: logo.daten}}, hole});
+    lauf = packe({z, web, m: {name, slogan, branche, a, ablage: ziel, aendern, logo: logo && {url: "bilder/logo.png", ton: logo.ton, daten: logo.daten}}, hole});
   } finally { EIGENE.clear(); }
   const {dateien: liste, fehlt} = await lauf;
   return {blob: baueZip(liste), fehlt, seiten: web.seiten.length};
