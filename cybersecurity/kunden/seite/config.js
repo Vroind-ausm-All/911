@@ -22,12 +22,12 @@ const ANBIETER = {
      null heißt: Preis auf Anfrage. 0 heißt: im Grundpreis enthalten. */
   preise: {
     waehrung: "EUR",
-    code: null,    // fertige Webseite als Dateien, für das eigene Konto des Kunden. Beim direkten Verkauf gilt PREIS aus wrangler.jsonc
+    code: 19.99,   // fertige Webseite als Dateien, selbst gestaltet und selbst online gestellt. Endpreis mit Steuer. Beim direkten Verkauf gilt PREIS aus wrangler.jsonc
     online: null,  // nur wenn du Webseiten selbst hostest. Beim direkten Verkauf gilt SEITEN_PREIS
     grund: null,   // Webseite mit Stil, Schriften und Raster
     seite: null,   // je Unterseite
     effekt: null,  // je Effekt
     funktion: {kontakt: null, login: null, shop: null, buchung: null, suche: null, upload: null, ki: null, import: null, kommentar: null},
-    hinweis: ""    // z. B. "inkl. MwSt."
+    hinweis: "einmalig"  // steht hinter dem Preis, z. B. "einmalig, inkl. MwSt."
   }
 };

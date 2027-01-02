@@ -1,19 +1,19 @@
 const SCHRIFTEN = [
-{id:"intertight",  name:"Inter Tight",      datei:"inter-tight",      min:100,max:900, art:"Grotesk", ersatz:"Helvetica, Arial, sans-serif",   paar:"newsreader"},
-{id:"archivo",     name:"Archivo",          datei:"archivo",          min:100,max:900, art:"Grotesk", ersatz:"Arial, sans-serif",   paar:"sourceserif"},
-{id:"hanken",      name:"Hanken Grotesk",   datei:"hanken-grotesk",   min:100,max:900, art:"Grotesk", ersatz:"Arial, sans-serif",   paar:"fraunces"},
+{id:"intertight",  name:"Inter Tight",      datei:"inter-tight",      min:100,max:900, art:"Grotesk", ersatz:"Helvetica, Arial, sans-serif", kursiv:true,   paar:"newsreader"},
+{id:"archivo",     name:"Archivo",          datei:"archivo",          min:100,max:900, art:"Grotesk", ersatz:"Arial, sans-serif", kursiv:true,   paar:"sourceserif"},
+{id:"hanken",      name:"Hanken Grotesk",   datei:"hanken-grotesk",   min:100,max:900, art:"Grotesk", ersatz:"Arial, sans-serif", kursiv:true,   paar:"fraunces"},
 {id:"manrope",     name:"Manrope",          datei:"manrope",          min:200,max:800, art:"Grotesk", ersatz:"Arial, sans-serif",   paar:"instrument"},
 {id:"spacegrotesk",name:"Space Grotesk",    datei:"space-grotesk",    min:300,max:700, art:"Grotesk", ersatz:"Arial, sans-serif",   paar:"jetbrains"},
 {id:"syne",        name:"Syne",             datei:"syne",             min:400,max:800, art:"Display", ersatz:"Arial, sans-serif",   paar:"hanken"},
 {id:"unbounded",   name:"Unbounded",        datei:"unbounded",        min:200,max:900, art:"Display", ersatz:"Arial Black, sans-serif",   paar:"manrope"},
 {id:"bigshoulders",name:"Big Shoulders",    datei:"big-shoulders",    min:100,max:900, art:"Display", ersatz:"Impact, sans-serif",   paar:"intertight"},
 {id:"anton",       name:"Anton",            datei:"anton",            min:400,max:400, art:"Display", ersatz:"Impact, sans-serif",   paar:"newsreader"},
-{id:"fraunces",    name:"Fraunces",         datei:"fraunces",         min:100,max:900, art:"Serife",  ersatz:"Georgia, serif",   paar:"hanken"},
+{id:"fraunces",    name:"Fraunces",         datei:"fraunces",         min:100,max:900, art:"Serife",  ersatz:"Georgia, serif", kursiv:true,   paar:"hanken"},
 {id:"playfair",    name:"Playfair Display", datei:"playfair-display", min:400,max:900, art:"Serife",  ersatz:"Georgia, serif", kursiv:true,   paar:"sourceserif"},
 {id:"sourceserif", name:"Source Serif 4",   datei:"source-serif-4",   min:200,max:900, art:"Serife",  ersatz:"Georgia, serif", kursiv:true,   paar:"playfair"},
-{id:"newsreader",  name:"Newsreader",       datei:"newsreader",       min:200,max:800, art:"Serife",  ersatz:"Georgia, serif",   paar:"anton"},
+{id:"newsreader",  name:"Newsreader",       datei:"newsreader",       min:200,max:800, art:"Serife",  ersatz:"Georgia, serif", kursiv:true,   paar:"anton"},
 {id:"instrument",  name:"Instrument Serif", datei:"instrument-serif", min:400,max:400, art:"Serife",  ersatz:"Georgia, serif", kursiv:true,   paar:"manrope"},
-{id:"jetbrains",   name:"JetBrains Mono",   datei:"jetbrains-mono",   min:100,max:800, art:"Mono",    ersatz:"Menlo, Consolas, monospace",   paar:"spacegrotesk"},
+{id:"jetbrains",   name:"JetBrains Mono",   datei:"jetbrains-mono",   min:100,max:800, art:"Mono",    ersatz:"Menlo, Consolas, monospace", kursiv:true,   paar:"spacegrotesk"},
 {id:"caveat",      name:"Caveat",           datei:"caveat",           min:400,max:700, art:"Handschrift", ersatz:"cursive",   paar:"hanken"}
 ];
 
@@ -118,7 +118,7 @@ h.style.setProperty("--my", (e.clientY - r.top) / r.height * 100 + "%");
 {id:"glas", gruppe:"Fläche", demo:"karte",  
 css:`.seite{background:radial-gradient(38rem at 12% 8%,color-mix(in srgb,var(--akzent) 55%,transparent),transparent 70%),radial-gradient(44rem at 95% 42%,color-mix(in srgb,var(--akzent) 38%,var(--flaeche)),transparent 70%),radial-gradient(40rem at 20% 92%,color-mix(in srgb,var(--akzent) 45%,transparent),transparent 70%),var(--papier)}\n.karte,.kopf{background:color-mix(in srgb,var(--flaeche) 68%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);border:1px solid color-mix(in srgb,var(--flaeche) 75%,transparent)}`},
 {id:"laufband", gruppe:"Fläche", demo:"band",  
-css:`.band{overflow:hidden;background:var(--akzent);color:var(--auf-akzent);font-family:var(--kopf);font-weight:var(--staerke);padding:.7em 0;white-space:nowrap}\n.band div{display:inline-block;animation:zug 26s linear infinite}\n.band:hover div{animation-play-state:paused}\n.band span{padding-inline:.9em}\n@keyframes zug{to{transform:translateX(-50%)}}`}
+css:`.band{overflow:hidden;background:var(--akzent);color:var(--auf-akzent);font-family:var(--kopf);font-weight:var(--staerke);font-style:var(--lage);padding:.7em 0;white-space:nowrap}\n.band div{display:inline-block;animation:zug 26s linear infinite}\n.band:hover div{animation-play-state:paused}\n.band span{padding-inline:.9em}\n@keyframes zug{to{transform:translateX(-50%)}}`}
 ];
 
 
@@ -226,6 +226,7 @@ intertight: "nüchtern, klar, eng", archivo: "kräftig, stabil, direkt", hanken:
 syne: "breit, kunstvoll, mutig", unbounded: "weit, kugelig, verspielt", bigshoulders: "schmal, hoch, markant", anton: "laut, dicht, wuchtig", fraunces: "weich, warm, nostalgisch",
 playfair: "elegant, fein, festlich", sourceserif: "sachlich, gepflegt, ruhig", newsreader: "klassisch, kompakt, seriös", instrument: "schlank, zart, edel", jetbrains: "gleichmäßig, technisch, kühl", caveat: "handgeschrieben, locker, persönlich"
 },
+schnitt: {zart: "zart, leicht, leise", schlicht: "schlicht, ruhig, klar", fest: "fest, deutlich, sicher", fett: "satt, laut, kraftvoll", fliessend: "geneigt, fließend, fein", schwung: "geneigt, schwungvoll, stark"},
 raster: {
 spalten: "gleichmäßig, ruhig, geordnet", auto: "locker, offen, luftig", bento: "gebündelt, lebendig, abwechslungsreich", magazin: "groß beginnend, abgestuft, spannend", asym: "rhythmisch, wechselnd, bewegt",
 split: "nahtlos, flächig, entschieden", modul: "dicht, quadratisch, streng", mauer: "verzahnt, natürlich, lebhaft", versatz: "versetzt, beschwingt, leicht", reihe: "gleitend, schmal, handlich"
@@ -340,24 +341,27 @@ hart:{name:"Hart", css:"7px 7px 0 var(--tinte)"}
 };
 
 
+
+const VORGABE = {ks: 0, tw: 400, lw: 2};
 const FELDER = [
 ["st", STILE], ["hf", SCHRIFTEN], ["tf", SCHRIFTEN], ["gr", RASTER], ["he", KOPFBEREICHE],
 ["fx", "fx"], ["p", "farbe"], ["i", "farbe"], ["a", "farbe"], ["f", "farbe"],
 ["r", [0, 48]], ["d", [8, 44]], ["b", [14, 21]], ["q", [1.15, 1.6]], ["w", [100, 900]],
-["up", [0, 1]], ["bw", [0, 6]], ["sh", Object.keys(SCHATTEN).map(id => ({id}))], ["sp", [2, 4]], ["fo", "fo"]
+["up", [0, 1]], ["bw", [0, 6]], ["sh", Object.keys(SCHATTEN).map(id => ({id}))], ["sp", [2, 4]], ["fo", "fo"],
+["ks", [0, 1]], ["tw", [300, 500]], ["lw", [0, 10]]
 ];
 function pruefe(roh) {
 const basis = finde(STILE, roh.st) || STILE[0];
 const z = {st: basis.id};
 for (const [k, regel] of FELDER.slice(1)) {
-const w = roh[k], vor = basis.z[k];
+const w = roh[k], vor = basis.z[k] ?? VORGABE[k];
 if (regel === "fx") z[k] = EFFEKTE.filter(e => (Array.isArray(w) ? w : vor).includes(e.id)).map(e => e.id);
 else if (regel === "fo") z[k] = finde(FOTOSTILE, w) ? w : vor;
 else if (regel === "farbe") z[k] = /^[0-9a-f]{6}$/i.test(w || "") ? w.toLowerCase() : vor;
 else if (typeof regel[0] === "number") z[k] = w !== "" && w != null && Number.isFinite(+w) ? Math.min(regel[1], Math.max(regel[0], +w)) : vor;
 else z[k] = finde(regel, w) ? w : vor;
 }
-z.sp = Math.round(z.sp);
+for (const k of ["sp", "ks", "tw", "lw"]) z[k] = Math.round(z[k]);
 return z;
 }
 const ausStil = id => pruefe({st: id});
@@ -371,7 +375,7 @@ let roher = String(code).trim().replace(/^[^]*#/, "").split("~")[0].replace(/^re
 if (roher.startsWith("entwurf-")) try { roher = atob(roher.slice(8).replace(/\./g, "+").replace(/_/g, "/")); } catch { return null; }
 const t = roher.split("-");
 
-if (![0, 1].includes(FELDER.length - t.length) || !finde(STILE, t[0])) return null;
+if (![0, 3, 4].includes(FELDER.length - t.length) || !finde(STILE, t[0])) return null;
 const roh = {};
 FELDER.forEach(([k], n) => roh[k] = k === "fx" ? t[n].split("_") : k === "q" ? t[n] / 100 : t[n]);
 return pruefe(roh);
@@ -411,8 +415,14 @@ const familie = s => `"${s.name}", ${s.ersatz}`;
 const benutzt = z => [...new Set([z.hf, z.tf])].map(id => finde(SCHRIFTEN, id));
 const staerke = (s, w) => Math.min(s.max, Math.max(s.min, w));
 
+
+const istKursiv = z => !!(z.ks && finde(SCHRIFTEN, z.hf).kursiv);
+const weiter = z => (z.lw - VORGABE.lw) * .014;
+
+const schnitte = z => benutzt(z).map(s => ({...s, kursiv: s.id === z.hf && istKursiv(z), gerade: s.id === z.tf || !istKursiv(z)}));
+const schriftDateien = s => [...(s.gerade === false ? [] : [""]), ...(s.kursiv ? ["-kursiv"] : [])];
 function schriftCSS(liste, pfad = "fonts/") {
-return liste.map(s => ["", ...(s.kursiv ? ["-kursiv"] : [])].map(k =>
+return liste.map(s => schriftDateien(s).map(k =>
 `@font-face{font-family:"${s.name}";src:url("${pfad}${s.datei}${k}.woff2") format("woff2");font-weight:${s.min === s.max ? s.min : s.min + " " + s.max};font-style:${k ? "italic" : "normal"};font-display:swap}`).join("\n")).join("\n");
 }
 
@@ -470,26 +480,26 @@ function baueCSS(z, {fonts = false, web = null} = {}) {
 const hf = finde(SCHRIFTEN, z.hf), tf = finde(SCHRIFTEN, z.tf);
 const rem = n => +(n / 16).toFixed(3) + "rem";
 const breit = {unbounded:.62, syne:.78, jetbrains:.74, bigshoulders:1.28, anton:1.12}[hf.id] || 1;
-const h1 = z.b * z.q ** 5 * breit;
-const eng = {unbounded:-.03, jetbrains:-.05, bigshoulders:0, anton:0, caveat:0, instrument:-.015, playfair:-.015}[hf.id] ?? -.032;
-return `${fonts ? schriftCSS(benutzt(z)) + "\n\n" : ""}
+const h1 = z.b * z.q ** 5 * breit, schmaler = 1 / (1 + Math.max(0, weiter(z)) / .55);
+const eng = +(({unbounded:-.03, jetbrains:-.05, bigshoulders:0, anton:0, caveat:0, instrument:-.015, playfair:-.015}[hf.id] ?? -.032) + weiter(z)).toFixed(3);
+return `${fonts ? schriftCSS(schnitte(z)) + "\n\n" : ""}
 .seite{
 --papier:#${z.p}; --tinte:#${z.i}; --akzent:#${z.a}; --flaeche:#${z.f};
 --auf-akzent:#${aufFarbe(z.a)}; --leise:#${nebenton(z)};
 --kopf:${familie(hf)};
 --text:${familie(tf)};
---staerke:${staerke(hf, z.w)};
---basis:${rem(z.b)}; --h3:${rem(z.b * z.q)}; --h2:${rem(z.b * z.q ** 3 * breit)}; --h1:${rem(h1)};
+--staerke:${staerke(hf, z.w)}; --lage:${istKursiv(z) ? "italic" : "normal"};
+--basis:${rem(z.b)}; --h3:${rem(z.b * z.q)}; --h2:${rem(z.b * z.q ** 3 * breit * schmaler)}; --h1:${rem(h1)};
 --raum:${rem(z.d)}; --radius:${rem(z.r)}; --rahmen:${z.bw}px;
 --schatten:${SCHATTEN[z.sh].css};
 }
 
 
 .seite,.seite *,.seite ::before{box-sizing:border-box}
-.seite{position:relative;container-type:inline-size;overflow-x:clip;background:var(--papier);color:var(--tinte);font:400 var(--basis)/1.6 var(--text);overflow-wrap:break-word}
-h1,h2,h3{font-family:var(--kopf);font-weight:var(--staerke);letter-spacing:${eng}em;line-height:1.04;margin:0;text-wrap:balance${z.up ? ";text-transform:uppercase" : ""}}
+.seite{position:relative;container-type:inline-size;overflow-x:clip;background:var(--papier);color:var(--tinte);font:${staerke(tf, z.tw)} var(--basis)/1.6 var(--text);overflow-wrap:break-word}
+h1,h2,h3{font-family:var(--kopf);font-weight:var(--staerke);font-style:var(--lage);letter-spacing:${eng}em;line-height:1.04;margin:0;text-wrap:balance${z.up ? ";text-transform:uppercase" : ""}}
 h1{font-size:max(calc(var(--basis)*1.5),calc(clamp(calc(var(--h1)*.42),${(h1 / 11.4).toFixed(2)}cqi,var(--h1))*var(--mass,1)));overflow-wrap:break-word;line-height:.98;max-width:12em}
-h2{font-size:clamp(calc(var(--h2)*.66),${(z.b * z.q ** 3 * breit / 10).toFixed(2)}cqi,var(--h2))}
+h2{font-size:clamp(calc(var(--h2)*.66),${(z.b * z.q ** 3 * breit * schmaler / 10).toFixed(2)}cqi,var(--h2))}
 h3{font-size:var(--h3);line-height:1.15}
 p{margin:0;text-wrap:pretty}
 a{color:inherit}
@@ -497,7 +507,7 @@ a{color:inherit}
 
 
 .kopf{display:flex;align-items:center;gap:var(--raum);padding:calc(var(--raum)*.75) calc(var(--raum)*2)${z.bw ? ";border-bottom:var(--rahmen) solid var(--tinte)" : ""}}
-.kopf .marke{font-family:var(--kopf);font-weight:var(--staerke);font-size:var(--h3);line-height:1.1;text-decoration:none;margin-right:auto;min-width:0;overflow-wrap:break-word}
+.kopf .marke{font-family:var(--kopf);font-weight:var(--staerke);font-style:var(--lage);font-size:var(--h3);line-height:1.1;text-decoration:none;margin-right:auto;min-width:0;overflow-wrap:break-word}
 .kopf nav{display:flex;flex-wrap:wrap;gap:0 var(--raum)}
 .kopf{position:relative;z-index:5}
 .kopf [aria-current]{color:var(--akzent)}
@@ -505,7 +515,7 @@ a{color:inherit}
 .mobil summary{padding:.6em 0;font-weight:600;cursor:pointer;list-style:none}
 .mobil summary::-webkit-details-marker{display:none}
 .mobil div{position:absolute;inset:100% 0 auto;display:grid;padding:.4em max(1.1rem,calc(var(--raum)*.9)) 1em;background:var(--papier);border-bottom:max(1px,var(--rahmen)) solid var(--tinte)}
-.mobil div a{padding:.7em 0;font:var(--staerke) var(--h3)/1.2 var(--kopf);text-decoration:none}
+.mobil div a{padding:.7em 0;font:var(--lage) var(--staerke) var(--h3)/1.2 var(--kopf);text-decoration:none}
 .logo{display:block;height:calc(var(--h3)*1.8);width:auto;max-width:min(15rem,60cqi);object-fit:contain}
 .logo.platte{padding:.35rem .6rem;background:#fff;border-radius:min(var(--radius),.5rem)}
 .logo.platte.dunkel{background:#111}
@@ -664,7 +674,7 @@ ${reihe(Math.min(c.n, c.s.n ? 12 : 3), i => `      <article class="karte paket">
 ${reihe(c.n, i => `      <div>${c.el("h3", "t" + i, LOREM[i])}${c.el("p", "e" + i, "00,00 €", ' class="preis"')}${c.el("p", "p" + i, SATZ[(i + 1) % 6])}</div>\n`)}    </div>`}
 </section>`,
 css: `.pakete{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr));gap:var(--raum)}
-.preis{font-weight:600}.karte .betrag{overflow-wrap:anywhere;font:var(--staerke) var(--h2)/1 var(--kopf);color:inherit}.paket .knopf{margin-top:.6em}
+.preis{font-weight:600}.karte .betrag{overflow-wrap:anywhere;font:var(--lage) var(--staerke) var(--h2)/1 var(--kopf);color:inherit}.paket .knopf{margin-top:.6em}
 .liste{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 calc(var(--raum)*2)}
 .liste>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.3em var(--raum);padding:calc(var(--raum)*.7) 0;border-top:max(1px,var(--rahmen)) solid color-mix(in srgb,var(--tinte) 30%,transparent)}
 .liste p:last-child{grid-column:1/-1;color:var(--leise)}
@@ -676,7 +686,7 @@ ${reihe(c.n, i => `      <li>${c.el("h3", "t" + i, c.b ? (c.b.eigen?.ablauf.slic
 </section>`,
 css: `.schritte{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:calc(var(--raum)*1.5) var(--raum)}
 .schritte li{counter-increment:s;display:grid;grid-template-columns:minmax(0,1fr);gap:.6em;align-content:start}
-.schritte li::before{content:counter(s);font:var(--staerke) var(--h2)/1 var(--kopf);color:var(--akzent)}
+.schritte li::before{content:counter(s);font:var(--lage) var(--staerke) var(--h2)/1 var(--kopf);color:var(--akzent)}
 .schritte p{color:var(--leise)}
 .v1 .schritte{grid-template-columns:minmax(0,1fr)}.v1 .schritte li{grid-template-columns:minmax(2.4em,14%) minmax(0,1fr)}.v1 .schritte li::before{grid-row:span 2}`},
 {id: "team", name: "Team", g: 0, n: [1, 3, 12], bau: c => `<section${c.attr("inhalt")}>
@@ -692,7 +702,7 @@ css: `.leute{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%
 ${c.el("blockquote", "q", "At vero eos et accusam et justo duo dolores et ea rebum.")}
 ${c.el("p", "p", "Stet Clita, Kasd Gubergren")}
 </section>`,
-css: `.zitat blockquote{margin:0;max-width:22em;font:var(--staerke) var(--h2)/1.12 var(--kopf);letter-spacing:inherit;text-wrap:balance}
+css: `.zitat blockquote{margin:0;max-width:22em;font:var(--lage) var(--staerke) var(--h2)/1.12 var(--kopf);letter-spacing:inherit;text-wrap:balance}
 .zitat p{margin-top:var(--raum);color:var(--leise)}
 .zitat.v1{text-align:center}.zitat.v1 blockquote{margin-inline:auto}`},
 {id: "zeiten", name: "Zeiten und Anfahrt", g: 1, v: ["Ohne Foto", "Mit Foto"], n: [1, 3, 7], bau: c => `<section${c.attr("ort")}>
@@ -713,7 +723,7 @@ ${c.h2(c.b ? "Häufige Fragen" : "Quis nostrud?")}
 ${reihe(c.n, i => `      <details${c.edit ? " open" : ""}><summary>${c.el("span", "t" + i, c.b ? (c.b.eigen?.fragen || ["Wie läuft es ab?", "Was kostet es?", "Wie schnell geht es?", "Wie erreiche ich Sie?"])[i] || "Noch eine Frage?" : LOREM[i] + " dolor sit?")}</summary>${c.el("p", "p" + i, SATZ[i % 6])}</details>\n`)}    </div>
 </section>`,
 css: `.fragen{max-width:52rem}.fragen details{border-top:max(1px,var(--rahmen)) solid color-mix(in srgb,var(--tinte) 30%,transparent)}
-.fragen summary{display:flex;justify-content:space-between;gap:var(--raum);padding:.9em 0;font:var(--staerke) var(--h3)/1.25 var(--kopf);cursor:pointer;list-style:none}
+.fragen summary{display:flex;justify-content:space-between;gap:var(--raum);padding:.9em 0;font:var(--lage) var(--staerke) var(--h3)/1.25 var(--kopf);cursor:pointer;list-style:none}
 .fragen summary span{min-width:0;overflow-wrap:anywhere}
 .fragen summary::-webkit-details-marker{display:none}
 .fragen summary::after{content:"";flex:none;width:.8em;height:.8em;margin-top:.2em;background:linear-gradient(currentColor,currentColor) 50%/100% 2px no-repeat,linear-gradient(currentColor,currentColor) 50%/2px 100% no-repeat}
@@ -870,7 +880,7 @@ const motiv = n => `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid sli
 
 function masse(t, z, platz) {
 const wort = Math.max(1, ...t.split(/[\s-]+/).map(w => w.length));
-const m = Math.min(1, platz * (z.up ? .9 : 1) / wort) * (t.length > 44 ? .72 : t.length > 26 ? .86 : 1);
+const m = Math.min(1, platz * (z.up ? .9 : 1) / (1 + Math.max(0, weiter(z)) / .55) / wort) * (t.length > 44 ? .72 : t.length > 26 ? .86 : 1);
 return m < .97 ? ` class="m${Math.max(3, Math.floor(m * 10))}"` : "";
 }
 
@@ -1100,7 +1110,7 @@ let seiteNr = 0, wahl = -1, edit = true, neben = "";
 
 let verlauf = [], stelle = 0;
 
-const WAHL = ["hf", "tf", "gr"], gewollt = new Set(), dazu = new Set(), weg = new Set();
+const WAHL = ["hf", "tf", "gr", "w", "ks"], gewollt = new Set(), dazu = new Set(), weg = new Set();
 function merkeWahl() {
 const s = ausStil(z.st);
 for (const m of [gewollt, dazu, weg]) m.clear();
@@ -1476,8 +1486,8 @@ const wegJetzt = () => !KUNDE ? brief.weg || "angebot" : gehostet ? brief.weg ||
 
 function posten() {
 const p = ANBIETER.preise || {}, w = x => Number.isFinite(x) ? x : null, seiten = WEB.seiten.map(s => s.n);
-if (wegJetzt() === "online") return [{name: `Webseite online, ${nenn("stil", finde(STILE, z.st))}. Seiten: ${seiten.join(", ")}`, menge: 1, einzel: w(p.online)}];
-if (wegJetzt() === "kauf") return [{name: `Fertige Webseite als Dateien, ${nenn("stil", finde(STILE, z.st))}. Seiten: ${seiten.join(", ")}`, menge: 1, einzel: w(p.code)}];
+if (wegJetzt() === "online") return [{name: `Webseite online, ${nenn("stil", finde(STILE, z.st))}. Seiten: ${seiten.join(", ")}`, menge: 1, einzel: w(p.online), endpreis: true}];
+if (wegJetzt() === "kauf") return [{name: `Fertige Webseite als Dateien, ${nenn("stil", finde(STILE, z.st))}. Seiten: ${seiten.join(", ")}`, menge: 1, einzel: w(p.code), endpreis: true}];
 return [{name: KUNDE ? `Webseite, ${nenn("stil", finde(STILE, z.st))}` : `Webseite im Stil ${finde(STILE, z.st).name}`, menge: 1, einzel: w(p.grund)}, {name: "Seiten: " + seiten.join(", "), menge: seiten.length, einzel: w(p.seite)}, {name: (KUNDE ? "Bewegungen: " : "Effekte: ") + z.fx.map(f => nenn("effekt", finde(EFFEKTE, f))).join(KUNDE ? "; " : ", "), menge: z.fx.length, einzel: w(p.effekt)},
 ...brief.funktionen.map(f => ({name: finde(FUNKTIONEN, f).name, menge: 1, einzel: w(p.funktion?.[f])}))].filter(x => x.menge);
 }
@@ -1686,9 +1696,13 @@ male: p => [baueCSS({...z, ...farbenVon(p), fx: [], b: 16}) + `.probe{display:gr
 `<div class="seite"><div class="probe"><div><h3>${beispiel()}</h3><a class="knopf">Kontakt</a></div><div><i data-css="background:var(--akzent)"></i><i data-css="background:var(--flaeche)"></i><i data-css="background:var(--tinte)"></i></div></div></div>`]},
 foto: {breite: 600, liste: () => FOTOSTILE, wort: f => nenn("foto", f), an: f => f.id === z.fo, nimm: f => { setze({fo: f.id}); },
 male: f => [baueCSS({...z, fo: f.id, fx: []}) + ".seite>.bild{height:400px}", `<div class="seite">${fotoHTML(erstesFoto(), f.id)}</div>`]},
-schrift: {breite: 460, liste: () => SCHRIFTEN, wort: s => nenn("schrift", s), an: s => s.id === z.hf, nimm: s => waehle({hf: s.id, tf: lesbar(s)}),
-male: s => { const n = INHALT.name || "Ihr Name"; return [baueCSS({...z, hf: s.id, tf: lesbar(s), fx: [], b: 17}) + `.probe{height:230px;display:grid;align-content:center;gap:12px;padding:22px 28px}.probe h3{font-size:${Math.max(30, Math.min(62, 760 / Math.max(8, n.length)))}px;line-height:1.05;overflow-wrap:anywhere}`,
+schrift: {breite: 460, liste: () => SCHRIFTEN, zeigt: s => alleSchriften || s.id === z.hf || ersteSchriften().includes(s.id), wort: s => nenn("schrift", s), an: s => s.id === z.hf, nimm: s => waehle({hf: s.id, tf: textZu(s)}),
+male: s => { const n = INHALT.name || "Ihr Name"; return [baueCSS({...z, hf: s.id, tf: textZu(s), ks: 0, lw: VORGABE.lw, fx: [], b: 17}) + `.probe{height:230px;display:grid;align-content:center;gap:12px;padding:22px 28px}.probe h3{font-size:${Math.max(30, Math.min(62, 760 / Math.max(8, n.length)))}px;line-height:1.05;overflow-wrap:anywhere}.probe p{font-size:23px}`,
 `<div class="seite"><div class="probe"><h3>${esc(n)}</h3><p>${esc(INHALT.slogan || finde(BRANCHEN, brief.branche)?.slogan || "Schön, dass Sie da sind.")}</p></div></div>`]; }},
+schnitt: {breite: 460, liste: () => SCHNITTE, zeigt: s => schnitteVon().includes(s), wort: s => WORTE.schnitt[s.id], an: s => s === schnittJetzt(), nimm: s => waehle({w: s.w, ks: s.ks}),
+male: s => { const n = INHALT.name || "Ihr Name"; return [baueCSS({...z, w: s.w, ks: s.ks, fx: [], b: 17}) + `.probe{height:230px;display:grid;align-content:center;padding:22px 28px}.probe h3{font-size:${Math.max(30, Math.min(66, 720 / Math.max(8, n.length)))}px;line-height:1.05;overflow-wrap:anywhere}`, `<div class="seite"><div class="probe"><h3>${esc(n)}</h3></div></div>`]; }},
+lese: {breite: 460, liste: () => SCHRIFTEN, zeigt: s => LESESCHRIFTEN.includes(s.id) || s.id === z.tf, wort: s => nenn("schrift", s), an: s => s.id === z.tf, nimm: s => waehle({tf: s.id}),
+male: s => [baueCSS({...z, tf: s.id, fx: [], b: 17}) + ".probe{height:230px;display:grid;align-content:center;padding:22px 28px}.probe p{font-size:27px;line-height:1.5}", `<div class="seite"><div class="probe"><p>Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy.</p></div></div>`]},
 kopf: {breite: 1200, liste: () => KOPFBEREICHE, wort: k => nenn("kopf", k), an: k => k.id === z.he, nimm: k => { waehle({he: k.id}); zeigeStelle(); },
 male: k => { const x = {...z, he: k.id, fx: []}; return [baueCSS(x) + ".fuss{display:none!important}.seite{min-height:750px}", kleinbild(x, "kopfbild")]; }},
 raster: {breite: 1100, liste: () => RASTER.filter(r => r.id !== "auto"),  wort: r => nenn("raster", r), an: r => r.id === (z.gr === "auto" ? "spalten" : z.gr), nimm: r => { waehle({gr: r.id}); if (!zeigeStelle(".raster")) $("#hinweis").textContent = "Auf Ihren Seiten gibt es noch keine Kacheln. Im Schritt Inhalt fügen Sie welche hinzu."; },
@@ -1696,6 +1710,16 @@ male: r => { const x = {...z, gr: r.id, fx: []}; return [baueCSS(x) + ".kopf,.fu
 };
 
 const lesbar = s => ["Display", "Handschrift", "Mono"].includes(s.art) || ["playfair", "instrument", "fraunces"].includes(s.id) ? s.paar : s.id;
+
+const textZu = s => z.tf !== lesbar(finde(SCHRIFTEN, z.hf)) && z.tf !== ausStil(z.st).tf ? z.tf : lesbar(s);
+const LESESCHRIFTEN = ["hanken", "intertight", "manrope", "archivo", "sourceserif", "newsreader"];
+
+let alleSchriften = false;
+const ersteSchriften = () => [...new Set([ausStil(z.st).hf, "intertight", "playfair", "bigshoulders", "hanken", "fraunces", "spacegrotesk", "caveat", "unbounded"])].slice(0, 8);
+const SCHNITTE = [{id: "zart", w: 300, ks: 0}, {id: "schlicht", w: 400, ks: 0}, {id: "fest", w: 600, ks: 0}, {id: "fett", w: 800, ks: 0}, {id: "fliessend", w: 400, ks: 1}, {id: "schwung", w: 700, ks: 1}];
+
+function schnitteVon() { const s = finde(SCHRIFTEN, z.hf), da = new Set(); return SCHNITTE.filter(x => x.w === 400 || staerke(s, x.w) !== staerke(s, 400)).filter(x => { const k = staerke(s, x.w) + "-" + x.ks; return (!x.ks || s.kursiv) && !da.has(k) && da.add(k); }); }
+function schnittJetzt() { const s = finde(SCHRIFTEN, z.hf), w = staerke(s, z.w), l = schnitteVon().filter(x => x.ks === +istKursiv(z)); return l.reduce((a, b) => Math.abs(staerke(s, b.w) - w) < Math.abs(staerke(s, a.w) - w) ? b : a); }
 const kachelmass = new ResizeObserver(l => l.forEach(({target: t}) => { if (t.clientWidth) t.firstElementChild.style.transform = `scale(${t.clientWidth / +t.dataset.breite})`; }));
 const kachel = (id, breite, innen = "") => `<button type="button" class="kachel" data-kachel="${id}" aria-pressed="false"><span class="kachelbild" data-breite="${breite}"><div></div></span><b></b>${innen}</button>`;
 for (const [art, k] of Object.entries(KACHELN)) {
@@ -1713,7 +1737,8 @@ function maleKacheln() {
 for (const [art, k] of Object.entries(KACHELN)) {
 const ort = $("#k-" + art); if (ort.closest("[hidden]")) continue;
 k.liste().forEach((e, n) => {
-const t = k.b.get(e.id), [css, html] = k.male(e);
+const t = k.b.get(e.id); t.b.hidden = !!k.zeigt && !k.zeigt(e); if (t.b.hidden) return;
+const [css, html] = k.male(e);
 if (ort.children[n] !== t.b) ort.insertBefore(t.b, ort.children[n]);
 if (t.css !== css) t.v.css.textContent = t.css = css;
 if (t.html !== html) setzHTML(t.v.inhalt, t.html = html);
@@ -1726,7 +1751,9 @@ let maluhr;
 nachher.push(() => {
 merkeSchritt(); markiereKacheln(); clearTimeout(maluhr); maluhr = setTimeout(maleKacheln, 180);
 const hf = finde(SCHRIFTEN, z.hf); $("#z-w").disabled = hf.min === hf.max; $("#z-w").value = hf.min === hf.max ? 50 : (staerke(hf, z.w) - hf.min) / (hf.max - hf.min) * 100;
-for (const k of ["q", "b", "d", "r"]) $("#z-" + k).value = z[k];
+for (const k of ["q", "b", "d", "r", "lw", "tw"]) $("#z-" + k).value = z[k];
+$$("[data-up]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.up === z.up));
+$("#mehr-schriften").setAttribute("aria-expanded", alleSchriften); $("#mehr-schriften").textContent = alleSchriften ? "Weniger Schriften zeigen" : "Alle Schriften zeigen";
 if (document.activeElement !== $("#k-eigen")) $("#k-eigen").value = "#" + z.a;
 const p = preis(); $("#f-preis").textContent = p ? p.kurz : "";
 nameSetzen(); zeichneFundorte();
@@ -1734,7 +1761,9 @@ if (hier("briefing")) { zeichneSumme(); zeichneStartklar(); }
 });
 $("#k-eigen").addEventListener("input", e => setze(repariere({...z, a: e.target.value.slice(1)}), {sofort: false}));
 $("#z-w").addEventListener("input", e => { const hf = finde(SCHRIFTEN, z.hf); setze({w: Math.round((hf.min + (hf.max - hf.min) * e.target.value / 100) / 50) * 50}, {sofort: false}); });
-for (const k of ["q", "b", "d", "r"]) $("#z-" + k).addEventListener("input", e => setze({[k]: +e.target.value}, {sofort: false}));
+$("#s-gross").addEventListener("click", e => { const b = e.target.closest("[data-up]"); if (b) setze({up: +b.dataset.up}); });
+$("#mehr-schriften").addEventListener("click", () => { alleSchriften = !alleSchriften; zeichne(); });
+for (const k of ["q", "b", "d", "r", "lw", "tw"]) $("#z-" + k).addEventListener("input", e => setze({[k]: +e.target.value}, {sofort: false}));
 
 
 const STELLEN = {karte: ".karte", links: "nav a:nth-child(2)", knopf: ".knopf"}, UMSCHALTEN = ["echo", "marker", "korn", "licht", "glas", "laufband"];
@@ -1869,7 +1898,7 @@ l.dataset.stand = h; l.innerHTML = h; $$("canvas", l).forEach((c, i) => { const 
 }
 const erledigt = () => ["Passt sich an Handy, Tablet und Computer an", "Gut lesbar, auch mit schwachen Augen oder nur mit der Tastatur", "Lädt schnell, weil nur das Nötige geladen wird", "Seiten für Impressum und Datenschutz", "Kein Cookie-Banner nötig, weil es keine Cookies gibt", verborgen(INHALT) ? "Suchmaschinen werden gebeten, die Webseite nicht zu zeigen" : "Suchmaschinen finden jede Seite", "Schönes Bild und Titel, wenn jemand den Link teilt", hatFormular(WEB, INHALT) && "Kontaktformular mit Schutz vor Werbemüll", "Verschlüsselte Verbindung und Schutz vor Angriffen"].filter(Boolean).map(t => `<li>${t}</li>`).join("");
 const farbwort = () => { const l = KACHELN.farbe.liste(); return l.slice(1).concat(l[0]).find(p => gleich(p, z))?.wort || "eigene Mischung"; };
-const wahlworte = () => [["Eindruck", nenn("stil", finde(STILE, z.st)), "eindruck"], ["Farben", farbwort(), "farbe"], ["Fotos", nenn("foto", finde(FOTOSTILE, z.fo)), "farbe"], ["Schrift", nenn("schrift", finde(SCHRIFTEN, z.hf)), "schrift"], ["Erster Blick", nenn("kopf", finde(KOPFBEREICHE, z.he)), "anordnung"], ["Anordnung", nenn("raster", finde(RASTER, z.gr)), "anordnung"], ["Bewegung", z.fx.map(f => nenn("effekt", finde(EFFEKTE, f))).join("; ") || "ruhig, still", "bewegung"]];
+const wahlworte = () => [["Eindruck", nenn("stil", finde(STILE, z.st)), "eindruck"], ["Farben", farbwort(), "farbe"], ["Fotos", nenn("foto", finde(FOTOSTILE, z.fo)), "farbe"], ["Schrift", nenn("schrift", finde(SCHRIFTEN, z.hf)), "schrift"], ["Überschriften", WORTE.schnitt[schnittJetzt().id] + (z.up ? ", alles groß" : ""), "schrift"], ["Texte", nenn("schrift", finde(SCHRIFTEN, z.tf)), "schrift"], ["Erster Blick", nenn("kopf", finde(KOPFBEREICHE, z.he)), "anordnung"], ["Anordnung", nenn("raster", finde(RASTER, z.gr)), "anordnung"], ["Bewegung", z.fx.map(f => nenn("effekt", finde(EFFEKTE, f))).join("; ") || "ruhig, still", "bewegung"]];
 function zeichneSumme() { const h = [...wahlworte(), ["Seiten", WEB.seiten.map(s => s.n).join(", "), "inhalt"]].map(([n, w, id]) => `<dt>${n}</dt><dd>${esc(w)}</dd><dd><button type="button" data-geh="${id}" aria-label="${n} ändern">Ändern</button></dd>`).join(""); if ($("#k-summe").innerHTML !== h) $("#k-summe").innerHTML = h; }
 
 

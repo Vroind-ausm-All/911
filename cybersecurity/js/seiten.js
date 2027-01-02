@@ -97,7 +97,7 @@ ${reihe(Math.min(c.n, c.s.n ? 12 : 3), i => `      <article class="karte paket">
 ${reihe(c.n, i => `      <div>${c.el("h3", "t" + i, LOREM[i])}${c.el("p", "e" + i, "00,00 €", ' class="preis"')}${c.el("p", "p" + i, SATZ[(i + 1) % 6])}</div>\n`)}    </div>`}
   </section>`,
    css: `.pakete{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr));gap:var(--raum)}
-.preis{font-weight:600}.karte .betrag{overflow-wrap:anywhere;font:var(--staerke) var(--h2)/1 var(--kopf);color:inherit}.paket .knopf{margin-top:.6em}
+.preis{font-weight:600}.karte .betrag{overflow-wrap:anywhere;font:var(--lage) var(--staerke) var(--h2)/1 var(--kopf);color:inherit}.paket .knopf{margin-top:.6em}
 .liste{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 calc(var(--raum)*2)}
 .liste>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.3em var(--raum);padding:calc(var(--raum)*.7) 0;border-top:max(1px,var(--rahmen)) solid color-mix(in srgb,var(--tinte) 30%,transparent)}
 .liste p:last-child{grid-column:1/-1;color:var(--leise)}
@@ -109,7 +109,7 @@ ${reihe(c.n, i => `      <li>${c.el("h3", "t" + i, c.b ? (c.b.eigen?.ablauf.slic
   </section>`,
    css: `.schritte{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:calc(var(--raum)*1.5) var(--raum)}
 .schritte li{counter-increment:s;display:grid;grid-template-columns:minmax(0,1fr);gap:.6em;align-content:start}
-.schritte li::before{content:counter(s);font:var(--staerke) var(--h2)/1 var(--kopf);color:var(--akzent)}
+.schritte li::before{content:counter(s);font:var(--lage) var(--staerke) var(--h2)/1 var(--kopf);color:var(--akzent)}
 .schritte p{color:var(--leise)}
 .v1 .schritte{grid-template-columns:minmax(0,1fr)}.v1 .schritte li{grid-template-columns:minmax(2.4em,14%) minmax(0,1fr)}.v1 .schritte li::before{grid-row:span 2}`},
   {id: "team", name: "Team", g: 0, n: [1, 3, 12], bau: c => `<section${c.attr("inhalt")}>
@@ -125,7 +125,7 @@ ${reihe(c.n, i => `      <div>${c.foto("f" + i, "person")}${c.el("h3", "t" + i, 
     ${c.el("blockquote", "q", "At vero eos et accusam et justo duo dolores et ea rebum.")}
     ${c.el("p", "p", "Stet Clita, Kasd Gubergren")}
   </section>`,
-   css: `.zitat blockquote{margin:0;max-width:22em;font:var(--staerke) var(--h2)/1.12 var(--kopf);letter-spacing:inherit;text-wrap:balance}
+   css: `.zitat blockquote{margin:0;max-width:22em;font:var(--lage) var(--staerke) var(--h2)/1.12 var(--kopf);letter-spacing:inherit;text-wrap:balance}
 .zitat p{margin-top:var(--raum);color:var(--leise)}
 .zitat.v1{text-align:center}.zitat.v1 blockquote{margin-inline:auto}`},
   {id: "zeiten", name: "Zeiten und Anfahrt", g: 1, v: ["Ohne Foto", "Mit Foto"], n: [1, 3, 7], bau: c => `<section${c.attr("ort")}>
@@ -146,7 +146,7 @@ ${reihe(c.n, i => `      <div>${c.foto("f" + i, "person")}${c.el("h3", "t" + i, 
 ${reihe(c.n, i => `      <details${c.edit ? " open" : ""}><summary>${c.el("span", "t" + i, c.b ? (c.b.eigen?.fragen || ["Wie läuft es ab?", "Was kostet es?", "Wie schnell geht es?", "Wie erreiche ich Sie?"])[i] || "Noch eine Frage?" : LOREM[i] + " dolor sit?")}</summary>${c.el("p", "p" + i, SATZ[i % 6])}</details>\n`)}    </div>
   </section>`,
    css: `.fragen{max-width:52rem}.fragen details{border-top:max(1px,var(--rahmen)) solid color-mix(in srgb,var(--tinte) 30%,transparent)}
-.fragen summary{display:flex;justify-content:space-between;gap:var(--raum);padding:.9em 0;font:var(--staerke) var(--h3)/1.25 var(--kopf);cursor:pointer;list-style:none}
+.fragen summary{display:flex;justify-content:space-between;gap:var(--raum);padding:.9em 0;font:var(--lage) var(--staerke) var(--h3)/1.25 var(--kopf);cursor:pointer;list-style:none}
 .fragen summary span{min-width:0;overflow-wrap:anywhere}
 .fragen summary::-webkit-details-marker{display:none}
 .fragen summary::after{content:"";flex:none;width:.8em;height:.8em;margin-top:.2em;background:linear-gradient(currentColor,currentColor) 50%/100% 2px no-repeat,linear-gradient(currentColor,currentColor) 50%/2px 100% no-repeat}
@@ -303,7 +303,7 @@ const motiv = n => `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid sli
 /* Lange Wörter und lange Sätze bekommen eine kleinere Schrift, damit nichts übersteht. */
 function masse(t, z, platz) {
   const wort = Math.max(1, ...t.split(/[\s-]+/).map(w => w.length));
-  const m = Math.min(1, platz * (z.up ? .9 : 1) / wort) * (t.length > 44 ? .72 : t.length > 26 ? .86 : 1);
+  const m = Math.min(1, platz * (z.up ? .9 : 1) / (1 + Math.max(0, weiter(z)) / .55) / wort) * (t.length > 44 ? .72 : t.length > 26 ? .86 : 1);
   return m < .97 ? ` class="m${Math.max(3, Math.floor(m * 10))}"` : "";
 }
 

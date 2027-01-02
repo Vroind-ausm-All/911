@@ -85,9 +85,13 @@ const KACHELN = {
       `<div class="seite"><div class="probe"><div><h3>${beispiel()}</h3><a class="knopf">Kontakt</a></div><div><i data-css="background:var(--akzent)"></i><i data-css="background:var(--flaeche)"></i><i data-css="background:var(--tinte)"></i></div></div></div>`]},
   foto: {breite: 600, liste: () => FOTOSTILE, wort: f => nenn("foto", f), an: f => f.id === z.fo, nimm: f => { setze({fo: f.id}); },
     male: f => [baueCSS({...z, fo: f.id, fx: []}) + ".seite>.bild{height:400px}", `<div class="seite">${fotoHTML(erstesFoto(), f.id)}</div>`]},
-  schrift: {breite: 460, liste: () => SCHRIFTEN, wort: s => nenn("schrift", s), an: s => s.id === z.hf, nimm: s => waehle({hf: s.id, tf: lesbar(s)}),
-    male: s => { const n = INHALT.name || "Ihr Name"; return [baueCSS({...z, hf: s.id, tf: lesbar(s), fx: [], b: 17}) + `.probe{height:230px;display:grid;align-content:center;gap:12px;padding:22px 28px}.probe h3{font-size:${Math.max(30, Math.min(62, 760 / Math.max(8, n.length)))}px;line-height:1.05;overflow-wrap:anywhere}`,
+  schrift: {breite: 460, liste: () => SCHRIFTEN, zeigt: s => alleSchriften || s.id === z.hf || ersteSchriften().includes(s.id), wort: s => nenn("schrift", s), an: s => s.id === z.hf, nimm: s => waehle({hf: s.id, tf: textZu(s)}),
+    male: s => { const n = INHALT.name || "Ihr Name"; return [baueCSS({...z, hf: s.id, tf: textZu(s), ks: 0, lw: VORGABE.lw, fx: [], b: 17}) + `.probe{height:230px;display:grid;align-content:center;gap:12px;padding:22px 28px}.probe h3{font-size:${Math.max(30, Math.min(62, 760 / Math.max(8, n.length)))}px;line-height:1.05;overflow-wrap:anywhere}.probe p{font-size:23px}`,
       `<div class="seite"><div class="probe"><h3>${esc(n)}</h3><p>${esc(INHALT.slogan || finde(BRANCHEN, brief.branche)?.slogan || "Schön, dass Sie da sind.")}</p></div></div>`]; }},
+  schnitt: {breite: 460, liste: () => SCHNITTE, zeigt: s => schnitteVon().includes(s), wort: s => WORTE.schnitt[s.id], an: s => s === schnittJetzt(), nimm: s => waehle({w: s.w, ks: s.ks}),
+    male: s => { const n = INHALT.name || "Ihr Name"; return [baueCSS({...z, w: s.w, ks: s.ks, fx: [], b: 17}) + `.probe{height:230px;display:grid;align-content:center;padding:22px 28px}.probe h3{font-size:${Math.max(30, Math.min(66, 720 / Math.max(8, n.length)))}px;line-height:1.05;overflow-wrap:anywhere}`, `<div class="seite"><div class="probe"><h3>${esc(n)}</h3></div></div>`]; }},
+  lese: {breite: 460, liste: () => SCHRIFTEN, zeigt: s => LESESCHRIFTEN.includes(s.id) || s.id === z.tf, wort: s => nenn("schrift", s), an: s => s.id === z.tf, nimm: s => waehle({tf: s.id}),
+    male: s => [baueCSS({...z, tf: s.id, fx: [], b: 17}) + ".probe{height:230px;display:grid;align-content:center;padding:22px 28px}.probe p{font-size:27px;line-height:1.5}", `<div class="seite"><div class="probe"><p>Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy.</p></div></div>`]},
   kopf: {breite: 1200, liste: () => KOPFBEREICHE, wort: k => nenn("kopf", k), an: k => k.id === z.he, nimm: k => { waehle({he: k.id}); zeigeStelle(); },
     male: k => { const x = {...z, he: k.id, fx: []}; return [baueCSS(x) + ".fuss{display:none!important}.seite{min-height:750px}", kleinbild(x, "kopfbild")]; }},
   raster: {breite: 1100, liste: () => RASTER.filter(r => r.id !== "auto"), /* sieht mit sechs Kacheln aus wie "spalten" */ wort: r => nenn("raster", r), an: r => r.id === (z.gr === "auto" ? "spalten" : z.gr), nimm: r => { waehle({gr: r.id}); if (!zeigeStelle(".raster")) $("#hinweis").textContent = "Auf Ihren Seiten gibt es noch keine Kacheln. Im Schritt Inhalt fügen Sie welche hinzu."; },
@@ -95,6 +99,16 @@ const KACHELN = {
 };
 /* Schriften, die in langen Texten anstrengen, bekommen für den Text eine ruhige Partnerin. */
 const lesbar = s => ["Display", "Handschrift", "Mono"].includes(s.art) || ["playfair", "instrument", "fraunces"].includes(s.id) ? s.paar : s.id;
+/* Hat jemand die Textschrift selbst gewählt, bleibt sie beim Wechsel der Überschrift. */
+const textZu = s => z.tf !== lesbar(finde(SCHRIFTEN, z.hf)) && z.tf !== ausStil(z.st).tf ? z.tf : lesbar(s);
+const LESESCHRIFTEN = ["hanken", "intertight", "manrope", "archivo", "sourceserif", "newsreader"];
+/* Zuerst acht verschiedene Schriften, die des Eindrucks voran. Der Rest steckt hinter einem Knopf. */
+let alleSchriften = false;
+const ersteSchriften = () => [...new Set([ausStil(z.st).hf, "intertight", "playfair", "bigshoulders", "hanken", "fraunces", "spacegrotesk", "caveat", "unbounded"])].slice(0, 8);
+const SCHNITTE = [{id: "zart", w: 300, ks: 0}, {id: "schlicht", w: 400, ks: 0}, {id: "fest", w: 600, ks: 0}, {id: "fett", w: 800, ks: 0}, {id: "fliessend", w: 400, ks: 1}, {id: "schwung", w: 700, ks: 1}];
+/* Nur Schnitte, die es in dieser Schrift gibt und die man unterscheiden kann */
+function schnitteVon() { const s = finde(SCHRIFTEN, z.hf), da = new Set(); return SCHNITTE.filter(x => x.w === 400 || staerke(s, x.w) !== staerke(s, 400)).filter(x => { const k = staerke(s, x.w) + "-" + x.ks; return (!x.ks || s.kursiv) && !da.has(k) && da.add(k); }); }
+function schnittJetzt() { const s = finde(SCHRIFTEN, z.hf), w = staerke(s, z.w), l = schnitteVon().filter(x => x.ks === +istKursiv(z)); return l.reduce((a, b) => Math.abs(staerke(s, b.w) - w) < Math.abs(staerke(s, a.w) - w) ? b : a); }
 const kachelmass = new ResizeObserver(l => l.forEach(({target: t}) => { if (t.clientWidth) t.firstElementChild.style.transform = `scale(${t.clientWidth / +t.dataset.breite})`; }));
 const kachel = (id, breite, innen = "") => `<button type="button" class="kachel" data-kachel="${id}" aria-pressed="false"><span class="kachelbild" data-breite="${breite}"><div></div></span><b></b>${innen}</button>`;
 for (const [art, k] of Object.entries(KACHELN)) {
@@ -112,7 +126,8 @@ function maleKacheln() {
   for (const [art, k] of Object.entries(KACHELN)) {
     const ort = $("#k-" + art); if (ort.closest("[hidden]")) continue;
     k.liste().forEach((e, n) => {
-      const t = k.b.get(e.id), [css, html] = k.male(e);
+      const t = k.b.get(e.id); t.b.hidden = !!k.zeigt && !k.zeigt(e); if (t.b.hidden) return;
+      const [css, html] = k.male(e);
       if (ort.children[n] !== t.b) ort.insertBefore(t.b, ort.children[n]);
       if (t.css !== css) t.v.css.textContent = t.css = css;
       if (t.html !== html) setzHTML(t.v.inhalt, t.html = html);
@@ -125,7 +140,9 @@ let maluhr;
 nachher.push(() => {
   merkeSchritt(); markiereKacheln(); clearTimeout(maluhr); maluhr = setTimeout(maleKacheln, 180);
   const hf = finde(SCHRIFTEN, z.hf); $("#z-w").disabled = hf.min === hf.max; $("#z-w").value = hf.min === hf.max ? 50 : (staerke(hf, z.w) - hf.min) / (hf.max - hf.min) * 100;
-  for (const k of ["q", "b", "d", "r"]) $("#z-" + k).value = z[k];
+  for (const k of ["q", "b", "d", "r", "lw", "tw"]) $("#z-" + k).value = z[k];
+  $$("[data-up]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.up === z.up));
+  $("#mehr-schriften").setAttribute("aria-expanded", alleSchriften); $("#mehr-schriften").textContent = alleSchriften ? "Weniger Schriften zeigen" : "Alle Schriften zeigen";
   if (document.activeElement !== $("#k-eigen")) $("#k-eigen").value = "#" + z.a;
   const p = preis(); $("#f-preis").textContent = p ? p.kurz : "";
   nameSetzen(); zeichneFundorte();
@@ -133,7 +150,9 @@ nachher.push(() => {
 });
 $("#k-eigen").addEventListener("input", e => setze(repariere({...z, a: e.target.value.slice(1)}), {sofort: false}));
 $("#z-w").addEventListener("input", e => { const hf = finde(SCHRIFTEN, z.hf); setze({w: Math.round((hf.min + (hf.max - hf.min) * e.target.value / 100) / 50) * 50}, {sofort: false}); });
-for (const k of ["q", "b", "d", "r"]) $("#z-" + k).addEventListener("input", e => setze({[k]: +e.target.value}, {sofort: false}));
+$("#s-gross").addEventListener("click", e => { const b = e.target.closest("[data-up]"); if (b) setze({up: +b.dataset.up}); });
+$("#mehr-schriften").addEventListener("click", () => { alleSchriften = !alleSchriften; zeichne(); });
+for (const k of ["q", "b", "d", "r", "lw", "tw"]) $("#z-" + k).addEventListener("input", e => setze({[k]: +e.target.value}, {sofort: false}));
 
 /* ============================================================ BEWEGUNGEN
    Jede Kachel führt ihren Effekt vor: erst ohne, dann mit. Das braucht keine Maus und läuft auch am Handy. */
@@ -270,7 +289,7 @@ function zeichneStartklar() {
 }
 const erledigt = () => ["Passt sich an Handy, Tablet und Computer an", "Gut lesbar, auch mit schwachen Augen oder nur mit der Tastatur", "Lädt schnell, weil nur das Nötige geladen wird", "Seiten für Impressum und Datenschutz", "Kein Cookie-Banner nötig, weil es keine Cookies gibt", verborgen(INHALT) ? "Suchmaschinen werden gebeten, die Webseite nicht zu zeigen" : "Suchmaschinen finden jede Seite", "Schönes Bild und Titel, wenn jemand den Link teilt", hatFormular(WEB, INHALT) && "Kontaktformular mit Schutz vor Werbemüll", "Verschlüsselte Verbindung und Schutz vor Angriffen"].filter(Boolean).map(t => `<li>${t}</li>`).join("");
 const farbwort = () => { const l = KACHELN.farbe.liste(); return l.slice(1).concat(l[0]).find(p => gleich(p, z))?.wort || "eigene Mischung"; };
-const wahlworte = () => [["Eindruck", nenn("stil", finde(STILE, z.st)), "eindruck"], ["Farben", farbwort(), "farbe"], ["Fotos", nenn("foto", finde(FOTOSTILE, z.fo)), "farbe"], ["Schrift", nenn("schrift", finde(SCHRIFTEN, z.hf)), "schrift"], ["Erster Blick", nenn("kopf", finde(KOPFBEREICHE, z.he)), "anordnung"], ["Anordnung", nenn("raster", finde(RASTER, z.gr)), "anordnung"], ["Bewegung", z.fx.map(f => nenn("effekt", finde(EFFEKTE, f))).join("; ") || "ruhig, still", "bewegung"]];
+const wahlworte = () => [["Eindruck", nenn("stil", finde(STILE, z.st)), "eindruck"], ["Farben", farbwort(), "farbe"], ["Fotos", nenn("foto", finde(FOTOSTILE, z.fo)), "farbe"], ["Schrift", nenn("schrift", finde(SCHRIFTEN, z.hf)), "schrift"], ["Überschriften", WORTE.schnitt[schnittJetzt().id] + (z.up ? ", alles groß" : ""), "schrift"], ["Texte", nenn("schrift", finde(SCHRIFTEN, z.tf)), "schrift"], ["Erster Blick", nenn("kopf", finde(KOPFBEREICHE, z.he)), "anordnung"], ["Anordnung", nenn("raster", finde(RASTER, z.gr)), "anordnung"], ["Bewegung", z.fx.map(f => nenn("effekt", finde(EFFEKTE, f))).join("; ") || "ruhig, still", "bewegung"]];
 function zeichneSumme() { const h = [...wahlworte(), ["Seiten", WEB.seiten.map(s => s.n).join(", "), "inhalt"]].map(([n, w, id]) => `<dt>${n}</dt><dd>${esc(w)}</dd><dd><button type="button" data-geh="${id}" aria-label="${n} ändern">Ändern</button></dd>`).join(""); if ($("#k-summe").innerHTML !== h) $("#k-summe").innerHTML = h; }
 
 /* Der Text, der beim Anbieter ankommt. js/angebot.js liest ihn wieder ein, die Überschriften müssen deshalb gleich bleiben. */

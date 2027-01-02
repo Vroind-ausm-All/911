@@ -26,7 +26,7 @@
     "SEITEN_MONATE": "12",
     "SEITEN_ANBIETER": "",  // Name und Anschrift des Betreibers, steht in der Datenschutzerklärung jeder Kundenseite
     "GESPERRT": "",         // Namen gesperrter Webseiten, mit Komma getrennt
-    "PREIS": "",        // Endpreis für den Code, z. B. "149.00". Leer: kein Sofortkauf
+    "PREIS": "19.99",   // Endpreis mit Steuer für die fertige Webseite. Gilt auch beim Bezahlen. Leer: kein Sofortkauf
     "WAEHRUNG": "EUR",  // EUR oder CHF
     "SICHERHEITSKONTAKT": ""  // z. B. "mailto:sicherheit@example.com", ergibt /.well-known/security.txt
   }

@@ -8,7 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23f7f7f4'/><path d='M4 40l92-5v26L4 66z' fill='%23ff4a36'/><circle cx='66' cy='58' r='26' fill='%23006d77' style='mix-blend-mode:multiply'/></svg>">
 <link rel="preload" href="marke/special-gothic-expanded.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="marke/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="app.css?9ede0add7a">
+<link rel="stylesheet" href="app.css?392b062427">
 </head>
 <body>
 <a class="sprung" href="#ablauf">Direkt zur Auswahl</a>
@@ -54,10 +54,20 @@
 <section class="schritt" data-schritt="schrift" data-kurz="Schrift" hidden>
   <h1 class="tief" data-t="Welche Schrift?" tabindex="-1"><span>Welche Schrift?</span></h1>
   <div class="kacheln" id="k-schrift" role="group" aria-label="Schrift"></div>
+  <button type="button" class="knopf leer" id="mehr-schriften" aria-expanded="false" aria-controls="k-schrift">Alle Schriften zeigen</button>
+  <h2>Fein oder kräftig?</h2>
+  <div class="kacheln" id="k-schnitt" role="group" aria-label="Fein oder kräftig"></div>
+  <div class="marken" id="s-gross" role="group" aria-label="Schreibweise der Überschriften"><button type="button" data-up="0">Groß und klein</button><button type="button" data-up="1">ALLES GROSS</button></div>
   <div class="zuege">
-    <div class="zugfeld"><span>fein</span><input type="range" id="z-w" min="0" max="100" aria-label="Von fein bis kräftig"><span>kräftig</span></div>
-    <div class="zugfeld"><span>leise</span><input type="range" id="z-q" min="1.15" max="1.6" step="0.01" aria-label="Von leise bis laut"><span>laut</span></div>
-    <div class="zugfeld"><span>klein</span><input type="range" id="z-b" min="14" max="21" step="1" aria-label="Von klein bis groß"><span>groß</span></div>
+    <div class="zugfeld"><span>fein</span><input type="range" id="z-w" min="0" max="100" aria-label="Überschriften von fein bis kräftig"><span>kräftig</span></div>
+    <div class="zugfeld"><span>eng</span><input type="range" id="z-lw" min="0" max="10" step="1" aria-label="Buchstaben von eng bis weit"><span>weit</span></div>
+    <div class="zugfeld"><span>leise</span><input type="range" id="z-q" min="1.15" max="1.6" step="0.01" aria-label="Überschriften von leise bis laut"><span>laut</span></div>
+  </div>
+  <h2>Und die Texte darunter?</h2>
+  <div class="kacheln" id="k-lese" role="group" aria-label="Schrift für die Texte"></div>
+  <div class="zuege">
+    <div class="zugfeld"><span>zart</span><input type="range" id="z-tw" min="300" max="500" step="50" aria-label="Texte von zart bis fest"><span>fest</span></div>
+    <div class="zugfeld"><span>klein</span><input type="range" id="z-b" min="14" max="21" step="1" aria-label="Texte von klein bis groß"><span>groß</span></div>
   </div>
 </section>
 
@@ -207,6 +217,6 @@
 <p class="altbrowser" id="altbrowser" hidden>Ihr Browser ist zu alt für diese Seite. Bitte aktualisieren Sie ihn oder nehmen Sie eine neue Fassung von Chrome, Safari, Firefox, Edge oder Samsung Internet.</p>
 <script src="alt.js"></script>
 <script src="config.js"></script>
-<script src="app.js?40c4660399"></script>
+<script src="app.js?d2ebf0f221"></script>
 </body>
 </html>

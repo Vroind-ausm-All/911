@@ -13,6 +13,7 @@ const WORTE = {
     syne: "breit, kunstvoll, mutig", unbounded: "weit, kugelig, verspielt", bigshoulders: "schmal, hoch, markant", anton: "laut, dicht, wuchtig", fraunces: "weich, warm, nostalgisch",
     playfair: "elegant, fein, festlich", sourceserif: "sachlich, gepflegt, ruhig", newsreader: "klassisch, kompakt, seriös", instrument: "schlank, zart, edel", jetbrains: "gleichmäßig, technisch, kühl", caveat: "handgeschrieben, locker, persönlich"
   },
+  schnitt: {zart: "zart, leicht, leise", schlicht: "schlicht, ruhig, klar", fest: "fest, deutlich, sicher", fett: "satt, laut, kraftvoll", fliessend: "geneigt, fließend, fein", schwung: "geneigt, schwungvoll, stark"},
   raster: {
     spalten: "gleichmäßig, ruhig, geordnet", auto: "locker, offen, luftig", bento: "gebündelt, lebendig, abwechslungsreich", magazin: "groß beginnend, abgestuft, spannend", asym: "rhythmisch, wechselnd, bewegt",
     split: "nahtlos, flächig, entschieden", modul: "dicht, quadratisch, streng", mauer: "verzahnt, natürlich, lebhaft", versatz: "versetzt, beschwingt, leicht", reihe: "gleitend, schmal, handlich"

@@ -19,24 +19,27 @@ const SCHATTEN = {
 /* ---------- Zustand prüfen ----------
    Ein Rezept kann aus einem fremden Link stammen. Deshalb kommt hier nur
    durch, was auf einer Liste steht oder eine Zahl im erlaubten Bereich ist. */
+/* Diese Werte kennen die Stile nicht. ks kursive Überschriften, tw Stärke des Textes, lw Abstand der Buchstaben. */
+const VORGABE = {ks: 0, tw: 400, lw: 2};
 const FELDER = [
   ["st", STILE], ["hf", SCHRIFTEN], ["tf", SCHRIFTEN], ["gr", RASTER], ["he", KOPFBEREICHE],
   ["fx", "fx"], ["p", "farbe"], ["i", "farbe"], ["a", "farbe"], ["f", "farbe"],
   ["r", [0, 48]], ["d", [8, 44]], ["b", [14, 21]], ["q", [1.15, 1.6]], ["w", [100, 900]],
-  ["up", [0, 1]], ["bw", [0, 6]], ["sh", Object.keys(SCHATTEN).map(id => ({id}))], ["sp", [2, 4]], ["fo", "fo"]
+  ["up", [0, 1]], ["bw", [0, 6]], ["sh", Object.keys(SCHATTEN).map(id => ({id}))], ["sp", [2, 4]], ["fo", "fo"],
+  ["ks", [0, 1]], ["tw", [300, 500]], ["lw", [0, 10]]
 ];
 function pruefe(roh) {
   const basis = finde(STILE, roh.st) || STILE[0];
   const z = {st: basis.id};
   for (const [k, regel] of FELDER.slice(1)) {
-    const w = roh[k], vor = basis.z[k];
+    const w = roh[k], vor = basis.z[k] ?? VORGABE[k];
     if (regel === "fx") z[k] = EFFEKTE.filter(e => (Array.isArray(w) ? w : vor).includes(e.id)).map(e => e.id);
     else if (regel === "fo") z[k] = finde(FOTOSTILE, w) ? w : vor;
     else if (regel === "farbe") z[k] = /^[0-9a-f]{6}$/i.test(w || "") ? w.toLowerCase() : vor;
     else if (typeof regel[0] === "number") z[k] = w !== "" && w != null && Number.isFinite(+w) ? Math.min(regel[1], Math.max(regel[0], +w)) : vor;
     else z[k] = finde(regel, w) ? w : vor;
   }
-  z.sp = Math.round(z.sp);
+  for (const k of ["sp", "ks", "tw", "lw"]) z[k] = Math.round(z[k]);
   return z;
 }
 const ausStil = id => pruefe({st: id});
@@ -49,8 +52,8 @@ function ausRezept(code) {
   let roher = String(code).trim().replace(/^[^]*#/, "").split("~")[0].replace(/^rezept-/, "");
   if (roher.startsWith("entwurf-")) try { roher = atob(roher.slice(8).replace(/\./g, "+").replace(/_/g, "/")); } catch { return null; }
   const t = roher.split("-");
-  /* Ältere Entwürfe kennen das letzte Feld (Fotostil) noch nicht. */
-  if (![0, 1].includes(FELDER.length - t.length) || !finde(STILE, t[0])) return null;
+  /* Ältere Entwürfe kennen die Schriftschnitte noch nicht, noch ältere auch den Fotostil nicht. */
+  if (![0, 3, 4].includes(FELDER.length - t.length) || !finde(STILE, t[0])) return null;
   const roh = {};
   FELDER.forEach(([k], n) => roh[k] = k === "fx" ? t[n].split("_") : k === "q" ? t[n] / 100 : t[n]);
   return pruefe(roh);
@@ -90,8 +93,14 @@ const familie = s => `"${s.name}", ${s.ersatz}`;
 const benutzt = z => [...new Set([z.hf, z.tf])].map(id => finde(SCHRIFTEN, id));
 const staerke = (s, w) => Math.min(s.max, Math.max(s.min, w));
 
+/* Kursiv nur, wo es einen echten Schnitt gibt. Schräg gerechnete Buchstaben sehen schlecht aus. */
+const istKursiv = z => !!(z.ks && finde(SCHRIFTEN, z.hf).kursiv);
+const weiter = z => (z.lw - VORGABE.lw) * .014;
+/* Schriftdateien, die ein Entwurf wirklich braucht */
+const schnitte = z => benutzt(z).map(s => ({...s, kursiv: s.id === z.hf && istKursiv(z), gerade: s.id === z.tf || !istKursiv(z)}));
+const schriftDateien = s => [...(s.gerade === false ? [] : [""]), ...(s.kursiv ? ["-kursiv"] : [])];
 function schriftCSS(liste, pfad = "fonts/") {
-  return liste.map(s => ["", ...(s.kursiv ? ["-kursiv"] : [])].map(k =>
+  return liste.map(s => schriftDateien(s).map(k =>
 `@font-face{font-family:"${s.name}";src:url("${pfad}${s.datei}${k}.woff2") format("woff2");font-weight:${s.min === s.max ? s.min : s.min + " " + s.max};font-style:${k ? "italic" : "normal"};font-display:swap}`).join("\n")).join("\n");
 }
 
@@ -149,26 +158,26 @@ function baueCSS(z, {fonts = false, web = null} = {}) {
   const hf = finde(SCHRIFTEN, z.hf), tf = finde(SCHRIFTEN, z.tf);
   const rem = n => +(n / 16).toFixed(3) + "rem";
   const breit = {unbounded:.62, syne:.78, jetbrains:.74, bigshoulders:1.28, anton:1.12}[hf.id] || 1;
-  const h1 = z.b * z.q ** 5 * breit;
-  const eng = {unbounded:-.03, jetbrains:-.05, bigshoulders:0, anton:0, caveat:0, instrument:-.015, playfair:-.015}[hf.id] ?? -.032;
-  return `${fonts ? schriftCSS(benutzt(z)) + "\n\n" : ""}/* Tokens */
+  const h1 = z.b * z.q ** 5 * breit, schmaler = 1 / (1 + Math.max(0, weiter(z)) / .55);
+  const eng = +(({unbounded:-.03, jetbrains:-.05, bigshoulders:0, anton:0, caveat:0, instrument:-.015, playfair:-.015}[hf.id] ?? -.032) + weiter(z)).toFixed(3);
+  return `${fonts ? schriftCSS(schnitte(z)) + "\n\n" : ""}/* Tokens */
 .seite{
   --papier:#${z.p}; --tinte:#${z.i}; --akzent:#${z.a}; --flaeche:#${z.f};
   --auf-akzent:#${aufFarbe(z.a)}; --leise:#${nebenton(z)};
   --kopf:${familie(hf)};
   --text:${familie(tf)};
-  --staerke:${staerke(hf, z.w)};
-  --basis:${rem(z.b)}; --h3:${rem(z.b * z.q)}; --h2:${rem(z.b * z.q ** 3 * breit)}; --h1:${rem(h1)};
+  --staerke:${staerke(hf, z.w)}; --lage:${istKursiv(z) ? "italic" : "normal"};
+  --basis:${rem(z.b)}; --h3:${rem(z.b * z.q)}; --h2:${rem(z.b * z.q ** 3 * breit * schmaler)}; --h1:${rem(h1)};
   --raum:${rem(z.d)}; --radius:${rem(z.r)}; --rahmen:${z.bw}px;
   --schatten:${SCHATTEN[z.sh].css};
 }
 
 /* Grundlage */
 .seite,.seite *,.seite ::before{box-sizing:border-box}
-.seite{position:relative;container-type:inline-size;overflow-x:clip;background:var(--papier);color:var(--tinte);font:400 var(--basis)/1.6 var(--text);overflow-wrap:break-word}
-h1,h2,h3{font-family:var(--kopf);font-weight:var(--staerke);letter-spacing:${eng}em;line-height:1.04;margin:0;text-wrap:balance${z.up ? ";text-transform:uppercase" : ""}}
+.seite{position:relative;container-type:inline-size;overflow-x:clip;background:var(--papier);color:var(--tinte);font:${staerke(tf, z.tw)} var(--basis)/1.6 var(--text);overflow-wrap:break-word}
+h1,h2,h3{font-family:var(--kopf);font-weight:var(--staerke);font-style:var(--lage);letter-spacing:${eng}em;line-height:1.04;margin:0;text-wrap:balance${z.up ? ";text-transform:uppercase" : ""}}
 h1{font-size:max(calc(var(--basis)*1.5),calc(clamp(calc(var(--h1)*.42),${(h1 / 11.4).toFixed(2)}cqi,var(--h1))*var(--mass,1)));overflow-wrap:break-word;line-height:.98;max-width:12em}
-h2{font-size:clamp(calc(var(--h2)*.66),${(z.b * z.q ** 3 * breit / 10).toFixed(2)}cqi,var(--h2))}
+h2{font-size:clamp(calc(var(--h2)*.66),${(z.b * z.q ** 3 * breit * schmaler / 10).toFixed(2)}cqi,var(--h2))}
 h3{font-size:var(--h3);line-height:1.15}
 p{margin:0;text-wrap:pretty}
 a{color:inherit}
@@ -176,7 +185,7 @@ a{color:inherit}
 
 /* Bausteine */
 .kopf{display:flex;align-items:center;gap:var(--raum);padding:calc(var(--raum)*.75) calc(var(--raum)*2)${z.bw ? ";border-bottom:var(--rahmen) solid var(--tinte)" : ""}}
-.kopf .marke{font-family:var(--kopf);font-weight:var(--staerke);font-size:var(--h3);line-height:1.1;text-decoration:none;margin-right:auto;min-width:0;overflow-wrap:break-word}
+.kopf .marke{font-family:var(--kopf);font-weight:var(--staerke);font-style:var(--lage);font-size:var(--h3);line-height:1.1;text-decoration:none;margin-right:auto;min-width:0;overflow-wrap:break-word}
 .kopf nav{display:flex;flex-wrap:wrap;gap:0 var(--raum)}
 .kopf{position:relative;z-index:5}
 .kopf [aria-current]{color:var(--akzent)}
@@ -184,7 +193,7 @@ a{color:inherit}
 .mobil summary{padding:.6em 0;font-weight:600;cursor:pointer;list-style:none}
 .mobil summary::-webkit-details-marker{display:none}
 .mobil div{position:absolute;inset:100% 0 auto;display:grid;padding:.4em max(1.1rem,calc(var(--raum)*.9)) 1em;background:var(--papier);border-bottom:max(1px,var(--rahmen)) solid var(--tinte)}
-.mobil div a{padding:.7em 0;font:var(--staerke) var(--h3)/1.2 var(--kopf);text-decoration:none}
+.mobil div a{padding:.7em 0;font:var(--lage) var(--staerke) var(--h3)/1.2 var(--kopf);text-decoration:none}
 .logo{display:block;height:calc(var(--h3)*1.8);width:auto;max-width:min(15rem,60cqi);object-fit:contain}
 .logo.platte{padding:.35rem .6rem;background:#fff;border-radius:min(var(--radius),.5rem)}
 .logo.platte.dunkel{background:#111}

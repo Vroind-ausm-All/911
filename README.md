@@ -46,6 +46,8 @@ funktioniert, und wer später wiederkommt, macht dort weiter.
   stehen nur Worte wie „leicht, schwebend“. Alle Worte stehen in `js/worte.js` und lassen sich dort frei ändern.
 - Bewegungen führen sich selbst vor: erst „ohne“, dann „mit“. Das läuft auch am Handy. Wer im System weniger
   Bewegung eingestellt hat, sieht nur das Ergebnis.
+- Der Schritt „Schrift“ hat drei Teile: Schriftart, „Fein oder kräftig?“ mit bis zu sechs Schnitten und eine eigene Schrift für die Texte.
+  Kursiv gibt es nur bei den neun Schriften mit echtem Kursivschnitt (`kursiv:true` in `js/daten.js`). Ins ZIP kommen nur die benutzten Dateien.
 - In der Werkstatt steht bei Stilen, Schriften, Rastern und Effekten „Beim Kunden: …“. So findest du im
   Gespräch vom Wort zum Fachnamen.
 - „Kontakt“ sammelt Anschrift, Öffnungszeiten und Pflichtangaben. Daraus entstehen Impressum, Datenschutzseite,
@@ -188,7 +190,9 @@ schickst eine Rechnung und danach das ZIP aus der Werkstatt. Die Wahl des Kunden
 1. Konto bei Stripe anlegen und einen **eingeschränkten Schlüssel** nur mit Schreibrecht für Checkout Sessions
    erzeugen, zuerst im Testmodus. Fehlt ein Recht, nennt Stripe es im Protokoll. Bei Cloudflare mit
    `npx wrangler secret put STRIPE_SCHLUESSEL` hinterlegen, sonst in `.env`.
-2. `PREIS` und `WAEHRUNG` eintragen, bei Cloudflare in `kunden/wrangler.jsonc`, sonst in `.env`. Dieser Preis gilt, egal was im Browser steht.
+2. Der Preis ist mit 19,99 € vorbelegt. Ändern musst du ihn an zwei Stellen: `preise.code` in `kunden/seite/config.js` (Anzeige) und
+   `PREIS` in `kunden/wrangler.jsonc` oder `.env` (Bezahlen, dieser Wert gilt immer). Beides ist ein Endpreis, eine fällige Mehrwertsteuer steckt schon darin.
+   Übernimmst du einen Kauf in die Werkstatt, rechnet das Angebot die Steuer deshalb heraus statt obendrauf.
 3. In `config.js` `agb` verlinken. Ohne diesen Link bleibt der Sofortkauf aus. Zu `widerruf` siehe oben.
 4. Empfohlen: bei Stripe unter **Webhooks** die Adresse `https://deine-adresse/api/stripe` eintragen, mit den Ereignissen
    `checkout.session.completed`, `checkout.session.async_payment_succeeded` und `checkout.session.expired`.

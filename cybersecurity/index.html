@@ -58,9 +58,12 @@
         <label>Überschriften<select id="w-hf"></select></label>
         <label>Fließtext<select id="w-tf"></select></label>
         <label class="zug">Stärke <output id="o-w"></output><input type="range" id="w-w" min="100" max="900" step="50"></label>
+        <label class="zug">Buchstabenabstand <output id="o-lw"></output><input type="range" id="w-lw" min="0" max="10" step="1"></label>
+        <label class="zug">Stärke im Text <output id="o-tw"></output><input type="range" id="w-tw" min="300" max="500" step="50"></label>
         <label class="zug">Textgröße <output id="o-b"></output><input type="range" id="w-b" min="14" max="21" step="1"></label>
         <label class="zug">Größensprung <output id="o-q"></output><input type="range" id="w-q" min="1.15" max="1.6" step="0.01"></label>
         <label class="haken"><input type="checkbox" id="w-up"> Überschriften in Großbuchstaben</label>
+        <label class="haken"><input type="checkbox" id="w-ks"> Überschriften kursiv</label>
       </fieldset>
       <fieldset><legend>Farben</legend>
         <div class="farben" id="w-farben"></div>
@@ -134,6 +137,7 @@
     <label class="breit">Dein Text<input type="text" id="probe" value="Lorem ipsum dolor sit" maxlength="80"></label>
     <label class="zug">Größe <output id="o-pg"></output><input type="range" id="pg" min="18" max="110" value="58"></label>
     <label class="zug">Stärke <output id="o-ps"></output><input type="range" id="ps" min="100" max="900" step="50" value="600"></label>
+    <label class="haken"><input type="checkbox" id="pk"> Nur kursive Schnitte</label>
     <div class="gruppe" id="schriftart"></div>
   </div>
   <div id="schriftliste" class="schriftliste"></div>

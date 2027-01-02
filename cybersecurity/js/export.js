@@ -212,7 +212,7 @@ async function packe({z, web, m, hole}) {
   }));
   if (m.logo) aus.push({name: "bilder/logo.png", daten: m.logo.daten || Uint8Array.from(atob(m.logo.url.split(",")[1]), c => c.charCodeAt(0))});
   if (nachweis.length) text("bilder/NACHWEIS.txt", "Platzhalterfotos, freigegeben mit CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/deed.de)\nEine Nennung ist nicht nötig. Manche Bilder sind mit KI erzeugt oder vergrößert. Für abgebildete Marken, Bauwerke und Personen können eigene Rechte gelten.\n\n" + nachweis.sort().join("\n") + "\n");
-  const schriften = [...benutzt(z).flatMap(s => [s.datei, ...(s.kursiv ? [s.datei + "-kursiv"] : [])].map(d => `fonts/${d}.woff2`)), "fonts/LIZENZEN.txt"];
+  const schriften = [...schnitte(z).flatMap(s => schriftDateien(s).map(k => `fonts/${s.datei}${k}.woff2`)), "fonts/LIZENZEN.txt"];
   await Promise.all(schriften.map(async p => { const d = await hole(p); d ? aus.push({name: p, daten: d}) : fehlt.push(p); }));
   if (wolke) { for (const d of aus) if (d.name !== "LIESMICH.txt") d.name = "webseite/" + d.name; text("wrangler.json", wranglerDatei(m, formular)); if (formular) text("server/kontakt.js", KONTAKTWORKER); }
   aus.sort((a, b) => a.name.includes("/") - b.name.includes("/") || a.name.localeCompare(b.name));
@@ -232,7 +232,7 @@ function baueTokens(z) {
   const t = (type, value) => ({$type: type, $value: value});
   return JSON.stringify({
     farbe: {papier: t("color", "#" + z.p), tinte: t("color", "#" + z.i), akzent: t("color", "#" + z.a), flaeche: t("color", "#" + z.f), aufAkzent: t("color", "#" + aufFarbe(z.a)), leise: t("color", "#" + nebenton(z))},
-    schrift: {ueberschrift: t("fontFamily", finde(SCHRIFTEN, z.hf).name), text: t("fontFamily", finde(SCHRIFTEN, z.tf).name), staerke: t("fontWeight", staerke(finde(SCHRIFTEN, z.hf), z.w))},
+    schrift: {ueberschrift: t("fontFamily", finde(SCHRIFTEN, z.hf).name), text: t("fontFamily", finde(SCHRIFTEN, z.tf).name), staerke: t("fontWeight", staerke(finde(SCHRIFTEN, z.hf), z.w)), textstaerke: t("fontWeight", staerke(finde(SCHRIFTEN, z.tf), z.tw)), lage: {$type: "string", $value: istKursiv(z) ? "italic" : "normal"}},
     groesse: {basis: t("dimension", z.b + "px"), stufe: t("number", z.q)},
     form: {radius: t("dimension", z.r + "px"), abstand: t("dimension", z.d + "px"), rahmen: t("dimension", z.bw + "px")}
   }, null, 2);
@@ -244,7 +244,7 @@ function bauePrompt(z, funktionen = []) {
 GESTALTUNG
 Stil: ${st.name}. ${st.text}
 Farben: Grund #${z.p}, Text #${z.i}, Akzent #${z.a}, Flächen #${z.f}, Schrift auf Akzent #${aufFarbe(z.a)}. Keine weiteren Farben.
-Überschriften: ${hf.name}, Stärke ${staerke(hf, z.w)}${z.up ? ", Großbuchstaben" : ""}. Fließtext: ${tf.name}, ${z.b} px, Zeilenhöhe 1,6.
+Überschriften: ${hf.name}, Stärke ${staerke(hf, z.w)}${istKursiv(z) ? ", kursiv" : ""}${z.up ? ", Großbuchstaben" : ""}${z.lw === VORGABE.lw ? "" : `, Buchstabenabstand ${z.lw > VORGABE.lw ? "weiter" : "enger"} als üblich`}. Fließtext: ${tf.name}, Stärke ${staerke(tf, z.tw)}, ${z.b} px, Zeilenhöhe 1,6.
 Größenstufen: jede Stufe mal ${String(z.q).replace(".", ",")}.
 Raster: ${gr.name}. ${gr.text}
 Kopfbereich: ${finde(KOPFBEREICHE, z.he).name}.

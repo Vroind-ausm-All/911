@@ -71,7 +71,7 @@ let seiteNr = 0, wahl = -1, edit = true, neben = ""; /* offene Seite, gewählter
 /* WEB wird nie verändert, sondern ersetzt. So genügt für Rückgängig ein Verweis auf den alten Stand. */
 let verlauf = [], stelle = 0;
 /* Selbst gewählte Teile überstehen einen Stilwechsel. */
-const WAHL = ["hf", "tf", "gr"], gewollt = new Set(), dazu = new Set(), weg = new Set();
+const WAHL = ["hf", "tf", "gr", "w", "ks"], gewollt = new Set(), dazu = new Set(), weg = new Set();
 function merkeWahl() {
   const s = ausStil(z.st);
   for (const m of [gewollt, dazu, weg]) m.clear();
@@ -98,13 +98,13 @@ $("#w-fo").addEventListener("click", e => { const b = e.target.closest("[data-fo
 $("#w-fx").innerHTML = EFFEKTE.map(e => `<button type="button" data-fx="${e.id}">${e.name}</button>`).join("");
 const FORMATE = {HTML: ["index.html", z => baueHTML(z, seiteNr)], CSS: ["style.css", z => startCSS(z)], JavaScript: ["script.js", baueJS], "KI-Prompt": ["prompt.txt", z => bauePrompt(z, brief.funktionen)], Tokens: ["tokens.json", baueTokens]};
 $("#reiter").innerHTML = Object.keys(FORMATE).map(f => `<button type="button" role="tab" data-form="${f}">${f}</button>`).join("");
-const EINHEIT = {w: v => v, b: v => v + " px", q: v => "× " + v.toFixed(2).replace(".", ","), d: v => v + " px", r: v => v + " px", bw: v => v + " px", sp: v => v};
+const EINHEIT = {w: v => v, tw: v => v, lw: v => v === VORGABE.lw ? "normal" : v < VORGABE.lw ? "enger" : "+" + (v - VORGABE.lw), b: v => v + " px", q: v => "× " + v.toFixed(2).replace(".", ","), d: v => v + " px", r: v => v + " px", bw: v => v + " px", sp: v => v};
 function zeichneRegler() {
   const hf = finde(SCHRIFTEN, z.hf), s = finde(STILE, z.st);
   for (const k of ["hf", "tf", "he", "gr", "sh"]) $("#w-" + k).value = z[k];
   $("#w-w").min = hf.min; $("#w-w").max = hf.max; $("#w-w").disabled = hf.min === hf.max;
   for (const k in EINHEIT) { $("#w-" + k).value = k === "w" ? staerke(hf, z.w) : z[k]; $("#o-" + k).textContent = EINHEIT[k](k === "w" ? staerke(hf, z.w) : z[k]); }
-  $("#w-up").checked = !!z.up;
+  $("#w-up").checked = !!z.up; $("#w-ks").checked = istKursiv(z); $("#w-ks").disabled = !hf.kursiv; $("#w-ks").parentElement.title = hf.kursiv ? "" : "Diese Schrift hat keinen kursiven Schnitt";
   for (const k of "piaf") { $("#w-" + k).value = "#" + z[k]; if (document.activeElement !== $("#h-" + k)) $("#h-" + k).value = "#" + z[k]; }
   $("#l-sp").hidden = finde(RASTER, z.gr).fest;
   $$("[data-stil]").forEach(b => b.setAttribute("aria-pressed", b.dataset.stil === z.st));
@@ -172,7 +172,7 @@ for (const k of "piaf") {
   $("#h-" + k).addEventListener("input", e => { const h = e.target.value.trim().replace("#", ""); if (/^[0-9a-f]{6}$/i.test(h)) setze({[k]: h}, {sofort: false}); });
   $("#h-" + k).addEventListener("blur", () => $("#h-" + k).value = "#" + z[k]);
 }
-$("#w-up").addEventListener("change", e => setze({up: +e.target.checked}));
+for (const k of ["up", "ks"]) $("#w-" + k).addEventListener("change", e => waehle({[k]: +e.target.checked}));
 $("#regler").addEventListener("submit", e => e.preventDefault());
 $("#reparieren").addEventListener("click", () => setze(repariere(z)));
 $("#reset").addEventListener("click", () => { setze(ausStil(z.st)); merkeWahl(); });
@@ -180,7 +180,7 @@ $("#zufall").addEventListener("click", () => {
   for (const m of [gewollt, dazu, weg]) m.clear();
   const w = l => l[Math.floor(Math.random() * l.length)], s = w(STILE), farben = w(STILE).z, kopf = w(SCHRIFTEN.filter(x => x.art !== "Handschrift"));
   const text = finde(SCHRIFTEN, kopf.paar), ruhigText = text.art === "Display" ? finde(SCHRIFTEN, "hanken") : text;
-  setze(repariere(pruefe({...s.z, st: s.id, p: farben.p, i: farben.i, a: farben.a, f: farben.f, hf: kopf.id, tf: ruhigText.id, w: w([400, 600, 700, 800]), gr: w(RASTER).id, he: w(KOPFBEREICHE).id, r: w([0, 0, 8, 20, 32]), fx: [w(EFFEKTE).id, w(EFFEKTE).id]})));
+  setze(repariere(pruefe({...s.z, st: s.id, p: farben.p, i: farben.i, a: farben.a, f: farben.f, hf: kopf.id, tf: ruhigText.id, w: w([300, 400, 600, 700, 800]), ks: w([0, 0, 0, 1]), gr: w(RASTER).id, he: w(KOPFBEREICHE).id, r: w([0, 0, 8, 20, 32]), fx: [w(EFFEKTE).id, w(EFFEKTE).id]})));
 });
 $("#linien").addEventListener("click", e => { const an = e.currentTarget.getAttribute("aria-pressed") !== "true"; e.currentTarget.setAttribute("aria-pressed", an); $(".linien", buehne.inhalt).style.display = an ? "" : "none"; });
 document.addEventListener("click", e => {
@@ -543,14 +543,14 @@ $$(".probe[data-stil]").forEach(p => probenwache.observe(p));
 /* Schriften */
 let art = "Alle";
 $("#schriftart").innerHTML = ["Alle", ...new Set(SCHRIFTEN.map(s => s.art))].map(a => `<button type="button">${a}</button>`).join("");
-setzHTML($("#schriftliste"), SCHRIFTEN.map(s => `<article class="schrift" data-art="${s.art}"><p class="muster" data-css="font-family:'${s.name}',${s.ersatz.replace(/"/g, "'")}"></p><div><h3>${s.name}</h3><p class="kundenwort">Beim Kunden: ${WORTE.schrift[s.id]}</p>${s.text ? `<p>${s.text}</p>` : ""}<p><span data-css="color:var(--leise-h)">Passt zu:</span> ${s.gut}</p><div class="marken"><button type="button" data-als="hf" data-s="${s.id}">Als Überschrift</button><button type="button" data-als="tf" data-s="${s.id}">Als Fließtext</button><button type="button" data-als="paar" data-s="${s.id}">Paar mit ${finde(SCHRIFTEN, s.paar).name}</button></div></div></article>`).join(""));
+setzHTML($("#schriftliste"), SCHRIFTEN.map(s => `<article class="schrift" data-art="${s.art}"><p class="muster" data-css="font-family:'${s.name}',${s.ersatz.replace(/"/g, "'")}"></p><div><h3>${s.name}</h3><p class="kundenwort">Beim Kunden: ${WORTE.schrift[s.id]}</p>${s.text ? `<p>${s.text}</p>` : ""}<p><span data-css="color:var(--leise-h)">Passt zu:</span> ${s.gut}</p><p><span data-css="color:var(--leise-h)">Schnitte:</span> ${s.min === s.max ? "eine Stärke" : `Stärke ${s.min} bis ${s.max}`}${s.kursiv ? ", kursiv" : ""}</p><div class="marken"><button type="button" data-als="hf" data-s="${s.id}">Als Überschrift</button><button type="button" data-als="tf" data-s="${s.id}">Als Fließtext</button><button type="button" data-als="paar" data-s="${s.id}">Paar mit ${finde(SCHRIFTEN, s.paar).name}</button></div></div></article>`).join(""));
 function zeichneSchriften() {
-  const g = $("#pg").value, w = +$("#ps").value, t = $("#probe").value || "Lorem ipsum";
+  const g = $("#pg").value, w = +$("#ps").value, t = $("#probe").value || "Lorem ipsum", kursiv = $("#pk").checked;
   $("#o-pg").textContent = g + " px"; $("#o-ps").textContent = w;
-  $$(".schrift").forEach((a, n) => { const m = $(".muster", a), s = SCHRIFTEN[n]; m.textContent = t; m.style.setProperty("--gr", g + "px"); m.style.fontSize = g + "px"; m.style.fontWeight = staerke(s, w); a.hidden = art !== "Alle" && s.art !== art; });
+  $$(".schrift").forEach((a, n) => { const m = $(".muster", a), s = SCHRIFTEN[n]; m.textContent = t; m.style.setProperty("--gr", g + "px"); m.style.fontSize = g + "px"; m.style.fontWeight = staerke(s, w); m.style.fontStyle = kursiv ? "italic" : ""; a.hidden = art !== "Alle" && s.art !== art || kursiv && !s.kursiv; });
   $$("#schriftart button").forEach(b => b.setAttribute("aria-pressed", b.textContent === art));
 }
-for (const i of ["probe", "pg", "ps"]) $("#" + i).addEventListener("input", zeichneSchriften);
+for (const i of ["probe", "pg", "ps", "pk"]) $("#" + i).addEventListener("input", zeichneSchriften);
 $("#schriftart").addEventListener("click", e => { if (e.target.matches("button")) { art = e.target.textContent; zeichneSchriften(); } });
 $("#schriftliste").addEventListener("click", e => {
   const b = e.target.closest("[data-als]"); if (!b) return; const s = finde(SCHRIFTEN, b.dataset.s);
@@ -665,8 +665,8 @@ const wegJetzt = () => !KUNDE ? brief.weg || "angebot" : gehostet ? brief.weg ||
 /* ---------- Baukasten: Leiste am unteren Rand mit allem, was gewählt ist ---------- */
 function posten() {
   const p = ANBIETER.preise || {}, w = x => Number.isFinite(x) ? x : null, seiten = WEB.seiten.map(s => s.n);
-  if (wegJetzt() === "online") return [{name: `Webseite online, ${nenn("stil", finde(STILE, z.st))}. Seiten: ${seiten.join(", ")}`, menge: 1, einzel: w(p.online)}];
-  if (wegJetzt() === "kauf") return [{name: `Fertige Webseite als Dateien, ${nenn("stil", finde(STILE, z.st))}. Seiten: ${seiten.join(", ")}`, menge: 1, einzel: w(p.code)}];
+  if (wegJetzt() === "online") return [{name: `Webseite online, ${nenn("stil", finde(STILE, z.st))}. Seiten: ${seiten.join(", ")}`, menge: 1, einzel: w(p.online), endpreis: true}];
+  if (wegJetzt() === "kauf") return [{name: `Fertige Webseite als Dateien, ${nenn("stil", finde(STILE, z.st))}. Seiten: ${seiten.join(", ")}`, menge: 1, einzel: w(p.code), endpreis: true}];
   return [{name: KUNDE ? `Webseite, ${nenn("stil", finde(STILE, z.st))}` : `Webseite im Stil ${finde(STILE, z.st).name}`, menge: 1, einzel: w(p.grund)}, {name: "Seiten: " + seiten.join(", "), menge: seiten.length, einzel: w(p.seite)}, {name: (KUNDE ? "Bewegungen: " : "Effekte: ") + z.fx.map(f => nenn("effekt", finde(EFFEKTE, f))).join(KUNDE ? "; " : ", "), menge: z.fx.length, einzel: w(p.effekt)},
     ...brief.funktionen.map(f => ({name: finde(FUNKTIONEN, f).name, menge: 1, einzel: w(p.funktion?.[f])}))].filter(x => x.menge);
 }
@@ -727,6 +727,7 @@ ${punkte(brief.funktionen.map(f => finde(FUNKTIONEN, f).name))}
 Gestaltung
 • Stil: ${s.name}${eigen ? ", angepasst" : ""}
 • Schriften: ${z.hf === z.tf ? finde(SCHRIFTEN, z.hf).name + " für alles" : `${finde(SCHRIFTEN, z.hf).name} für Überschriften, ${finde(SCHRIFTEN, z.tf).name} für Text`}
+• Schnitte: Überschriften ${staerke(finde(SCHRIFTEN, z.hf), z.w)}${istKursiv(z) ? " kursiv" : ""}, Text ${staerke(finde(SCHRIFTEN, z.tf), z.tw)}
 • Farben: Grund #${z.p}, Text #${z.i}, Akzent #${z.a}, Karten #${z.f}
 • Aufbau: Kopfbereich ${finde(KOPFBEREICHE, z.he).name}, Raster ${finde(RASTER, z.gr).name}
 • Effekte: ${z.fx.map(f => finde(EFFEKTE, f).name).join(", ") || "keine"}

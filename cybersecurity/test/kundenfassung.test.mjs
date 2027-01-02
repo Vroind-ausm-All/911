@@ -1,12 +1,30 @@
 /* Prüft die gebaute Kundenfassung: keine Fachnamen, keine Erklärungen, für jede Möglichkeit ein Wort. */
 import test from "node:test";
 import assert from "node:assert/strict";
-import {readFileSync} from "node:fs";
+import {existsSync, readFileSync} from "node:fs";
 import vm from "node:vm";
 
 const lies = p => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 const seite = lies("kunden/seite/index.html"), code = lies("kunden/seite/app.js");
 const quelle = vm.runInNewContext(["js/daten.js", "js/worte.js", "js/bau.js", "js/seiten.js"].map(lies).join("\n") + "\n;({STILE, SCHRIFTEN, RASTER, EFFEKTE, KOPFBEREICHE, FOTOSTILE, FUNKTIONEN, TEILE: Object.keys(WORTE.teil), WORTE, ORTE, PALETTEN})");
+
+test("Die Skripte lassen sich laden, kein Name ist doppelt vergeben", () => {
+  new vm.Script(code);
+  const werkstatt = [...lies("index.html").matchAll(/<script src="(js\/[^"]+)">/g)].map(m => lies(m[1]));
+  assert.ok(werkstatt.length > 5); new vm.Script(werkstatt.join("\n"));
+});
+
+test("Schriftschnitte: nur echte, alte Entwürfe bleiben gültig, im ZIP liegt nur das Nötige", () => {
+  const r = vm.runInNewContext(["js/daten.js", "js/bau.js", "js/seiten.js", "js/worte.js"].map(lies).join("\n") + `;(() => {
+    const z = (hf, x) => pruefe({...ausStil("swiss"), hf, tf: "hanken", ...x}), dateien = x => schnitte(x).flatMap(s => schriftDateien(s).map(k => s.datei + k)).join();
+    const alt = rezept(ausStil("editorial")).split("-").slice(0, -3).join("-"), neu = z("fraunces", {ks: 1, w: 300, tw: 500, lw: 7});
+    return {mit: baueCSS(neu), ohne: baueCSS(z("anton", {ks: 1})), da: dateien(neu), anton: dateien(z("anton", {ks: 1})), gleich: dateien(pruefe({...neu, tf: "fraunces"})), alt: JSON.stringify(ausRezept(alt)) === JSON.stringify(ausStil("editorial")), rund: JSON.stringify(ausRezept(rezept(neu))) === JSON.stringify(neu),
+      fremd: JSON.stringify(pruefe({...neu, lw: "9;}", tw: 9999, ks: "x"})), kursiv: SCHRIFTEN.filter(s => s.kursiv).map(s => s.datei), worte: Object.values(WORTE.schnitt)}; })()`, {btoa, atob, structuredClone});
+  assert.match(r.mit, /--staerke:300; --lage:italic;/); assert.match(r.mit, /font:500 var\(--basis\)/); assert.match(r.ohne, /--lage:normal;/);
+  assert.equal(r.da, "fraunces-kursiv,hanken-grotesk"); assert.equal(r.anton, "anton,hanken-grotesk"); assert.equal(r.gleich, "fraunces,fraunces-kursiv");
+  assert.ok(r.alt && r.rund); assert.match(r.fremd, /"ks":0,"tw":500,"lw":2/); assert.equal(new Set(r.worte).size, 6);
+  for (const d of r.kursiv) assert.ok(existsSync(new URL(`../fonts/${d}-kursiv.woff2`, import.meta.url)), d);
+});
 
 test("Jede Möglichkeit hat Worte für Kunden", () => {
   const paare = {stil: "STILE", schrift: "SCHRIFTEN", raster: "RASTER", effekt: "EFFEKTE", kopf: "KOPFBEREICHE", foto: "FOTOSTILE", funktion: "FUNKTIONEN"};

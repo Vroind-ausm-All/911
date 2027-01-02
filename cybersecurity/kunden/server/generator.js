@@ -6,21 +6,21 @@
 
 /* min/max = verfügbare Strichstärken der Variable Font */
 const SCHRIFTEN = [
-  {id:"intertight",  name:"Inter Tight",      datei:"inter-tight",      min:100,max:900, art:"Grotesk", ersatz:"Helvetica, Arial, sans-serif", text:"Neutral und eng gesetzt. Nah an der Helvetica-Tradition des Swiss Design.", gut:"Agenturen, Technik, Verwaltung", paar:"newsreader"},
-  {id:"archivo",     name:"Archivo",          datei:"archivo",          min:100,max:900, art:"Grotesk", ersatz:"Arial, sans-serif", text:"Kräftige Grotesk mit Plakatcharakter, bleibt auch klein gut lesbar.", gut:"Handwerk, Sport, Veranstaltungen", paar:"sourceserif"},
-  {id:"hanken",      name:"Hanken Grotesk",   datei:"hanken-grotesk",   min:100,max:900, art:"Grotesk", ersatz:"Arial, sans-serif", text:"Freundlich und ruhig. Drängt sich im Fließtext nie auf.", gut:"Praxen, Beratung, Bildung", paar:"fraunces"},
+  {id:"intertight",  name:"Inter Tight",      datei:"inter-tight",      min:100,max:900, art:"Grotesk", ersatz:"Helvetica, Arial, sans-serif", kursiv:true, text:"Neutral und eng gesetzt. Nah an der Helvetica-Tradition des Swiss Design.", gut:"Agenturen, Technik, Verwaltung", paar:"newsreader"},
+  {id:"archivo",     name:"Archivo",          datei:"archivo",          min:100,max:900, art:"Grotesk", ersatz:"Arial, sans-serif", kursiv:true, text:"Kräftige Grotesk mit Plakatcharakter, bleibt auch klein gut lesbar.", gut:"Handwerk, Sport, Veranstaltungen", paar:"sourceserif"},
+  {id:"hanken",      name:"Hanken Grotesk",   datei:"hanken-grotesk",   min:100,max:900, art:"Grotesk", ersatz:"Arial, sans-serif", kursiv:true, text:"Freundlich und ruhig. Drängt sich im Fließtext nie auf.", gut:"Praxen, Beratung, Bildung", paar:"fraunces"},
   {id:"manrope",     name:"Manrope",          datei:"manrope",          min:200,max:800, art:"Grotesk", ersatz:"Arial, sans-serif", text:"Geometrisch mit offenen Formen. Wirkt modern, ohne kalt zu sein.", gut:"Apps, Software, Start-ups", paar:"instrument"},
   {id:"spacegrotesk",name:"Space Grotesk",    datei:"space-grotesk",    min:300,max:700, art:"Grotesk", ersatz:"Arial, sans-serif", text:"Technische Eigenheiten in einzelnen Buchstaben, dadurch wiedererkennbar.", gut:"Technik, Forschung, Portfolios", paar:"jetbrains"},
   {id:"syne",        name:"Syne",             datei:"syne",             min:400,max:800, art:"Display", ersatz:"Arial, sans-serif", text:"Wird mit der Stärke immer breiter. In 800 ein Hingucker, klein ungeeignet.", gut:"Kunst, Musik, Kultur", paar:"hanken"},
   {id:"unbounded",   name:"Unbounded",        datei:"unbounded",        min:200,max:900, art:"Display", ersatz:"Arial Black, sans-serif", text:"Sehr breit und rund. Braucht kurze Wörter und viel Platz.", gut:"Mode, Spiele, junge Marken", paar:"manrope"},
   {id:"bigshoulders",name:"Big Shoulders",    datei:"big-shoulders",    min:100,max:900, art:"Display", ersatz:"Impact, sans-serif", text:"Schmal und hoch. Bringt lange Überschriften in wenige Zeilen.", gut:"Gastronomie, Film, Sport", paar:"intertight"},
   {id:"anton",       name:"Anton",            datei:"anton",            min:400,max:400, art:"Display", ersatz:"Impact, sans-serif", text:"Nur eine Stärke, und die ist laut. Klassische Plakatschrift.", gut:"Kampagnen, Aktionen, Konzerte", paar:"newsreader"},
-  {id:"fraunces",    name:"Fraunces",         datei:"fraunces",         min:100,max:900, art:"Serife",  ersatz:"Georgia, serif", text:"Weiche Serifen mit altmodischem Charme. Warm und eigenständig.", gut:"Lebensmittel, Naturkosmetik, Hotels", paar:"hanken"},
+  {id:"fraunces",    name:"Fraunces",         datei:"fraunces",         min:100,max:900, art:"Serife",  ersatz:"Georgia, serif", kursiv:true, text:"Weiche Serifen mit altmodischem Charme. Warm und eigenständig.", gut:"Lebensmittel, Naturkosmetik, Hotels", paar:"hanken"},
   {id:"playfair",    name:"Playfair Display", datei:"playfair-display", min:400,max:900, art:"Serife",  ersatz:"Georgia, serif", kursiv:true, text:"Starker Kontrast zwischen dick und dünn. Elegant ab etwa 28 Pixel.", gut:"Magazine, Hochzeiten, Schmuck", paar:"sourceserif"},
   {id:"sourceserif", name:"Source Serif 4",   datei:"source-serif-4",   min:200,max:900, art:"Serife",  ersatz:"Georgia, serif", kursiv:true, text:"Sachliche Leseschrift. Hält auch sehr lange Texte angenehm.", gut:"Kanzleien, Fachartikel, Verlage", paar:"playfair"},
-  {id:"newsreader",  name:"Newsreader",       datei:"newsreader",       min:200,max:800, art:"Serife",  ersatz:"Georgia, serif", text:"Für Nachrichten am Bildschirm gezeichnet, kompakt und klar.", gut:"Blogs, Magazine, Vereine", paar:"anton"},
+  {id:"newsreader",  name:"Newsreader",       datei:"newsreader",       min:200,max:800, art:"Serife",  ersatz:"Georgia, serif", kursiv:true, text:"Für Nachrichten am Bildschirm gezeichnet, kompakt und klar.", gut:"Blogs, Magazine, Vereine", paar:"anton"},
   {id:"instrument",  name:"Instrument Serif", datei:"instrument-serif", min:400,max:400, art:"Serife",  ersatz:"Georgia, serif", kursiv:true, text:"Schmale, feine Überschriftenschrift mit nur einer Stärke.", gut:"Architektur, Interieur, Fotografie", paar:"manrope"},
-  {id:"jetbrains",   name:"JetBrains Mono",   datei:"jetbrains-mono",   min:100,max:800, art:"Mono",    ersatz:"Menlo, Consolas, monospace", text:"Jedes Zeichen ist gleich breit. Liest sich wie Code und Protokoll.", gut:"Entwicklung, Daten, Sicherheit", paar:"spacegrotesk"},
+  {id:"jetbrains",   name:"JetBrains Mono",   datei:"jetbrains-mono",   min:100,max:800, art:"Mono",    ersatz:"Menlo, Consolas, monospace", kursiv:true, text:"Jedes Zeichen ist gleich breit. Liest sich wie Code und Protokoll.", gut:"Entwicklung, Daten, Sicherheit", paar:"spacegrotesk"},
   {id:"caveat",      name:"Caveat",           datei:"caveat",           min:400,max:700, art:"Handschrift", ersatz:"cursive", text:"Handgeschrieben. Für einzelne Notizen, nicht für ganze Absätze.", gut:"Kitas, Workshops, persönliche Notizen", paar:"hanken"}
 ];
 
@@ -126,7 +126,7 @@ const EFFEKTE = [
   {id:"glas", name:"Milchglas", gruppe:"Fläche", demo:"karte", text:"Halbtransparente Karten über einem Farbverlauf, der weich durchscheint.", tipp:"Kontrast über der hellsten und der dunkelsten Stelle prüfen.",
    css:`.seite{background:radial-gradient(38rem at 12% 8%,color-mix(in srgb,var(--akzent) 55%,transparent),transparent 70%),radial-gradient(44rem at 95% 42%,color-mix(in srgb,var(--akzent) 38%,var(--flaeche)),transparent 70%),radial-gradient(40rem at 20% 92%,color-mix(in srgb,var(--akzent) 45%,transparent),transparent 70%),var(--papier)}\n.karte,.kopf{background:color-mix(in srgb,var(--flaeche) 68%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);border:1px solid color-mix(in srgb,var(--flaeche) 75%,transparent)}`},
   {id:"laufband", name:"Laufband", gruppe:"Fläche", demo:"band", text:"Eine endlose Textzeile zieht vorbei. Hält an, sobald die Maus darüber liegt.", tipp:"Nur für Schmuck, nie für wichtige Informationen.",
-   css:`.band{overflow:hidden;background:var(--akzent);color:var(--auf-akzent);font-family:var(--kopf);font-weight:var(--staerke);padding:.7em 0;white-space:nowrap}\n.band div{display:inline-block;animation:zug 26s linear infinite}\n.band:hover div{animation-play-state:paused}\n.band span{padding-inline:.9em}\n@keyframes zug{to{transform:translateX(-50%)}}`}
+   css:`.band{overflow:hidden;background:var(--akzent);color:var(--auf-akzent);font-family:var(--kopf);font-weight:var(--staerke);font-style:var(--lage);padding:.7em 0;white-space:nowrap}\n.band div{display:inline-block;animation:zug 26s linear infinite}\n.band:hover div{animation-play-state:paused}\n.band span{padding-inline:.9em}\n@keyframes zug{to{transform:translateX(-50%)}}`}
 ];
 
 /* z = kompletter Zustand des Studios. Bedeutung der Felder steht in bau.js (FELDER). */
@@ -315,24 +315,27 @@ const SCHATTEN = {
 /* ---------- Zustand prüfen ----------
    Ein Rezept kann aus einem fremden Link stammen. Deshalb kommt hier nur
    durch, was auf einer Liste steht oder eine Zahl im erlaubten Bereich ist. */
+/* Diese Werte kennen die Stile nicht. ks kursive Überschriften, tw Stärke des Textes, lw Abstand der Buchstaben. */
+const VORGABE = {ks: 0, tw: 400, lw: 2};
 const FELDER = [
   ["st", STILE], ["hf", SCHRIFTEN], ["tf", SCHRIFTEN], ["gr", RASTER], ["he", KOPFBEREICHE],
   ["fx", "fx"], ["p", "farbe"], ["i", "farbe"], ["a", "farbe"], ["f", "farbe"],
   ["r", [0, 48]], ["d", [8, 44]], ["b", [14, 21]], ["q", [1.15, 1.6]], ["w", [100, 900]],
-  ["up", [0, 1]], ["bw", [0, 6]], ["sh", Object.keys(SCHATTEN).map(id => ({id}))], ["sp", [2, 4]], ["fo", "fo"]
+  ["up", [0, 1]], ["bw", [0, 6]], ["sh", Object.keys(SCHATTEN).map(id => ({id}))], ["sp", [2, 4]], ["fo", "fo"],
+  ["ks", [0, 1]], ["tw", [300, 500]], ["lw", [0, 10]]
 ];
 function pruefe(roh) {
   const basis = finde(STILE, roh.st) || STILE[0];
   const z = {st: basis.id};
   for (const [k, regel] of FELDER.slice(1)) {
-    const w = roh[k], vor = basis.z[k];
+    const w = roh[k], vor = basis.z[k] ?? VORGABE[k];
     if (regel === "fx") z[k] = EFFEKTE.filter(e => (Array.isArray(w) ? w : vor).includes(e.id)).map(e => e.id);
     else if (regel === "fo") z[k] = finde(FOTOSTILE, w) ? w : vor;
     else if (regel === "farbe") z[k] = /^[0-9a-f]{6}$/i.test(w || "") ? w.toLowerCase() : vor;
     else if (typeof regel[0] === "number") z[k] = w !== "" && w != null && Number.isFinite(+w) ? Math.min(regel[1], Math.max(regel[0], +w)) : vor;
     else z[k] = finde(regel, w) ? w : vor;
   }
-  z.sp = Math.round(z.sp);
+  for (const k of ["sp", "ks", "tw", "lw"]) z[k] = Math.round(z[k]);
   return z;
 }
 const ausStil = id => pruefe({st: id});
@@ -345,8 +348,8 @@ function ausRezept(code) {
   let roher = String(code).trim().replace(/^[^]*#/, "").split("~")[0].replace(/^rezept-/, "");
   if (roher.startsWith("entwurf-")) try { roher = atob(roher.slice(8).replace(/\./g, "+").replace(/_/g, "/")); } catch { return null; }
   const t = roher.split("-");
-  /* Ältere Entwürfe kennen das letzte Feld (Fotostil) noch nicht. */
-  if (![0, 1].includes(FELDER.length - t.length) || !finde(STILE, t[0])) return null;
+  /* Ältere Entwürfe kennen die Schriftschnitte noch nicht, noch ältere auch den Fotostil nicht. */
+  if (![0, 3, 4].includes(FELDER.length - t.length) || !finde(STILE, t[0])) return null;
   const roh = {};
   FELDER.forEach(([k], n) => roh[k] = k === "fx" ? t[n].split("_") : k === "q" ? t[n] / 100 : t[n]);
   return pruefe(roh);
@@ -386,8 +389,14 @@ const familie = s => `"${s.name}", ${s.ersatz}`;
 const benutzt = z => [...new Set([z.hf, z.tf])].map(id => finde(SCHRIFTEN, id));
 const staerke = (s, w) => Math.min(s.max, Math.max(s.min, w));
 
+/* Kursiv nur, wo es einen echten Schnitt gibt. Schräg gerechnete Buchstaben sehen schlecht aus. */
+const istKursiv = z => !!(z.ks && finde(SCHRIFTEN, z.hf).kursiv);
+const weiter = z => (z.lw - VORGABE.lw) * .014;
+/* Schriftdateien, die ein Entwurf wirklich braucht */
+const schnitte = z => benutzt(z).map(s => ({...s, kursiv: s.id === z.hf && istKursiv(z), gerade: s.id === z.tf || !istKursiv(z)}));
+const schriftDateien = s => [...(s.gerade === false ? [] : [""]), ...(s.kursiv ? ["-kursiv"] : [])];
 function schriftCSS(liste, pfad = "fonts/") {
-  return liste.map(s => ["", ...(s.kursiv ? ["-kursiv"] : [])].map(k =>
+  return liste.map(s => schriftDateien(s).map(k =>
 `@font-face{font-family:"${s.name}";src:url("${pfad}${s.datei}${k}.woff2") format("woff2");font-weight:${s.min === s.max ? s.min : s.min + " " + s.max};font-style:${k ? "italic" : "normal"};font-display:swap}`).join("\n")).join("\n");
 }
 
@@ -445,26 +454,26 @@ function baueCSS(z, {fonts = false, web = null} = {}) {
   const hf = finde(SCHRIFTEN, z.hf), tf = finde(SCHRIFTEN, z.tf);
   const rem = n => +(n / 16).toFixed(3) + "rem";
   const breit = {unbounded:.62, syne:.78, jetbrains:.74, bigshoulders:1.28, anton:1.12}[hf.id] || 1;
-  const h1 = z.b * z.q ** 5 * breit;
-  const eng = {unbounded:-.03, jetbrains:-.05, bigshoulders:0, anton:0, caveat:0, instrument:-.015, playfair:-.015}[hf.id] ?? -.032;
-  return `${fonts ? schriftCSS(benutzt(z)) + "\n\n" : ""}/* Tokens */
+  const h1 = z.b * z.q ** 5 * breit, schmaler = 1 / (1 + Math.max(0, weiter(z)) / .55);
+  const eng = +(({unbounded:-.03, jetbrains:-.05, bigshoulders:0, anton:0, caveat:0, instrument:-.015, playfair:-.015}[hf.id] ?? -.032) + weiter(z)).toFixed(3);
+  return `${fonts ? schriftCSS(schnitte(z)) + "\n\n" : ""}/* Tokens */
 .seite{
   --papier:#${z.p}; --tinte:#${z.i}; --akzent:#${z.a}; --flaeche:#${z.f};
   --auf-akzent:#${aufFarbe(z.a)}; --leise:#${nebenton(z)};
   --kopf:${familie(hf)};
   --text:${familie(tf)};
-  --staerke:${staerke(hf, z.w)};
-  --basis:${rem(z.b)}; --h3:${rem(z.b * z.q)}; --h2:${rem(z.b * z.q ** 3 * breit)}; --h1:${rem(h1)};
+  --staerke:${staerke(hf, z.w)}; --lage:${istKursiv(z) ? "italic" : "normal"};
+  --basis:${rem(z.b)}; --h3:${rem(z.b * z.q)}; --h2:${rem(z.b * z.q ** 3 * breit * schmaler)}; --h1:${rem(h1)};
   --raum:${rem(z.d)}; --radius:${rem(z.r)}; --rahmen:${z.bw}px;
   --schatten:${SCHATTEN[z.sh].css};
 }
 
 /* Grundlage */
 .seite,.seite *,.seite ::before{box-sizing:border-box}
-.seite{position:relative;container-type:inline-size;overflow-x:clip;background:var(--papier);color:var(--tinte);font:400 var(--basis)/1.6 var(--text);overflow-wrap:break-word}
-h1,h2,h3{font-family:var(--kopf);font-weight:var(--staerke);letter-spacing:${eng}em;line-height:1.04;margin:0;text-wrap:balance${z.up ? ";text-transform:uppercase" : ""}}
+.seite{position:relative;container-type:inline-size;overflow-x:clip;background:var(--papier);color:var(--tinte);font:${staerke(tf, z.tw)} var(--basis)/1.6 var(--text);overflow-wrap:break-word}
+h1,h2,h3{font-family:var(--kopf);font-weight:var(--staerke);font-style:var(--lage);letter-spacing:${eng}em;line-height:1.04;margin:0;text-wrap:balance${z.up ? ";text-transform:uppercase" : ""}}
 h1{font-size:max(calc(var(--basis)*1.5),calc(clamp(calc(var(--h1)*.42),${(h1 / 11.4).toFixed(2)}cqi,var(--h1))*var(--mass,1)));overflow-wrap:break-word;line-height:.98;max-width:12em}
-h2{font-size:clamp(calc(var(--h2)*.66),${(z.b * z.q ** 3 * breit / 10).toFixed(2)}cqi,var(--h2))}
+h2{font-size:clamp(calc(var(--h2)*.66),${(z.b * z.q ** 3 * breit * schmaler / 10).toFixed(2)}cqi,var(--h2))}
 h3{font-size:var(--h3);line-height:1.15}
 p{margin:0;text-wrap:pretty}
 a{color:inherit}
@@ -472,7 +481,7 @@ a{color:inherit}
 
 /* Bausteine */
 .kopf{display:flex;align-items:center;gap:var(--raum);padding:calc(var(--raum)*.75) calc(var(--raum)*2)${z.bw ? ";border-bottom:var(--rahmen) solid var(--tinte)" : ""}}
-.kopf .marke{font-family:var(--kopf);font-weight:var(--staerke);font-size:var(--h3);line-height:1.1;text-decoration:none;margin-right:auto;min-width:0;overflow-wrap:break-word}
+.kopf .marke{font-family:var(--kopf);font-weight:var(--staerke);font-style:var(--lage);font-size:var(--h3);line-height:1.1;text-decoration:none;margin-right:auto;min-width:0;overflow-wrap:break-word}
 .kopf nav{display:flex;flex-wrap:wrap;gap:0 var(--raum)}
 .kopf{position:relative;z-index:5}
 .kopf [aria-current]{color:var(--akzent)}
@@ -480,7 +489,7 @@ a{color:inherit}
 .mobil summary{padding:.6em 0;font-weight:600;cursor:pointer;list-style:none}
 .mobil summary::-webkit-details-marker{display:none}
 .mobil div{position:absolute;inset:100% 0 auto;display:grid;padding:.4em max(1.1rem,calc(var(--raum)*.9)) 1em;background:var(--papier);border-bottom:max(1px,var(--rahmen)) solid var(--tinte)}
-.mobil div a{padding:.7em 0;font:var(--staerke) var(--h3)/1.2 var(--kopf);text-decoration:none}
+.mobil div a{padding:.7em 0;font:var(--lage) var(--staerke) var(--h3)/1.2 var(--kopf);text-decoration:none}
 .logo{display:block;height:calc(var(--h3)*1.8);width:auto;max-width:min(15rem,60cqi);object-fit:contain}
 .logo.platte{padding:.35rem .6rem;background:#fff;border-radius:min(var(--radius),.5rem)}
 .logo.platte.dunkel{background:#111}
@@ -647,7 +656,7 @@ ${reihe(Math.min(c.n, c.s.n ? 12 : 3), i => `      <article class="karte paket">
 ${reihe(c.n, i => `      <div>${c.el("h3", "t" + i, LOREM[i])}${c.el("p", "e" + i, "00,00 €", ' class="preis"')}${c.el("p", "p" + i, SATZ[(i + 1) % 6])}</div>\n`)}    </div>`}
   </section>`,
    css: `.pakete{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr));gap:var(--raum)}
-.preis{font-weight:600}.karte .betrag{overflow-wrap:anywhere;font:var(--staerke) var(--h2)/1 var(--kopf);color:inherit}.paket .knopf{margin-top:.6em}
+.preis{font-weight:600}.karte .betrag{overflow-wrap:anywhere;font:var(--lage) var(--staerke) var(--h2)/1 var(--kopf);color:inherit}.paket .knopf{margin-top:.6em}
 .liste{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 calc(var(--raum)*2)}
 .liste>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.3em var(--raum);padding:calc(var(--raum)*.7) 0;border-top:max(1px,var(--rahmen)) solid color-mix(in srgb,var(--tinte) 30%,transparent)}
 .liste p:last-child{grid-column:1/-1;color:var(--leise)}
@@ -659,7 +668,7 @@ ${reihe(c.n, i => `      <li>${c.el("h3", "t" + i, c.b ? (c.b.eigen?.ablauf.slic
   </section>`,
    css: `.schritte{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:calc(var(--raum)*1.5) var(--raum)}
 .schritte li{counter-increment:s;display:grid;grid-template-columns:minmax(0,1fr);gap:.6em;align-content:start}
-.schritte li::before{content:counter(s);font:var(--staerke) var(--h2)/1 var(--kopf);color:var(--akzent)}
+.schritte li::before{content:counter(s);font:var(--lage) var(--staerke) var(--h2)/1 var(--kopf);color:var(--akzent)}
 .schritte p{color:var(--leise)}
 .v1 .schritte{grid-template-columns:minmax(0,1fr)}.v1 .schritte li{grid-template-columns:minmax(2.4em,14%) minmax(0,1fr)}.v1 .schritte li::before{grid-row:span 2}`},
   {id: "team", name: "Team", g: 0, n: [1, 3, 12], bau: c => `<section${c.attr("inhalt")}>
@@ -675,7 +684,7 @@ ${reihe(c.n, i => `      <div>${c.foto("f" + i, "person")}${c.el("h3", "t" + i, 
     ${c.el("blockquote", "q", "At vero eos et accusam et justo duo dolores et ea rebum.")}
     ${c.el("p", "p", "Stet Clita, Kasd Gubergren")}
   </section>`,
-   css: `.zitat blockquote{margin:0;max-width:22em;font:var(--staerke) var(--h2)/1.12 var(--kopf);letter-spacing:inherit;text-wrap:balance}
+   css: `.zitat blockquote{margin:0;max-width:22em;font:var(--lage) var(--staerke) var(--h2)/1.12 var(--kopf);letter-spacing:inherit;text-wrap:balance}
 .zitat p{margin-top:var(--raum);color:var(--leise)}
 .zitat.v1{text-align:center}.zitat.v1 blockquote{margin-inline:auto}`},
   {id: "zeiten", name: "Zeiten und Anfahrt", g: 1, v: ["Ohne Foto", "Mit Foto"], n: [1, 3, 7], bau: c => `<section${c.attr("ort")}>
@@ -696,7 +705,7 @@ ${reihe(c.n, i => `      <div>${c.foto("f" + i, "person")}${c.el("h3", "t" + i, 
 ${reihe(c.n, i => `      <details${c.edit ? " open" : ""}><summary>${c.el("span", "t" + i, c.b ? (c.b.eigen?.fragen || ["Wie läuft es ab?", "Was kostet es?", "Wie schnell geht es?", "Wie erreiche ich Sie?"])[i] || "Noch eine Frage?" : LOREM[i] + " dolor sit?")}</summary>${c.el("p", "p" + i, SATZ[i % 6])}</details>\n`)}    </div>
   </section>`,
    css: `.fragen{max-width:52rem}.fragen details{border-top:max(1px,var(--rahmen)) solid color-mix(in srgb,var(--tinte) 30%,transparent)}
-.fragen summary{display:flex;justify-content:space-between;gap:var(--raum);padding:.9em 0;font:var(--staerke) var(--h3)/1.25 var(--kopf);cursor:pointer;list-style:none}
+.fragen summary{display:flex;justify-content:space-between;gap:var(--raum);padding:.9em 0;font:var(--lage) var(--staerke) var(--h3)/1.25 var(--kopf);cursor:pointer;list-style:none}
 .fragen summary span{min-width:0;overflow-wrap:anywhere}
 .fragen summary::-webkit-details-marker{display:none}
 .fragen summary::after{content:"";flex:none;width:.8em;height:.8em;margin-top:.2em;background:linear-gradient(currentColor,currentColor) 50%/100% 2px no-repeat,linear-gradient(currentColor,currentColor) 50%/2px 100% no-repeat}
@@ -853,7 +862,7 @@ const motiv = n => `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid sli
 /* Lange Wörter und lange Sätze bekommen eine kleinere Schrift, damit nichts übersteht. */
 function masse(t, z, platz) {
   const wort = Math.max(1, ...t.split(/[\s-]+/).map(w => w.length));
-  const m = Math.min(1, platz * (z.up ? .9 : 1) / wort) * (t.length > 44 ? .72 : t.length > 26 ? .86 : 1);
+  const m = Math.min(1, platz * (z.up ? .9 : 1) / (1 + Math.max(0, weiter(z)) / .55) / wort) * (t.length > 44 ? .72 : t.length > 26 ? .86 : 1);
   return m < .97 ? ` class="m${Math.max(3, Math.floor(m * 10))}"` : "";
 }
 
@@ -1180,7 +1189,7 @@ async function packe({z, web, m, hole}) {
   }));
   if (m.logo) aus.push({name: "bilder/logo.png", daten: m.logo.daten || Uint8Array.from(atob(m.logo.url.split(",")[1]), c => c.charCodeAt(0))});
   if (nachweis.length) text("bilder/NACHWEIS.txt", "Platzhalterfotos, freigegeben mit CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/deed.de)\nEine Nennung ist nicht nötig. Manche Bilder sind mit KI erzeugt oder vergrößert. Für abgebildete Marken, Bauwerke und Personen können eigene Rechte gelten.\n\n" + nachweis.sort().join("\n") + "\n");
-  const schriften = [...benutzt(z).flatMap(s => [s.datei, ...(s.kursiv ? [s.datei + "-kursiv"] : [])].map(d => `fonts/${d}.woff2`)), "fonts/LIZENZEN.txt"];
+  const schriften = [...schnitte(z).flatMap(s => schriftDateien(s).map(k => `fonts/${s.datei}${k}.woff2`)), "fonts/LIZENZEN.txt"];
   await Promise.all(schriften.map(async p => { const d = await hole(p); d ? aus.push({name: p, daten: d}) : fehlt.push(p); }));
   if (wolke) { for (const d of aus) if (d.name !== "LIESMICH.txt") d.name = "webseite/" + d.name; text("wrangler.json", wranglerDatei(m, formular)); if (formular) text("server/kontakt.js", KONTAKTWORKER); }
   aus.sort((a, b) => a.name.includes("/") - b.name.includes("/") || a.name.localeCompare(b.name));
