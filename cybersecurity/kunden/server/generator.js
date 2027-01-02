@@ -198,7 +198,7 @@ const BRANCHEN = [
 ];
 /* Kostenloser Platz im Netz für Kunden ohne eigenen Anbieter. Sie legen ihre Webseite dort auf ein eigenes Konto.
    Name, Adresse zum Ablegen, Anschrift für die Datenschutzseite: nur hier ändern, danach bauen.mjs. Stand Dezember 2026. */
-const PLATZ = {name:"Netlify", url:"https://app.netlify.com/drop", anschrift:"Netlify, Inc., 101 2nd Street, San Francisco, CA 94105, USA", regeln:"www.netlify.com/privacy"};
+const PLATZ = {name:"Netlify", url:"https://app.netlify.com/drop", konto:"https://app.netlify.com/", anschrift:"Netlify, Inc., 101 2nd Street, San Francisco, CA 94105, USA", regeln:"www.netlify.com/privacy"};
 const WIRKUNGEN = [
   {id:"klar",      name:"Klar und sachlich",    stile:["swiss","bento","editorial"]},
   {id:"edel",      name:"Edel und ruhig",       stile:["editorial","kino","organisch"]},

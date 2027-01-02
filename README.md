@@ -201,14 +201,28 @@ schickst eine Rechnung und danach das ZIP aus der Werkstatt. Die Wahl des Kunden
 5. Hochladen, mit einer Stripe-Testkarte kaufen, das ZIP öffnen, dann den Schlüssel gegen den echten tauschen.
    Solange ein Testschlüssel hinterlegt ist, steht „Testbetrieb“ neben dem Knopf.
 
+**Ändern nach dem Kauf:** 30 Tage lang können Käufer ihre Webseite ändern und neu laden, ohne noch einmal zu bezahlen. Ein
+Tippfehler kostet so weder Geld noch eine Mail an dich. Das Bestellformular verschwindet nach dem Kauf, damit niemand doppelt zahlt.
+Auf einem anderen Gerät öffnet der Link aus der Bestätigung denselben Entwurf. Die Frist steht in `TAGE` in `kunden/server/gemein.js`
+und gehört in deine Geschäftsbedingungen. Ändern lässt sich dabei alles, auch der Name. Wer das ausnutzt, baut mit einem Kauf
+mehrere Webseiten, bei diesem Preis ist das verschmerzbar.
+
+**Festpreis für „Einrichten lassen“:** Mit `preise.einrichten` in `config.js` steht auf der Karte gleich ein Endpreis für alle Seiten und das
+Kontaktformular. Shop, Login und Ähnliches kommen weiter auf Anfrage dazu.
+
 Bei jeder Bestellung kommt vorab eine Mail mit dem Entwurf, Logo und Fotos an dich, auch wenn die Zahlung
 danach abgebrochen wird. Maßgeblich ist das Stripe-Konto. Der Käufer bekommt
-einen Link per Mail, der 30 Tage lang in jedem Browser zum ZIP führt. Dafür liegt der bestellte Entwurf
+einen Link per Mail, der 30 Tage lang in jedem Browser zum ZIP und zum Entwurf führt. Dafür liegt der bestellte Entwurf
 verschlüsselt auf dem Server und wird nach 31 Tagen gelöscht. Das gehört in deine Datenschutzerklärung. Rechtstexte, Rechnung und Umsatzsteuer bitte fachlich prüfen lassen.
 
 Im ZIP: alle Seiten, `style.css`, `script.js`, Schriften, Fotos, Logo, ein Kontaktformular, Sicherheitskopfzeilen
 und `LIESMICH.txt`. Was davon dabei ist, hängt von der Fassung ab, siehe oben. Impressum und Datenschutz entstehen aus den Angaben im Schritt „Kontakt“ und sollten fachlich geprüft werden.
 Shop, Login, Buchung und ähnliche Funktionen sind nicht enthalten.
+
+### Entwürfe mitnehmen
+„Später weiter“ oben auf der Seite schickt den Entwurf als Link an sich selbst, zum Beispiel vom Handy an den Computer. Der Link
+enthält auch die Angaben fürs Impressum, aber keine eigenen Bilder. Mit Logo und Fotos geht es als Datei. Beides läuft nur
+im Browser, auf deinem Server landet nichts.
 
 ### Von der Anfrage zum Angebot
 1. Kundinnen und Kunden gehen die zehn Schritte durch und wählen am Ende „Einrichten lassen“.
@@ -224,7 +238,7 @@ Ausgerichtet an den OWASP Top 10 von 2025:
 
 | Risiko | Umsetzung |
 | --- | --- |
-| Zugriff (A01) | Das ZIP entsteht erst nach bestätigter Zahlung auf dem Server. Jede Zahlung gehört zu genau einem abgelegten Entwurf. Meldungen von Stripe zählen nur mit gültiger Unterschrift. |
+| Zugriff (A01) | Das ZIP entsteht erst nach bestätigter Zahlung auf dem Server. Jede Zahlung gehört zu genau einem abgelegten Entwurf, nur der Käufer kann ihn innerhalb der Frist ersetzen. Meldungen von Stripe zählen nur mit gültiger Unterschrift. |
 | Konfiguration (A02) | Strenge Content Security Policy ohne `unsafe-inline` und `unsafe-eval`, HSTS, `nosniff`, Schutz vor Einbettung, keine Kamera-, Mikrofon- und Standortrechte |
 | Lieferkette (A03) | Keine fremde Bibliothek auf der Seite und bei Cloudflare, auf dem eigenen Server nur `nodemailer`. Versionen und Prüfsummen stehen in `package-lock.json`, GitHub prüft bei jedem Pull Request auf bekannte Lücken. |
 | Einschleusen | Der Server prüft jede Eingabe neu, erkennt Bilder am Inhalt und nimmt nur bekannte Dateinamen. Texte erscheinen nie als HTML. |

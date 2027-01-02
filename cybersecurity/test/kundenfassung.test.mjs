@@ -62,6 +62,18 @@ test("Ohne eigenes Hosting führt der Hauptweg auf das Konto des Kunden", () => 
   assert.match(seite, /<option value="einfach">/);
 });
 
+test("Festpreis für das Einrichten: ein Endpreis, Kontaktformular enthalten, Shop auf Anfrage", () => {
+  const studio = readFileSync(new URL("../js/studio.js", import.meta.url), "utf8"), von = studio.indexOf("function posten() {"), teil = studio.slice(von, studio.indexOf("\n/*#werkstatt*/", von));
+  const rechne = (preise, funktionen) => vm.runInNewContext(teil + ";[posten(), preis()]", {ANBIETER: {preise}, KUNDE: true, WEB: {seiten: [{n: "Start"}, {n: "Kontakt"}]}, z: {st: "a", fx: []}, STILE: [], EFFEKTE: [], FUNKTIONEN: [{id: "kontakt", name: "Kontaktformular"}, {id: "shop", name: "Shop"}], brief: {funktionen}, finde: (l, id) => l.find(x => x.id === id), nenn: () => "klar", wegJetzt: () => "angebot", PREISFELD: {angebot: Number.isFinite(preise.einrichten) ? "einrichten" : "grund"}});
+  const [p, s] = rechne({einrichten: 149, grund: 900, seite: 50}, ["kontakt"]); assert.equal(p[0].endpreis, true); assert.match(s.kurz, /^149\s€$/);
+  assert.match(rechne({einrichten: 149}, ["kontakt", "shop"])[1].kurz, /^ab 149/); assert.match(rechne({einrichten: null, grund: 900, seite: 50}, [])[1].kurz, /^1\.?000\s€$/);
+});
+
+test("Entwurf mitnehmen und nach dem Kauf ändern ist eingebaut", () => {
+  for (const id of ["spaeter-auf", "sp-mail", "sp-sichern", "sp-datei", "l-text", "l-foto"]) assert.ok(seite.includes(`id="${id}"`), id);
+  assert.match(code, /sende\("aendern"/);
+});
+
 test("Widerruf in zwei Stufen mit den vorgeschriebenen Beschriftungen", () => {
   assert.match(seite, /<button type="button"[^>]*>Vertrag widerrufen<\/button>/); assert.match(seite, /<button[^>]*>Widerruf bestätigen<\/button>/);
 });

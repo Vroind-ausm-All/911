@@ -10,7 +10,7 @@
    zahlung-PRUEFSUMME   merkt sich, welche Zahlung schon zählt
    60 Tage nach dem Ende der Laufzeit löscht sich alles davon selbst. */
 import {FEHLT, SICHERKOPF, alsAdresse, baueOnline, baueWebseite, fehlendeAngaben} from "./generator.js";
-import {Halt, KOPF, bremse, einstellungen, enc, entwurf, fach, formular, geld, istMail, json, lies, nimm, nummer, sende, stripe, zeile, zurKasse} from "./gemein.js";
+import {Halt, KOPF, alsText64, bremse, einstellungen, enc, entwurf, fach, formular, geld, istMail, json, lies, nimm, nummer, sende, stripe, zeile, zurKasse} from "./gemein.js";
 
 const TAG = 864e5, NACHFRIST = 60;
 const VERGEBEN = new Set("www mail smtp imap pop ftp ns1 ns2 mx1 api app admin baukasten werkstatt status hilfe support login konto cdn static assets autodiscover autoconfig webmail vpn intern".split(" "));
@@ -114,8 +114,7 @@ const alsDomain = w => { let d = zeile(w, 120).toLowerCase().replace(/^https?:\/
 const TATEN = {
   async lies(s, {u}) {
     /* Der Entwurf öffnet sich in jedem Browser, deshalb gehen Logo und Fotos mit. */
-    const bilder = {}; for (const [n, d] of await holeBilder(u, s)) { let t = ""; for (let i = 0; i < d.length; i += 32768) t += String.fromCharCode(...d.subarray(i, i + 32768)); bilder[n] = btoa(t); }
-    return {entwurf: s.entwurf, ton: s.ton, bilder};
+    return {entwurf: s.entwurf, ton: s.ton, bilder: alsText64(await holeBilder(u, s))};
   },
   async aendern(s, {u, e, felder, dabei}) { await veroeffentliche(u, e, s, felder, dabei); },
   async pause(s, {u}) { s.an = !s.an; await lege(u, s); },

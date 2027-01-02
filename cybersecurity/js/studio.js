@@ -660,15 +660,17 @@ $("#b-funktionen").innerHTML = FUNKTIONEN.map(f => `<button type="button" data-f
 
 /* gehostet: Dieser Server darf Webseiten selbst online stellen. Ohne diese Einrichtung legen Kunden sie auf ein eigenes Konto. */
 var gehostet = false;
-const wegJetzt = () => !KUNDE ? brief.weg || "angebot" : gehostet ? brief.weg || "online" : brief.weg === "angebot" ? "angebot" : "kauf", PREISFELD = {kauf: "code", online: "online", angebot: "grund"};
+const wegJetzt = () => !KUNDE ? brief.weg || "angebot" : gehostet ? brief.weg || "online" : brief.weg === "angebot" ? "angebot" : "kauf", PREISFELD = {kauf: "code", online: "online", get angebot() { return Number.isFinite(ANBIETER.preise?.einrichten) ? "einrichten" : "grund"; }};
 
 /* ---------- Baukasten: Leiste am unteren Rand mit allem, was gewählt ist ---------- */
 function posten() {
   const p = ANBIETER.preise || {}, w = x => Number.isFinite(x) ? x : null, seiten = WEB.seiten.map(s => s.n);
   if (wegJetzt() === "online") return [{name: `Webseite online, ${nenn("stil", finde(STILE, z.st))}. Seiten: ${seiten.join(", ")}`, menge: 1, einzel: w(p.online), endpreis: true}];
   if (wegJetzt() === "kauf") return [{name: `Fertige Webseite als Dateien, ${nenn("stil", finde(STILE, z.st))}. Seiten: ${seiten.join(", ")}`, menge: 1, einzel: w(p.code), endpreis: true}];
+  const extras = fest => brief.funktionen.map(f => ({name: finde(FUNKTIONEN, f).name, menge: 1, einzel: fest && f === "kontakt" ? 0 : w(p.funktion?.[f])}));
+  if (Number.isFinite(p.einrichten)) return [{name: `Webseite einrichten, ${nenn("stil", finde(STILE, z.st))}. Seiten: ${seiten.join(", ")}`, menge: 1, einzel: p.einrichten, endpreis: true}, ...extras(true)];
   return [{name: KUNDE ? `Webseite, ${nenn("stil", finde(STILE, z.st))}` : `Webseite im Stil ${finde(STILE, z.st).name}`, menge: 1, einzel: w(p.grund)}, {name: "Seiten: " + seiten.join(", "), menge: seiten.length, einzel: w(p.seite)}, {name: (KUNDE ? "Bewegungen: " : "Effekte: ") + z.fx.map(f => nenn("effekt", finde(EFFEKTE, f))).join(KUNDE ? "; " : ", "), menge: z.fx.length, einzel: w(p.effekt)},
-    ...brief.funktionen.map(f => ({name: finde(FUNKTIONEN, f).name, menge: 1, einzel: w(p.funktion?.[f])}))].filter(x => x.menge);
+    ...extras(false)].filter(x => x.menge);
 }
 function preis() {
   const p = ANBIETER.preise; if (!Number.isFinite(p?.[PREISFELD[wegJetzt()]])) return null;

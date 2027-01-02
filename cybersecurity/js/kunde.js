@@ -144,7 +144,7 @@ nachher.push(() => {
   $$("[data-up]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.up === z.up));
   $("#mehr-schriften").setAttribute("aria-expanded", alleSchriften); $("#mehr-schriften").textContent = alleSchriften ? "Weniger Schriften zeigen" : "Alle Schriften zeigen";
   if (document.activeElement !== $("#k-eigen")) $("#k-eigen").value = "#" + z.a;
-  const p = preis(); $("#f-preis").textContent = p ? p.kurz : "";
+  zeigePreis();
   nameSetzen(); zeichneFundorte();
   if (hier("briefing")) { zeichneSumme(); zeichneStartklar(); }
 });
@@ -268,10 +268,37 @@ const LATEIN = /\b(lorem|ipsum|dolor|amet|consectetur|adipiscing|eiusmod|tempor|
 let gezaehlt = {};
 function beispiele() {
   const marke = JSON.stringify([INHALT.name, INHALT.slogan, INHALT.branche, INHALT.a, z.fo]); if (gezaehlt.web === WEB && gezaehlt.marke === marke) return gezaehlt;
-  let texte = 0, fotos = 0; const seiten = new Set();
-  WEB.seiten.forEach((s, nr) => { const d = document.createElement("template"); d.innerHTML = baueSeite(z, INHALT, {nr, edit: true}); const t = $$("[data-t]", d.content).filter(e => LATEIN.test(e.textContent)).length, f = $$("[data-b] img", d.content).filter(b => !/^(blob:|data:image\/jpeg)/.test(b.getAttribute("src"))).length; texte += t; fotos += f; if (t || f) seiten.add(nr); });
-  return gezaehlt = {web: WEB, marke, texte, fotos, seite: Math.min(...seiten, WEB.seiten.length - 1)};
+  const liste = [];
+  WEB.seiten.forEach((s, nr) => { const d = document.createElement("template"); d.innerHTML = baueSeite(z, INHALT, {nr, edit: true}); $$("[data-t],[data-b]", d.content).forEach((e, ort) => {
+    const foto = "b" in e.dataset, bild = foto && $("img", e);
+    if (foto ? bild && !/^(blob:|data:image\/jpeg)/.test(bild.getAttribute("src")) : LATEIN.test(e.textContent)) liste.push({ort: nr * 1e5 + ort, nr, foto, wo: `[data-teil="${e.closest("[data-teil]")?.dataset.teil}"] [data-${foto ? "b" : "t"}="${foto ? e.dataset.b : e.dataset.t}"]`});
+  }); });
+  const fotos = liste.filter(x => x.foto).length;
+  return gezaehlt = {web: WEB, marke, liste, fotos, texte: liste.length - fotos};
 }
+/* Führt der Reihe nach durch alles, was noch Beispiel ist: hinblättern, markieren, lostippen. */
+let zuletztGezeigt = -1;
+function naechstesBeispiel(foto) {
+  const l = beispiele().liste.filter(x => x.foto === foto), ab = Math.floor(zuletztGezeigt / 1e5) === seiteNr ? zuletztGezeigt : seiteNr * 1e5 - 1, x = l.find(x => x.ort > ab) || l[0]; if (!x) return;
+  zuletztGezeigt = x.ort; if (x.nr !== seiteNr || neben) zeigeSeite(x.nr);
+  const el = $(x.wo, buehne.inhalt), v = $("#vorschau"); if (!el) return;
+  for (let d = el.closest("details"); d; d = d.parentElement.closest("details")) d.open = true;
+  const r = $("#rahmen").getBoundingClientRect(); if (r.top < 0 || r.top > innerHeight / 2) $(".buehne").scrollIntoView({block: "start", behavior: "instant"});
+  /* Beim Hineinklicken kann sich die Höhe ändern, deshalb danach noch einmal nachrücken. */
+  const ruecke = () => { v.scrollTop += el.getBoundingClientRect().top - v.getBoundingClientRect().top - v.clientHeight / 3; }; ruecke();
+  if (foto) return el.click();
+  el.focus({preventScroll: true}); try { getSelection().selectAllChildren(el); } catch {}
+  ruecke(); requestAnimationFrame(ruecke);
+}
+function zeichneLuecken() {
+  $("#luecken").hidden = !hier("inhalt"); if (!hier("inhalt")) return; const {texte, fotos} = beispiele();
+  $("#l-stand").textContent = texte || fotos ? `Beispiele: ${[texte && zahlwort(texte, "Text", "Texte"), fotos && zahlwort(fotos, "Foto", "Fotos")].filter(Boolean).join(", ")}` : "Alles ist von Ihnen. Hier fehlt nichts mehr.";
+  $("#l-text").hidden = !texte; $("#l-foto").hidden = !fotos; $("#luecken").classList.toggle("gut", !texte && !fotos);
+}
+let lueckenuhr; const lueckenBald = () => { clearTimeout(lueckenuhr); lueckenuhr = setTimeout(zeichneLuecken, 250); };
+nachher.push(() => { $("#luecken").hidden = !hier("inhalt"); lueckenBald(); }); buehne.root.addEventListener("focusout", lueckenBald);
+$("#l-text").addEventListener("click", () => naechstesBeispiel(false)); $("#l-foto").addEventListener("click", () => naechstesBeispiel(true));
+document.addEventListener("click", e => { const b = e.target.closest("[data-luecke]"); if (b) naechstesBeispiel(b.dataset.luecke === "foto"); });
 const fehltWort = l => l.map(k => k === "inhaber" && istPrivat(INHALT) ? "Ihr Name" : FEHLT[k]).join(", ");
 const zahlwort = (n, eins, viele) => `${n} ${n === 1 ? eins : viele}`;
 function zeichneStartklar() {
@@ -283,7 +310,8 @@ function zeichneStartklar() {
     [!fehlt.length, "Impressum und Datenschutz", fehlt.length ? "Es fehlt: " + fehltWort(fehlt) : "Fertig ausgefüllt", "kontakt"],
     [verkauf2 ? geprueft[n] === true || !!meine : !!a.domain || spaeter, "Adresse", verkauf2 && geprueft[n] === false && !meine ? `${n} ist schon vergeben` : verkauf2 || a.domain ? adresseJetzt() : spaeter ? "Zuerst eine kostenlose, die eigene geht auch später" : "Noch offen", "adresse"]
   ];
-  const h = liste.map(([gut, was, wie, id], i) => `<li class="${gut ? "gut" : ""}"><canvas data-stein="${"ntfia"[i]}" data-paar="${i}" aria-hidden="true"></canvas><span><b>${was}</b>${esc(wie)}</span><button type="button" data-geh="${id}" aria-label="${was} ${gut ? "ändern" : "ergänzen"}">${gut ? "Ändern" : "Ergänzen"}</button></li>`).join(""), l = $("#startklar");
+  $("#b-luecken").textContent = (b.texte || b.fotos ? `Auf Ihrer Webseite stehen noch ${[b.texte && zahlwort(b.texte, "Beispieltext", "Beispieltexte"), b.fotos && zahlwort(b.fotos, "Beispielfoto", "Beispielfotos")].filter(Boolean).join(" und ")}. ` : "") + (direktVerkauf() ? "Nach dem Kauf können Sie 30 Tage lang alles ändern, ohne noch einmal zu bezahlen." : "");
+  const h = liste.map(([gut, was, wie, id], i) => `<li class="${gut ? "gut" : ""}"><canvas data-stein="${"ntfia"[i]}" data-paar="${i}" aria-hidden="true"></canvas><span><b>${was}</b>${esc(wie)}</span><button type="button" data-geh="${id}"${!gut && id === "inhalt" ? ` data-luecke="${was === "Fotos" ? "foto" : "text"}"` : ""} aria-label="${was} ${gut ? "ändern" : "ergänzen"}">${gut ? "Ändern" : "Ergänzen"}</button></li>`).join(""), l = $("#startklar");
   if (l.dataset.stand === h) return;
   l.dataset.stand = h; l.innerHTML = h; $$("canvas", l).forEach((c, i) => { const s = Druck.stein(c); if (liste[i][0]) setTimeout(() => s.stempeln(), 160 * i); });
 }
@@ -337,11 +365,15 @@ function ordneWege() {
 }
 $("#domain-frage").textContent = "Haben Sie schon eine eigene Adresse?"; $("#a-domain").placeholder = "www.beispiel.de, sonst einfach frei lassen";
 const geldwort = (n, w) => n.toLocaleString("de-DE", {style: "currency", currency: w || "EUR", minimumFractionDigits: n % 1 ? 2 : 0});
+const zeigePreis = () => { $("#f-preis").textContent = gekauft ? "Bezahlt" : preis()?.kurz || ""; };
 function zeigeWeg() {
+  zeigePreis();
   const w = wegJetzt(), direkt = direktVerkauf(), p = ANBIETER.preise || {}, geld = n => Number.isFinite(n) ? geldwort(n, p.waehrung) + (p.hinweis ? " " + p.hinweis : "") : "";
   $$("[data-nur]").forEach(e => e.hidden = !e.dataset.nur.split(" ").includes(w));
   $$('[name="weg"]').forEach(r => r.checked = r.value === w);
   $("#kaufpreis").textContent = geld(p.code); $("#onlinepreis").textContent = geld(p.online) + (verkauf2 ? ` für ${verkauf2.monate} Monate` : "");
+  $("#einrichtpreis").textContent = Number.isFinite(p.einrichten) ? geldwort(p.einrichten, p.waehrung) : "";
+  $("#s-preis").hidden = gehostet || !Number.isFinite(p.code); $("#s-preis").textContent = `Gestalten kostet nichts. Die fertige Webseite kostet ${geld(p.code)}.`;
   $("#online-text").textContent = "Ihre Webseite geht so online, wie Sie sie hier sehen. Texte und Bilder ändern Sie später genauso einfach." + (verkauf2 ? " Es verlängert sich nichts von selbst." : "");
   $("#ablage-text").textContent = ABLAGETEXT[brief.ablage]; $("#erledigt").innerHTML = erledigt();
   $("#agb-zeile").hidden = !direkt; $("#agb-text").replaceChildren(...agbText(w));
@@ -362,6 +394,7 @@ async function sende(weg, felder, bilder) {
   /* Die eigene Kopfzeile kann keine fremde Seite mitschicken, ohne dass der Browser vorher beim Server nachfragt. */
   return fetch(ANBIETER.server + weg, {method: "POST", headers: {"X-Baukasten": "1"}, body: f, signal: AbortSignal.timeout?.(90000)});
 }
+let gekauft = null; /* bezahlte Bestellung, deren Dateien sich noch ändern lassen: {sitzung, nummer, bis, stand} */
 let meine = null; /* die eigene Webseite, sobald sie über den geheimen Link offen ist */
 {
 const BESTELLUNG = "handbuch-bestellung", knopf = $("#b-senden");
@@ -417,8 +450,8 @@ knopf.addEventListener("click", async () => {
   try {
     await eigeneDa;
     if (direkt) {
-      const {logo: l, fotos, ...felder} = entwurf(), r = await schicke("bestellen", {...felder, zustimmung: true}, {logo: l, fotos});
-      if (r.ok && (/^https:\/\/([\w-]+\.)*stripe\.com\//.test(r.url) || /^http:\/\/(localhost|127\.0\.0\.1):/.test(r.url))) { merke(BESTELLUNG, {sitzung: r.sitzung, nummer: r.nummer, url: r.url, zeit: Date.now()}); location.assign(r.url); return; }
+      const {logo: l, fotos, ...felder} = entwurf(), stand = standJetzt(), r = await schicke("bestellen", {...felder, zustimmung: true}, {logo: l, fotos});
+      if (r.ok && (/^https:\/\/([\w-]+\.)*stripe\.com\//.test(r.url) || /^http:\/\/(localhost|127\.0\.0\.1):/.test(r.url))) { merke(BESTELLUNG, {sitzung: r.sitzung, nummer: r.nummer, url: r.url, zeit: Date.now(), stand}); location.assign(r.url); return; }
       if (r.status === 422) fehler(r.fehler, r.feld); else ersatz(r.fehler || "Die Bezahlung ist gerade nicht erreichbar.");
     } else {
       const r = await schicke("anfrage", {}, entwurf());
@@ -428,6 +461,47 @@ knopf.addEventListener("click", async () => {
     }
   } catch { ersatz("Der direkte Versand ist gerade nicht erreichbar."); }
   knopf.disabled = false; zeigeWeg();
+});
+
+/* Öffnet einen ganzen Entwurf mit Logo und Fotos, vom Server oder aus einer gesicherten Datei */
+async function uebernimm({entwurf: code, ton, bilder}) {
+  const r = typeof code === "string" && code.length < 150000 && ausRezept(code), web = r && ausWebCode(code); if (!web) return false;
+  const neu = []; let l = null;
+  for (const [n, d] of Object.entries(bilder || {}).slice(0, 40)) {
+    if (!/^(logo\.png|eigen-[a-z0-9]{8}\.jpg)$/.test(n) || typeof d !== "string" || d.length > 3e6) return false;
+    const b = new Image(); b.src = `data:image/${n === "logo.png" ? "png" : "jpeg"};base64,` + d; await b.decode();
+    if (n === "logo.png") l = {...liesLogo(b), ton: /^[0-9a-f]{6}$/.test(ton) ? ton : "000000"}; else neu.push([n.slice(0, -4), ausText64(d)]);
+  }
+  /* Erst wenn alles gelesen ist, ersetzt der neue Entwurf den bisherigen. */
+  for (const [id, daten] of neu) { const blob = new Blob([daten], {type: "image/jpeg"}); EIGENE.set(id, {blob, url: URL.createObjectURL(blob)}); await lager("readwrite", s => s.put({id, daten: daten.buffer})); }
+  logo = l; merke("handbuch-logo", l); oeffneWeb(web); setze(r); merkeWahl(); return true;
+}
+
+/* ---------- Später weitermachen ---------- */
+/* Der Link trägt den ganzen Entwurf samt Angaben, aber keine Bilder. Für die gibt es die Datei. */
+$("#spaeter-auf").addEventListener("click", () => {
+  const bilder = !!logo || eigeneFotos().length > 0, netz = /^http/.test(location.protocol);
+  $("#sp-link").hidden = !netz; $("#sp-teilen").hidden = !(navigator.share && matchMedia("(pointer:coarse)").matches);
+  $("#sp-bilder").textContent = bilder ? "Ihr Logo und Ihre Fotos passen nicht in den Link. Sichern Sie dafür den ganzen Entwurf als Datei." : "Den ganzen Entwurf können Sie auch als Datei sichern.";
+  $("#sp-sichern").classList.toggle("leer", netz && !bilder); $("#spaeter").showModal();
+});
+$("#sp-mail").addEventListener("click", () => {
+  const url = linkZum(), voll = "mailto:?subject=" + encodeURIComponent(`Mein Entwurf${brief.name ? ": " + brief.name : ""}`) + "&body=", lang = url.length > 1800;
+  if (lang) kopiere(url, "Link kopiert. Fügen Sie ihn jetzt in die Mail ein.");
+  const a = document.createElement("a"); a.href = voll + encodeURIComponent(lang ? "Bitte hier einfügen, der Link ist schon kopiert:\n\n" : "Hier geht es weiter:\n" + url); a.target = "_blank"; a.rel = "noopener"; a.click();
+});
+$("#sp-kopie").addEventListener("click", () => kopiere(linkZum(), "Link kopiert"));
+$("#sp-teilen").addEventListener("click", () => navigator.share({title: brief.name || "Mein Entwurf", url: linkZum()}).catch(() => {}));
+$("#sp-sichern").addEventListener("click", async () => {
+  await eigeneDa; const bilder = {}, lies = blob => new Promise((ok, weg) => { const r = new FileReader(); r.onload = () => ok(r.result.split(",")[1]); r.onerror = weg; r.readAsDataURL(blob); });
+  if (logo) bilder["logo.png"] = logo.url.split(",")[1];
+  for (const id of eigeneFotos()) bilder[id + ".jpg"] = await lies(EIGENE.get(id).blob);
+  lade(new Blob([JSON.stringify({entwurf: linkZum().split("#").pop(), ton: logo?.ton || "", bilder})], {type: "application/json"}), "mein-entwurf.json"); melde("Entwurf gesichert");
+});
+$("#sp-datei").addEventListener("change", async e => {
+  const d = e.target.files[0]; e.target.value = ""; if (!d) return;
+  let da = false; try { da = d.size < 60e6 && await uebernimm(JSON.parse(await d.text())); } catch {}
+  if (!da) return melde("In dieser Datei steckt kein Entwurf"); $("#spaeter").close(); zumStudio("Entwurf geöffnet");
 });
 
 /* ---------- Die eigene Webseite: ändern, Adresse verbinden, verlängern ---------- */
@@ -441,9 +515,7 @@ async function oeffneMeine(schluessel, {neu = false, laden = true} = {}) {
   try {
     const m = await tu("lies"); if (!m.ok) { meine = null; return zeigeKasten("Das hat nicht geklappt", m.fehler || "Der Server antwortet gerade nicht.", [["Schließen", () => { kasten.hidden = true; }]]); }
     if (laden) {
-      for (const [n, d] of Object.entries(m.bilder)) if (n !== "logo.png") { const id = n.slice(0, -4), daten = ausText64(d), blob = new Blob([daten], {type: "image/jpeg"}); EIGENE.set(id, {blob, url: URL.createObjectURL(blob)}); lager("readwrite", s => s.put({id, daten: daten.buffer})); }
-      let l = null; if (m.bilder["logo.png"]) { const b = new Image(); b.src = "data:image/png;base64," + m.bilder["logo.png"]; await b.decode(); l = {...liesLogo(b), ton: m.ton || "000000"}; }
-      logo = l; merke("handbuch-logo", l); const r = ausRezept(m.entwurf); if (r) { oeffneWeb(ausWebCode(m.entwurf)); setze(r); merkeWahl(); }
+      await uebernimm(m);
     }
     meine = m; delete m.bilder; zeigeMeine(neu ? "Ihre Webseite ist online" : ""); kasten.focus({preventScroll: true}); scrollTo({top: 0, behavior: "instant"});
   } catch { zeigeKasten("Der Server antwortet gerade nicht", "Bitte versuchen Sie es gleich noch einmal.", [["Noch einmal", () => oeffneMeine(schluessel, {neu, laden}), true]]); }
@@ -479,36 +551,85 @@ function zeigeMeine(titel = "", hinweis = "") {
 $("#vform").addEventListener("submit", async e => { e.preventDefault(); const n = $("#v-name").value.trim(); if (!n) return; try { const a = await sende("vergessen", {name: n}); $("#v-stand").textContent = a.ok ? "Wenn es diese Webseite gibt, ist der Link jetzt unterwegs. Bitte sehen Sie in Ihre E-Mails." : (await a.json()).fehler; } catch { $("#v-stand").textContent = "Der Server antwortet gerade nicht."; } });
 
 /* ---------- Bestellung abholen ---------- */
-const kasten = $("#b-bestellung");
+const kasten = $("#b-bestellung"), TAG30 = 30 * 864e5; let kastenstand = "";
+/* Kurze Prüfsumme des Entwurfs. Daran ist zu erkennen, ob sich seit der Bestellung oder dem letzten Laden etwas geändert hat. */
+function standJetzt() {
+  const e = entwurf(); let a = 7, b = 11; for (const c of JSON.stringify([e.entwurf, e.ton, e.logo?.url || "", e.ablage])) { const n = c.codePointAt(0); a = Math.imul(a ^ n, 2654435761); b = Math.imul(b ^ n, 1597334677); }
+  return (a >>> 0).toString(36) + "-" + (b >>> 0).toString(36);
+}
 function zeigeKasten(titel, text, knoepfe) {
+  kastenstand = gekauft?.stand ? standJetzt() : "";
   kasten.hidden = false; kasten.innerHTML = `<h3>${esc(titel)}</h3><p>${esc(text)}</p><div class="knoepfe"></div>`;
   for (const [name, tu, voll] of knoepfe) { const b = document.createElement("button"); b.type = "button"; b.className = "knopf" + (voll ? "" : " leer"); b.textContent = name; b.addEventListener("click", tu); kasten.lastElementChild.append(b); }
 }
+/* Nach dem Kauf: Das Bestellformular verschwindet, damit niemand zweimal bezahlt. Ändern und neu laden bleibt offen. */
+function merkeKauf(b) {
+  gekauft = b; if (b) merke(BESTELLUNG, b);
+  $("#bform").hidden = !!b; const h = $("[data-schritt=briefing] h1"); h.dataset.t = $("span", h).textContent = b ? "Ihre Webseite" : "Kann es losgehen?"; zeigePreis();
+}
+const wiederBestellen = ["Weitere Webseite bestellen", () => { merkeKauf(null); kasten.hidden = true; $("#b-name").focus(); }];
+function zeigeGekauft() {
+  const neu = gekauft.stand && gekauft.stand !== standJetzt();
+  zeigeKasten(neu ? "Ihre Änderungen sind bereit" : `Ihre Bestellung ${gekauft.nummer || ""}`, neu ? "Laden Sie die neue Fassung. Sie ist schon bezahlt." : `Bis ${tag(gekauft.bis || gekauft.zeit + TAG30)} können Sie alles ändern und neu laden, so oft Sie möchten. Bezahlt ist es schon.`,
+    neu ? [["Neue Fassung laden", ladeNeu, true], ["Bisherige Fassung laden", () => hole(gekauft)], wiederBestellen] : [["Etwas ändern", aendereHier, true], ["Webseite laden", () => hole(gekauft)], wiederBestellen]);
+}
+nachher.push(() => { if (gekauft?.stand && hier("briefing") && !kasten.hidden && kastenstand !== standJetzt()) zeigeGekauft(); });
+/* Auf einem anderen Gerät kommt der bestellte Entwurf erst vom Server. */
+async function aendereHier() {
+  if (!gekauft.stand) {
+    zeigeKasten("Einen Moment", "Ihr Entwurf wird geladen.", []);
+    try {
+      const a = await sende("abholen", {sitzung: gekauft.sitzung, oeffnen: true}), r = await a.json();
+      if (!a.ok || !await uebernimm(r)) return zeigeKasten("Das hat nicht geklappt", r.fehler || "Der Entwurf lässt sich nicht öffnen.", [["Noch einmal", aendereHier, true]]);
+      if (ABLAGEN[r.ablage]) aendereBrief({ablage: r.ablage});
+      merkeKauf({...gekauft, bis: r.bis, stand: standJetzt()});
+    } catch { return zeigeKasten("Der Server antwortet gerade nicht", "Bitte versuchen Sie es gleich noch einmal.", [["Noch einmal", aendereHier, true]]); }
+  }
+  kasten.hidden = false; zumStudio("Ändern Sie, was Sie möchten. Unter „Fertig“ laden Sie die neue Fassung.");
+}
+async function ladeNeu(e) {
+  const b = e.currentTarget; b.disabled = true; b.textContent = "Wird gepackt";
+  try {
+    await eigeneDa; const {logo: l, fotos, ...felder} = entwurf(), stand = standJetzt(), a = await sende("aendern", {...felder, sitzung: gekauft.sitzung}, {logo: l, fotos});
+    if (!a.ok) { const r = await a.json(); zeigeGekauft(); if (r.feld) return fehler(r.fehler, r.feld); return hinweisImKasten(r.fehler); }
+    const zip = await a.blob(), los = () => lade(zip, "webseite.zip"); los(); merkeKauf({...gekauft, stand}); zeigeNeueFassung(a.headers.get("X-Ablage"), los);
+  } catch { zeigeGekauft(); hinweisImKasten("Der Server antwortet gerade nicht. Bitte versuchen Sie es gleich noch einmal."); }
+}
+function hinweisImKasten(text) { const p = document.createElement("p"); p.className = "wichtig"; p.setAttribute("role", "alert"); p.textContent = text; $(".knoepfe", kasten).before(p); }
+function zeigeNeueFassung(ablage, los) {
+  const einfach = ablage === "einfach";
+  zeigeKasten("Die neue Fassung ist geladen", einfach ? "So ersetzen Sie die bisherige. Ihre Adresse bleibt gleich." : "Ersetzen Sie damit die bisherigen Dateien bei Ihrem Anbieter.", [...(einfach ? [[`Mein Konto bei ${PLATZ.name} öffnen`, () => window.open(PLATZ.konto, "_blank", "noopener"), true]] : []), ["Datei noch einmal laden", los, !einfach], ...(einfach ? [["Noch gar nicht online?", () => zeigeAnleitung(gekauft.nummer, los)]] : [])]);
+  if (einfach) { const l = document.createElement("ol"); l.className = "anleitung"; l.innerHTML = `<li><b>Konto öffnen</b>Melden Sie sich bei ${PLATZ.name} an und wählen Sie dort Ihre Webseite aus. Die Seite ist auf Englisch.</li><li><b>Hineinziehen</b>Ziehen Sie die neue Datei „webseite.zip“ auf das Feld bei „Production deploys“. Hat Ihr Gerät sie schon entpackt, nehmen Sie den Ordner.</li>`; $(".knoepfe", kasten).before(l); }
+  kasten.focus({preventScroll: true});
+}
 /* Drei Schritte bis online, auf dem eigenen Konto des Kunden */
 function zeigeAnleitung(nr, los) {
-  zeigeKasten("Danke, Ihre Webseite ist fertig", "In drei Schritten steht sie im Internet. Am Computer geht es am einfachsten.", [[`${PLATZ.name} öffnen`, () => window.open(PLATZ.url, "_blank", "noopener"), true], ["Datei noch einmal laden", los]]);
+  zeigeKasten("Danke, Ihre Webseite ist fertig", "In drei Schritten steht sie im Internet. Am Computer geht es am einfachsten.", [[`${PLATZ.name} öffnen`, () => window.open(PLATZ.url, "_blank", "noopener"), true], ["Datei noch einmal laden", los], ["Etwas ändern", aendereHier]]);
   const l = document.createElement("ol"); l.className = "anleitung";
   l.innerHTML = `<li><b>Datei suchen</b>„webseite.zip“ liegt jetzt bei Ihren Downloads. Hat Ihr Gerät sie schon entpackt, nehmen Sie den Ordner.</li><li><b>Hineinziehen</b>Öffnen Sie ${PLATZ.name} mit dem Knopf unten und ziehen Sie die Datei auf das Feld. Die Seite ist auf Englisch.</li><li><b>Konto anlegen</b>Legen Sie dort gleich ein kostenloses Konto an. Ohne Konto verschwindet die Webseite nach etwa einer Stunde wieder.</li>`;
   $(".knoepfe", kasten).before(l);
-  const p = document.createElement("p"); p.className = "klein"; p.textContent = `Bestellung ${nr}. Diese Schritte und den Link zur Datei bekommen Sie auch per E-Mail. Eine eigene Adresse verbinden Sie später in Ihrem Konto.`; kasten.append(p);
+  const p = document.createElement("p"); p.className = "klein"; p.textContent = `Bestellung ${nr}. Diese Schritte und den Link zur Datei bekommen Sie auch per E-Mail. Eine eigene Adresse verbinden Sie später in Ihrem Konto. Etwas vergessen? Bis ${tag(gekauft.bis)} ändern Sie alles, ohne neu zu bezahlen.`; kasten.append(p);
   kasten.focus({preventScroll: true});
 }
-const verwerfe = () => { localStorage.removeItem(BESTELLUNG); kasten.hidden = true; };
+const verwerfe = () => { localStorage.removeItem(BESTELLUNG); merkeKauf(null); kasten.hidden = true; };
 async function hole(b) {
   if (!hier("briefing")) geh("briefing"); gestartet = true;
   zeigeKasten("Einen Moment", "Ihre Zahlung wird geprüft.", []); kasten.scrollIntoView({block: "center", behavior: "instant"});
   const nochmal = ["Noch einmal prüfen", () => hole(b), true];
   try {
-    const a = await sende("abholen", {sitzung: b.sitzung}), r = a.ok ? {ok: true, online: /json/.test(a.headers.get("Content-Type")), nummer: a.headers.get("X-Nummer"), ablage: a.headers.get("X-Ablage")} : await a.json();
+    const a = await sende("abholen", {sitzung: b.sitzung}), r = a.ok ? {ok: true, online: /json/.test(a.headers.get("Content-Type")), nummer: a.headers.get("X-Nummer"), ablage: a.headers.get("X-Ablage"), bis: +a.headers.get("X-Bis")} : await a.json();
     if (a.ok && r.online) { const m = await a.json(); /* Kommt der Käufer gerade von der Bezahlung zurück, ist der Entwurf noch da. Sonst gilt die Fassung vom Server. */
       const laden = !b.url || !!b.geliefert; merke(BESTELLUNG, {...b, nummer: m.nummer, online: true, geliefert: true}); return oeffneMeine(m.schluessel, {neu: true, laden}); }
     if (r.nummer) b = {...b, nummer: r.nummer};
     if (r.verfallen) return zeigeKasten(`Bestellung ${b.nummer || ""} ist abgelaufen`, "Es wurde nichts abgebucht. Ihr Entwurf ist noch da, Sie können ihn neu bestellen.", [["Schließen", verwerfe]]);
     if (!r.ok) return zeigeKasten(`Bestellung ${b.nummer || ""}`, r.fehler || "Der Server antwortet gerade nicht.", [...(r.offen && b.url ? [["Weiter zur Zahlung", () => location.assign(b.url), true], ["Bestellung verwerfen", verwerfe]] : [nochmal])]);
     const zip = await a.blob(), los = () => lade(zip, "webseite.zip"); los();
-    merke(BESTELLUNG, {...b, geliefert: true});
+    /* stand gibt es nur in dem Browser, in dem bestellt wurde. Dort liegt auch der Entwurf dazu. */
+    merkeKauf({...b, geliefert: true, bis: r.bis});
+    /* Nach dem Bestellen noch etwas geändert? Geliefert wurde das Bestellte, die neue Fassung liegt einen Klick weiter. */
+    if (gekauft.stand && !b.geliefert && gekauft.stand !== standJetzt()) { zeigeGekauft(); return hinweisImKasten("Nach Ihrer Bestellung haben Sie noch etwas geändert. Geladen wurde die bestellte Fassung."); }
     if (r.ablage === "einfach") return zeigeAnleitung(b.nummer, los);
-    zeigeKasten("Danke, Ihre Webseite ist fertig", `Bestellung ${b.nummer}. Die ZIP-Datei enthält ${+a.headers.get("X-Seiten")} Seiten mit allen Bildern und Schriften. Wie Sie sie online stellen, steht in der Datei LIESMICH.txt. Den Link zum Download bekommen Sie auch per E-Mail.`, [["ZIP noch einmal laden", los, true], ["Weiter am Entwurf arbeiten", () => { kasten.hidden = true; geh("inhalt"); }]]);
+    zeigeKasten("Danke, Ihre Webseite ist fertig", `Bestellung ${b.nummer}. Die ZIP-Datei enthält ${+a.headers.get("X-Seiten")} Seiten mit allen Bildern und Schriften. Wie Sie sie online stellen, steht in der Datei LIESMICH.txt. Den Link dazu bekommen Sie auch per E-Mail. Bis ${tag(r.bis)} ändern Sie alles, ohne neu zu bezahlen.`, [["ZIP noch einmal laden", los, true], ["Etwas ändern", aendereHier]]);
     kasten.focus({preventScroll: true});
   } catch { zeigeKasten(`Bestellung ${b.nummer || ""}`, "Der Server antwortet gerade nicht. Ihre Bestellung ist gespeichert, den Link dazu bekommen Sie auch per E-Mail.", [nochmal]); }
 }
@@ -538,9 +659,9 @@ addEventListener("load", async () => {
   if (schluesselAusLink) oeffneMeine(schluesselAusLink);
   else if (bezahlt && /^cs_\w+$/.test(bezahlt) && b?.sitzung !== bezahlt) hole({sitzung: bezahlt, zeit: Date.now()});
   else if (b?.sitzung && b.geliefert && !bezahlt) {
-    if (Date.now() - b.zeit > 30 * 864e5) verwerfe();
+    if (Date.now() > (b.bis || b.zeit + TAG30)) verwerfe();
     else if (b.online) zeigeKasten("Ihre Webseite", "Sie können sie hier weiter bearbeiten.", [["Webseite ändern", () => hole(b), true], ["Ausblenden", () => { kasten.hidden = true; }]]);
-    else zeigeKasten(`Ihre Bestellung ${b.nummer}`, "Sie können Ihre gekaufte Webseite 30 Tage lang noch einmal laden.", [["ZIP laden", () => hole(b), true], ["Ausblenden", () => { kasten.hidden = true; }]]);
+    else { merkeKauf(b); zeigeGekauft(); }
   } else if (b?.sitzung) hole(b);
   try {
     const r = await (await fetch(ANBIETER.server + "status")).json();

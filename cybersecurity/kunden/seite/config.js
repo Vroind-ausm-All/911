@@ -24,6 +24,7 @@ const ANBIETER = {
     waehrung: "EUR",
     code: 19.99,   // fertige Webseite als Dateien, selbst gestaltet und selbst online gestellt. Endpreis mit Steuer. Beim direkten Verkauf gilt PREIS aus wrangler.jsonc
     online: null,  // nur wenn du Webseiten selbst hostest. Beim direkten Verkauf gilt SEITEN_PREIS
+    einrichten: null, // Festpreis für „Einrichten lassen“ mit allen Seiten, Endpreis mit Steuer. Steht gleich auf der Karte. null: es gelten die Preise darunter
     grund: null,   // Webseite mit Stil, Schriften und Raster
     seite: null,   // je Unterseite
     effekt: null,  // je Effekt

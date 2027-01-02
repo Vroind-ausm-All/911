@@ -10,6 +10,7 @@ import {join} from "node:path";
 import {fileURLToPath} from "node:url";
 import {Readable} from "node:stream";
 import {pipeline} from "node:stream/promises";
+import {brotliCompressSync, constants, gzipSync} from "node:zlib";
 import server from "./server.js";
 import {pflege} from "./online.js";
 
@@ -25,7 +26,9 @@ function ladeSeite(ordner = SEITE) {
     const voll = join(e.parentPath, e.name), pfad = "/" + voll.slice(ordner.length).replaceAll("\\", "/"), art = ARTEN[e.name.split(".").pop()];
     if (pfad === "/_headers" || !art) continue;
     const daten = readFileSync(voll);
-    liste.set(pfad, {daten, art, marke: `"${createHash("sha256").update(daten).digest("hex").slice(0, 32)}"`});
+    /* Nur die festen Textdateien werden gepackt, einmal beim Start. Antworten mit Kundendaten bleiben ungepackt. */
+    const gepackt = /^text\//.test(art) && {br: brotliCompressSync(daten, {params: {[constants.BROTLI_PARAM_QUALITY]: 9}}), gzip: gzipSync(daten, {level: 9})};
+    liste.set(pfad, {daten, art, gepackt, marke: `"${createHash("sha256").update(daten).digest("hex").slice(0, 32)}"`});
   }
   liste.set("/", liste.get("/index.html"));
   /* Dieselben Kopfzeilen wie bei Cloudflare, damit es nur eine Quelle dafür gibt */
@@ -41,10 +44,12 @@ function datei(seite, anfrage) {
   for (const [k, w] of seite.kopf(pathname)) kopf.set(k, w);
   if (!/^(GET|HEAD)$/.test(anfrage.method)) return new Response(null, {status: 405, headers: kopf});
   if (!d) { kopf.set("Content-Type", ARTEN.txt); return new Response("Diese Seite gibt es nicht.", {status: 404, headers: kopf}); }
-  kopf.set("Content-Type", d.art); kopf.set("ETag", d.marke);
-  if (anfrage.headers.get("If-None-Match") === d.marke) return new Response(null, {status: 304, headers: kopf});
-  kopf.set("Content-Length", String(d.daten.length));
-  return new Response(anfrage.method === "HEAD" ? null : d.daten, {headers: kopf});
+  const will = (anfrage.headers.get("Accept-Encoding") || "").toLowerCase(), wie = d.gepackt && ["br", "gzip"].find(w => new RegExp(`(^|[, ])${w}\\b(?!\\s*;\\s*q=0(\\.0*)?\\s*(,|$))`).test(will)), daten = wie ? d.gepackt[wie] : d.daten, marke = wie ? d.marke.replace(/"$/, `-${wie}"`) : d.marke;
+  kopf.set("Content-Type", d.art); kopf.set("ETag", marke);
+  if (d.gepackt) kopf.set("Vary", "Accept-Encoding"); if (wie) kopf.set("Content-Encoding", wie);
+  if (anfrage.headers.get("If-None-Match") === marke) return new Response(null, {status: 304, headers: kopf});
+  kopf.set("Content-Length", String(daten.length));
+  return new Response(anfrage.method === "HEAD" ? null : daten, {headers: kopf});
 }
 
 /* ---------- Bremse: höchstens grenze Anfragen je Minute und Schlüssel ---------- */

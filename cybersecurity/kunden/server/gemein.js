@@ -135,13 +135,14 @@ async function fach(id) {
   const name = new Uint8Array(await crypto.subtle.deriveBits(art("name"), kern, 256));
   return {name: "bestellung-" + [...name].map(b => b.toString(16).padStart(2, "0")).join(""), schluessel: await crypto.subtle.deriveKey(art("inhalt"), kern, {name: "AES-GCM", length: 256}, false, ["encrypt", "decrypt"])};
 }
-/* Aufbau: 12 Byte Zufall, dann verschlüsselt: 4 Byte Länge, Angaben als JSON, die Bilder hintereinander */
-async function lege(u, id, felder, dabei) {
+/* ab: Zeitpunkt der Bestellung in Sekunden. So verlängert eine spätere Änderung die Frist nicht.
+   Aufbau: 12 Byte Zufall, dann verschlüsselt: 4 Byte Länge, Angaben als JSON, die Bilder hintereinander */
+async function lege(u, id, felder, dabei, ab = Date.now() / 1000) {
   const {name, schluessel} = await fach(id), kopf = enc.encode(JSON.stringify({felder, bilder: [...dabei].map(([n, d]) => [n, d.length])}));
   const laenge = new Uint8Array(4); new DataView(laenge.buffer).setUint32(0, kopf.length);
   const klar = await new Blob([laenge, kopf, ...dabei.values()]).arrayBuffer(), iv = crypto.getRandomValues(new Uint8Array(12));
   const geheim = await crypto.subtle.encrypt({name: "AES-GCM", iv}, schluessel, klar);
-  await u.ABLAGE.put(name, await new Blob([iv, geheim]).arrayBuffer(), {expirationTtl: (TAGE + 1) * 86400});
+  await u.ABLAGE.put(name, await new Blob([iv, geheim]).arrayBuffer(), {expirationTtl: Math.max(3600, Math.ceil(ab + (TAGE + 1) * 86400 - Date.now() / 1000))});
 }
 async function nimm(u, id) {
   const {name, schluessel} = await fach(id), d = await u.ABLAGE.get(name, "arrayBuffer");
@@ -152,4 +153,7 @@ async function nimm(u, id) {
   return {felder, dabei};
 }
 
-export {MB, TAGE, KENNUNG, KOPF, json, Halt, zeile, istMail, vomSelbenHaus, lies, formular, angaben, bremse, nummer, einstellungen, geld, sende, stripe, zurKasse, entwurf, enc, fach, lege, nimm};
+/* Logo und Fotos als Text, damit sich ein Entwurf in jedem Browser wieder öffnen lässt */
+const alsText64 = dabei => Object.fromEntries([...dabei].map(([n, d]) => { let t = ""; for (let i = 0; i < d.length; i += 32768) t += String.fromCharCode(...d.subarray(i, i + 32768)); return [n, btoa(t)]; }));
+
+export {MB, TAGE, KENNUNG, KOPF, json, Halt, zeile, istMail, vomSelbenHaus, lies, formular, angaben, bremse, nummer, einstellungen, geld, sende, stripe, zurKasse, entwurf, enc, fach, lege, nimm, alsText64};
