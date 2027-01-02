@@ -9,5 +9,7 @@
   X-Frame-Options: SAMEORIGIN
 /fonts/*
   Cache-Control: public, max-age=604800
+/marke/*
+  Cache-Control: public, max-age=604800
 /fotos/*
   Cache-Control: public, max-age=604800
